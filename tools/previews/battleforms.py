@@ -101,7 +101,7 @@ def caltrop():
     for sx in (1,-1):
         M.tube([(sx*HX,-.0,-.52),(sx*HX,0,-.4),(sx*HX,0,.3),(sx*HX,0,.5)],[.02,.05,.05,.012],12,lambda i,j,n,p:(MID,1.0))           # a smooth root fairing, the wings' hinge
         foil(M,[(.08,-.55,-.86,.03),(.24,-.72,-.96,.026),(.42,-.92,-1.06,.016)],lambda s,c,h:(sx*(.1+s*.5+h),.09+s*.92,c),ACC,.95)   # canted tail
-        foil(M,[(.1,.66,.5,.03),(.28,.53,.42,.018),(.36,.45,.4,.01)],lambda s,c,h:(sx*s,-.03+h,c),MID,1.05,edge=ACC)                 # canards
+        foil(M,[(.1,.66,.5,.03),(.28,.53,.42,.018),(.36,.45,.4,.01)],lambda s,c,h:(sx*s,-.03+h,c),LIGHT,1.0)                 # canards
         M.blob((sx*.15,-.09,-.3),.07,MID,sub=2,squash=(.8,.8,3.2),noise=0)                                          # intakes under the roots
         M.tube([(sx*.15,-.095,-.12),(sx*.15,-.095,-.075)],[.05,.045],12,lambda i,j,n,p:(DARK,.7))
     # the nose: two halves that part round the cannon
@@ -129,11 +129,11 @@ def caltrop():
     for sx,sn in ((1,'R'),(-1,'L')):
         for s,un in ((1,'U'),(-1,'D')):
             y=s*.03;W=S.part('wing'+sn+un,'hull',(sx*HX,0,0),[('r',(0,0,1),0,sx*s*31,.0,.42)],306)
-            foil(W,W0,lambda q,c,h:(sx*q,y+h,c),LIGHT,1.0,edge=ACC)
+            foil(W,W0,lambda q,c,h:(sx*q,y+h,c),LIGHT,1.0)
             lay(W,[(.36,.02),(.6,-.14),(.6,-.3),(.36,-.32)],y+s*.024,s,t=.006,role=ACC,sh=.9,sx=sx)
-            for x0 in (.4,.5,.6):lay(W,[(x0-.012,-.02-.4*(x0-.4)),(x0+.012,-.03-.4*(x0-.4)),(x0+.012,-.33),(x0-.012,-.33)],y-s*.025,-s,t=.004,role=GLOW,sh=.85,sx=sx)
+            for x0 in (.4,.5,.6):lay(W,[(x0-.012,-.02-.4*(x0-.4)),(x0+.012,-.03-.4*(x0-.4)),(x0+.012,-.33),(x0-.012,-.33)],y-s*.025,-s,t=.004,role=ACC,sh=.9,sx=sx)
             J=S.part('blade'+sn+un,'wing'+sn+un,(sx*PX,0,PZ),[('r',(0,1,0),sx*146,0,.3,.78)],307)
-            foil(J,B0,lambda q,c,h:(sx*(PX+c),y+h,PZ+q),LIGHT,1.02,edge=ACC)
+            foil(J,B0,lambda q,c,h:(sx*(PX+c),y+h,PZ+q),LIGHT,1.02)
             J.tube([(sx*PX,y-.028,PZ),(sx*PX,y+.028,PZ)],[.075,.075],20,lambda i,j,n,p:(MID,1.0),up=(1,0,0));ring(J,(sx*PX,y+s*.03,PZ),.052,.011,WIN,seg=22,sides=5,axis='y')
             node(J,(sx*PX,y,PZ+1.03),.026,2.0)
             lay(J,[(PX+.04,PZ+.3),(PX+.13,PZ+.28),(PX+.09,PZ+.66),(PX+.03,PZ+.68)],y+s*.017,s,t=.006,role=ACC,sh=.9,sx=sx)
@@ -220,20 +220,20 @@ def lariat():
     for i in range(5):
         (r0,y0),(r1,y1)=prof[i],prof[i+1]
         for k in range(n):
-            ro=(LIGHT,.92+.14*((k+i)%2)) if i<3 else (MID,.95-.12*((k+i)%2))
+            ro=(LIGHT,.96+.07*((k+i)%2)) if i<3 else (MID,.95-.06*((k+i)%2))
             A,B,C_,D=P(r0,y0,k),P(r0,y0,k+1),P(r1,y1,k+1),P(r1,y1,k);M.tri(A,B,C_,*ro,ref=(0,0,0));M.tri(A,C_,D,*ro,ref=(0,0,0))
-    for k in (2,4,6,10,12,14):                                                                                          # violet inlay along each point of the gem
-        a,b=P(.3,.168,k),P(.7,.022,k);t=np.array([math.cos(k/n*2*PI),0,-math.sin(k/n*2*PI)])
-        plate(M,[a-t*.02,a+t*.02,b+t*.01,b-t*.01],.014,ACC,.95)
+    for k in (3,4,11,12):                                                                                               # a violet panel let into each broad facet beside the spokes, as on the line's wings
+        q=[P(.5,.09,k),P(.5,.09,k+1),P(.78,0,k+1),P(.78,0,k)];c=sum(q)/4;nn=np.cross(q[1]-q[0],q[3]-q[0]);nn=nn/np.linalg.norm(nn)*(1 if np.cross(q[1]-q[0],q[3]-q[0])[1]>0 else -1)
+        plate(M,[c+(v-c)*.6+nn*.004 for v in q],.012,ACC,.95)
     for sx in (1,-1):
         M.tube([(sx*.6,0,0),(sx*1.06,0,0)],[.04,.028],6,lambda i,j,nn,p:(LIGHT,.95));M.blob((sx*.79,0,0),.06,GLASS,sub=1,squash=(1.5,1,1),noise=0)      # the spokes the halo turns on
         M.blob((sx*1.06,0,0),.075,GLASS,sub=1,squash=(1.3,1,1),noise=0)
-    foil(M,[(.1,-.28,-.7,.03),(.34,-.52,-.78,.022),(.62,-.8,-.86,.01)],lambda s,c,h:(h,s,c*.92),LIGHT,.95,edge=ACC)       # the dorsal spire fin
+    foil(M,[(.1,-.28,-.7,.03),(.34,-.52,-.78,.022),(.62,-.8,-.86,.01)],lambda s,c,h:(h,s,c*.92),MID,1.0)       # the dorsal spire fin
     plate(M,[(0,.2,-.38),(0,.38,-.56),(0,.38,-.62),(0,.2,-.62)],.034,WIN,.9)
     for sx,sn in ((1,'R'),(-1,'L')):
         W=S.part('winglet'+sn,'hull',(0,0,0),[('s',(sx*.24,0,0),.55,.85)],702)
         W.tube([(sx*.8,0,0),(sx*1.04,0,0)],[.022,.022],6,lambda i,j,nn,p:(WIN,.95))
-        foil(W,[(1.0,.11,-.12,.045),(1.16,.03,-.17,.036),(1.4,-.2,-.31,.018),(1.52,-.36,-.38,.008)],lambda s,c,h:(sx*s,h,c),LIGHT,.98,edge=ACC)
+        foil(W,[(1.0,.11,-.12,.045),(1.16,.03,-.17,.036),(1.4,-.2,-.31,.018),(1.52,-.36,-.38,.008)],lambda s,c,h:(sx*s,h,c),LIGHT,.98)
     # the spire: cockpit, sensor mast and its rings
     Q=S.part('pod','hull',(0,0,0),[('s',(0,0,.4),.5,.85)],703)
     SP=[(-.2,DIA(.08,.08,0,.05)),(.12,DIA(.17,.17,0,.05)),(.42,DIA(.15,.14,0,.035)),(.66,DIA(.085,.08,0,.015)),(.82,DIA(.02,.02,0,.0))]
@@ -315,7 +315,7 @@ def huckster():
         for (z0,k0),(z1,k1) in zip(st,st[1:]):
             m=np.array([sx*cx,0,(z0+z1)/2])
             for a,b in zip(A,A[1:]):
-                up=math.sin((a+b)/2);r_=(ro if up>.42 else MID) if ro!=DARK else DARK;sh=(1.0 if up>0 else .92) if ro!=DARK else 1.3
+                up=math.sin((a+b)/2);r_=ro if ro in (DARK,ACC) else (ro if up>.42 else MID);sh=1.3 if ro==DARK else (.95 if up>0 else .85) if ro==ACC else (1.0 if up>0 else .92)
                 P=[at(a,k0,z0),at(b,k0,z0),at(b,k1,z1),at(a,k1,z1)];Q.tri(P[0],P[1],P[2],r_,sh,ref=m);Q.tri(P[0],P[2],P[3],r_,sh,ref=m)
                 if inner:
                     P=[at(a,k0,z0,.93),at(b,k0,z0,.93),at(b,k1,z1,.93),at(a,k1,z1,.93)];o=2*sum(P)/4-m
@@ -328,7 +328,7 @@ def huckster():
             for d in (-.012,.012):
                 for a,b in zip(A,A[1:]):Q.tri(c+[0,0,d],at(a,k,z+d,.98),at(b,k,z+d,.98),MID,.95,ref=c)
     def straps(Q,sx,a0,a1,zs):
-        for z in zs:arc(Q,sx,a0,a1,[(z-.014,1),(z+.014,1)],DARK,1.03,False,False)
+        for z in zs:arc(Q,sx,a0,a1,[(z-.014,1),(z+.014,1)],ACC,1.03,False,False)
     a1=.69*PI
     for sx,sn in ((1,'R'),(-1,'L')):
         # the front pods slide out on booms and gape: each lid carries half of the skin
@@ -351,7 +351,7 @@ def huckster():
         for z in (-.12,-.05,.02):G.tube([(sx*(cx+.1),-.05,z),(sx*(cx+.108),0,z),(sx*(cx+.1),.05,z)],[.008]*3,6,lambda i,j,n,p:(GLOW,.85))
         # the rear pods roll up over the shoulders; their fore ends open on missile cells
         E_=S.part('aft'+sn,'hull',(0,0,0),[('r',(0,0,1),0,sx*40,.2,.6),('s',(sx*.17,0,0),.1,.5)],805)
-        arc(E_,sx,0,2*PI,aft,ACC,caps=False,n=24);straps(E_,sx,0,2*PI,(-.42,-.66))
+        arc(E_,sx,0,2*PI,aft,LIGHT,caps=False,n=24);straps(E_,sx,0,2*PI,(-.42,-.66))
         for z in (-.76,-.46):tube(E_,[(sx*.02,0,z),(sx*.24,0,z)],[.03,.03],LIGHT,.9,12);ring(E_,(sx*.22,0,z),.038,.012,DARK,seg=16,sides=5,axis='x')
         E_.tube([(sx*cx,0,-.42),(sx*cx,0,-.375)],[.1,.165],24,lambda i,j,n,p:(DARK,1.1))
         for i in (-1,0,1):
@@ -388,7 +388,7 @@ def _thistle():
     BR.body(M,zs,r,r*.94,sides=14,segs=2);BR.plates(M,zs[1:],r[1:],r[1:]*.94,n=5,lift=1.09)
     # the head on its neck: flesh, eyes, a round maw with a glowing throat
     zh=np.linspace(-.06,.86,9);h=np.array([.2,.165,.14,.135,.15,.165,.155,.12,.075])
-    BR.body(M,zh,h,h*.92,sides=14,segs=2,role=lambda i,j,n,p:(ACC,.9+.12*((i+j)%2)) if n[1]>-.35 else (DARK,1.3))
+    BR.body(M,zh,h,h*.92,sides=14,segs=2,role=lambda i,j,n,p:(ACC,.9+.12*((i+j)%2)) if n[1]<.35 else (DARK,1.3))
     M.eyes([0,.105,.72],6,.055,.03)
     for sx in (1,-1):M.blob((sx*.125,.05,.6),.026,GLASS,sub=1,noise=0);M.vent([sx*.1,-.02,-1.06],.045)
     M.blob((0,-.005,.85),.062,WIN,sub=1,squash=(1,1,.5))
@@ -415,7 +415,7 @@ def _thistle():
         for i in range(len(SH)-1):
             Q=P if i<K else T;(z0,r0),(z1,r1)=SH[i],SH[i+1];th=min(.03,r1*.45)
             for j in range(n):
-                u0,u1=us[j],us[j+1];m=abs(j-n/2+.5);ro=(LIGHT,.86+.12*((i+j)%2)) if m<1 or m>5 else ((MID,.62) if i%2 and m<4 else (MID,.95+.22*((i*5+j*3)%4)/3))
+                u0,u1=us[j],us[j+1];m=abs(j-n/2+.5);ro=(LIGHT,.86+.12*((i+j)%2)) if m<1 or m>5 else ((MID,.62) if i%2 and m<4 else (MID,1.0+.1*(i%2)))
                 c=pt((r0+r1)/2-th/2,(u0+u1)/2,(z0+z1)/2);o=[pt(r0*jit[i,j],u0,z0),pt(r0*jit[i,j+1],u1,z0),pt(r1*jit[i+1,j+1],u1,z1),pt(r1*jit[i+1,j],u0,z1)]
                 f=lambda rr,u,z:pt(max(rr-th,.002),u,z);I=[f(r0,u0,z0),f(r0,u1,z0),f(r1,u1,z1),f(r1,u0,z1)]
                 Q.tri(o[0],o[1],o[2],*ro,ref=c);Q.tri(o[0],o[2],o[3],*ro,ref=c)

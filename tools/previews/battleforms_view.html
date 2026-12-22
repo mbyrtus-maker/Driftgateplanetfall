@@ -85,14 +85,16 @@ const hull=plates(new T3.MeshStandardMaterial({vertexColors:true,metalness:.35,r
  glow=new T3.MeshBasicMaterial({vertexColors:true,toneMapped:false});
 const lin=h=>new T3.Color(h).convertSRGBToLinear(),mix=(a,b,t)=>a.clone().lerp(b,t);
 // each faction's palette, as the game paints it: hull, plating, dark metal, accent, glow, lit windows
-const FAC={halcyon:['#4fd8d0','#999c9e'],varkesh:['#ff7a3d','#6e6966'],ostrova:['#b893ff','#8f8a99'],freeport:['#e8c878','#9b978c']};
-function pal(f){const [a,b]=FAC[f],F=lin(a);return [mix(lin(b),F,.07),mix(lin('#5c616e'),F,.04),lin('#26292f'),F.clone().multiplyScalar(.88),null,mix(F,lin('#ffffff'),.12),mix(F,lin('#ffffff'),f==='ostrova'?.45:.55)]}
+const FAC={halcyon:['#4fd8d0','#999c9e'],varkesh:['#ff7a3d','#6e6966'],ostrova:['#b893ff','#8f8a99'],freeport:['#e8c878','#919499']};
+// mdlPal() in the game, with the lit windows and hot nozzles of its Medium and High graphics: mixed as the game mixes, then made linear
+function pal(f){const [a,b]=FAC[f],F=new T3.Color(a),C=h=>new T3.Color(h),g=c=>c.convertSRGBToLinear(),w=f==='ostrova'?['#ebe6ff',.62]:['#ffe0a3',f==='freeport'?.2:.3];
+ return [g(mix(C(b),F,.1)),g(mix(C('#5c616e'),F,.04)),lin('#26292f'),g(F.clone().multiplyScalar(.92)),null,g(mix(F,C('#ffffff'),.15)),g(mix(C(w[0]),F,w[1]))]}
 // the Brood's own palette (broodPal in the game): bone, chitin, deep chitin, flesh, glowing sacs; no company colour
-const BP=[[.74,.69,.56],[.2,.27,.16],[.07,.085,.06],[.47,.22,.29],null,[.5,.95,.25],[.72,1,.45]].map(c=>c&&new T3.Color(...c).convertSRGBToLinear());
+const BP=[[.74,.69,.56],[.24,.31,.18],[.07,.08,.06],[.52,.27,.34],null,[.61,.89,.35],[.68,.91,.44]].map(c=>c&&new T3.Color(...c).convertSRGBToLinear());
 const chitin=new T3.MeshStandardMaterial({vertexColors:true,metalness:.05,roughness:.42}),eye=new T3.MeshStandardMaterial({color:'#050708',metalness:.6,roughness:.12});
 const b64=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
 const halo=(()=>{const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d'),c=g.createRadialGradient(64,64,0,64,64,64);c.addColorStop(0,'rgba(255,255,255,.95)');c.addColorStop(.2,'rgba(255,255,255,.4)');c.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=c;g.fillRect(0,0,128,128);return new T3.CanvasTexture(k)})();
-const DRIVES={caltrop:[['hull',0,0,-1.12,.62]],windlass:[['carriage',.215,0,-1.22,.5],['carriage',-.215,0,-1.22,.5],['long2',.61,0,-.92,.3],['twin2',-.61,0,-.92,.3]],lariat:[['drives',.17,.03,-.78,.36],['drives',-.17,.03,-.78,.36]],huckster:[['drives',0,.1,-1.38,.34],['drives',.108,-.082,-1.38,.34],['drives',-.108,-.082,-1.38,.34]],thistle:[['body',0,0,-1.18,.4]]};
+const DRIVES={caltrop:[['hull',0,0,-1.12,.62]],windlass:[['carriage',.215,0,-1.22,.4],['carriage',-.215,0,-1.22,.4],['long2',.61,0,-.92,.24],['twin2',-.61,0,-.92,.24]],lariat:[['drives',.17,.03,-.78,.36],['drives',-.17,.03,-.78,.36]],huckster:[['drives',0,.1,-1.38,.27],['drives',.108,-.082,-1.38,.27],['drives',-.108,-.082,-1.38,.27]],thistle:[['body',0,0,-1.18,.4]]};
 function make(d){const root=new T3.Group(),by={},tint=[];root.visible=false;scene.add(root);
  for(const p of d.parts){const g=new T3.Group();g.matrixAutoUpdate=false;by[p.n]=g;(p.p?by[p.p]:root).add(g);const P=b64(p.pos,Int16Array),Q=b64(p.rs,Uint8Array),B=[[],[],[]];
   for(let i=0;i<p.k;i++){const r=Q[2*i];B[r===4?1:r>4?2:0].push(i)}
