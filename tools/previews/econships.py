@@ -3,7 +3,7 @@
 # (unbound do not need any of them nor do Brood)".
 #   BULK FREIGHTER, the biggest hold in the game, four of the heaviest guard drones: Roc, Stronghold, Megalith, Overland.
 #   SALVAGE SHIP, a salvage laser, two arms that unfold and tractor emitters: Skua, Pincer, Reliquary, Gleaner.
-#   MINING BARGE, ore hoppers, a refinery, container drones, mining drones and guards: Spoonbill, Anvil, Crucible, Sluice.
+#   MINING BARGE, ore hoppers, a refinery, container drones, mining drones and guards: Skimmer, Anvil, Crucible, Sluice.
 # A ship is a list of rigid parts, as in battleforms.py: {n name, p parent, v pivot, m moves, M mesh}; a move is
 # ('r',axis,deg0,deg1,t0,t1) about the pivot or ('s',(x,y,z),t0,t1). t runs from 0 (under way: arms folded, drones racked) to 1
 # (working). Nose +z, up +y. Usage: python3 econships.py OUT.json (the viewer's data).
@@ -273,38 +273,61 @@ def megalith(S):
 
 @ship('overland','Overland','Bulk Freighter','freehold',160)
 def overland(S):
-    # a truss full of freight containers behind a round cab, eight ribbed engines at the back
-    M=S.part('hull',seed=104)
-    H=[(.98,C(.2)),(1.06,C(.27)),(1.3,C(.275)),(1.5,C(.22,-.02)),(1.64,C(.13,-.045)),(1.71,C(.05,-.055))]
-    loft(M,H,pod_role);canopy(M,H,1.38,.15,(1.05,.72,1.35),3);band(M,H,1.09,1.15,ACC,.95);band(M,H,1.17,1.185,DARK,1.2);collar_z=1.0
-    for k in range(3):ring(M,(0,0,.99-k*.05),.225,.018,MID if k else ACC,seg=24,sides=5)
-    for sx in (1,-1):lamp(M,(sx*.09,-.1,1.62),.022);M.tube([(sx*.18,.16,1.1),(sx*.2,.46,1.04)],[.009,.005],5,lambda i,j,n,p:(LIGHT,.9));lamp(M,(sx*.2,.47,1.04),.012)
-    # the truss: four longerons with frames and braces
-    for x in (.085,-.085):
-        for y in (.085,-.085):M.tube([(x,y,.98),(x,y,-1.1)],[.022,.022],6,lambda i,j,n,p:(DARK,1.35))
-    zs=np.linspace(.86,-1.04,6)
-    cols=[LIGHT,ACC,MID,LIGHT,MID,ACC,MID,LIGHT,ACC,MID]
-    q=0
-    for i in range(5):
-        z=(zs[i]+zs[i+1])/2;l=abs(zs[i]-zs[i+1])*.9
-        for x,y in ((.235,.135),(-.235,.135),(.235,-.135),(-.235,-.135),(.485,.135),(-.485,.135),(.485,-.135),(-.485,-.135),(.11,.39),(-.11,.39),(.33,.39),(-.33,.39)):
-            if y>.3 and i in (0,):continue
-            c=cols[(q*7+i*3)%10];q+=1;crate(M,(x,y,z),((.24 if abs(y)<.3 else .21),.25 if abs(y)<.3 else .22,l),c,4,.96 if c!=MID else 1.05)
-    for z in zs:
-        for s in (1,-1):cbox(M,(0,s*.272-(0 if s>0 else 0),z),(1.24,.03,.045),DARK,sh=1.4)
-        for sx in (1,-1):cbox(M,(sx*.625,0,z),(.035,.56,.05),MID,sh=1.05);box(M,(sx*.645,0,z),(.012,.2,.052),ACC)
-        cbox(M,(0,0,z),(1.2,.04,.04),DARK,sh=1.3)
-    # the engine block: a round housing and eight nacelles in two ranks
-    Q=[(-1.5,C(.24)),(-1.42,C(.33)),(-1.18,C(.35)),(-1.08,C(.27))];loft(M,Q,pod_role);band(M,Q,-1.34,-1.27,ACC,.95);collar(M,-1.58,-1.4,.2,3)
+    # a whale-backed hauler: a broad plated back and a deep keel on heavy hoop frames, with the freight containers held in
+    # covered bays along each flank, a round-shouldered command section ahead and a full engine house behind
+    M=S.part('hull',seed=104);N=24
+    ro=lambda i,j:(MID,.85) if i<0 else ((LIGHT,1.0) if j<N//2 else (MID,.98))
+    # the back: one rounded hull from the command section to the engine house
+    B=[(-1.12,sup(.5,.13,.34,0,3.2,N)),(-.9,sup(.56,.13,.35,0,3.2,N)),(.55,sup(.56,.13,.35,0,3.2,N)),(.86,sup(.48,.13,.32,0,3.0,N))]
+    loft(M,B,ro)
+    # the keel: a deep belly with a flat landing plate
+    K=[(-1.12,sup(.46,.12,-.33,0,3.2,N)),(-.9,sup(.53,.12,-.34,0,3.2,N)),(.6,sup(.53,.12,-.34,0,3.2,N)),(.88,sup(.44,.16,-.26,0,3.0,N))]
+    loft(M,K,lambda i,j:(MID,.95 if j<N//2 else .85));cbox(M,(0,-.455,-.18),(.5,.05,1.3),DARK,(.9,.95),1.2)
+    cbox(M,(0,0,-.14),(.52,.4,2.0),DARK,sh=1.15)
+    # the command section: broad shoulders narrowing to a rounded nose, the bridge set into its brow
+    H=[(.74,sup(.6,.45,-.01,0,2.8,N)),(.98,sup(.6,.45,-.01,0,2.8,N)),(1.18,sup(.52,.4,-.02,0,2.6,N)),(1.38,sup(.39,.31,-.05,0,2.4,N)),(1.55,sup(.24,.2,-.09,0,2.2,N)),(1.64,sup(.1,.09,-.11,0,2.0,N))]
+    loft(M,H,ro);band(M,H,.78,.88,ACC,.95);band(M,H,.905,.925,DARK,1.2);band(M,H,1.12,1.135,DARK,1.2)
+    cbox(M,(0,.38,1.07),(.5,.2,.4),LIGHT,(.82,.72),1.0,.35);cbox(M,(0,.4,1.225),(.42,.105,.12),GLASS,(.8,.8),ch=.3)
+    for x in (-.14,0,.14):cbox(M,(x,.4,1.235),(.016,.125,.115),MID,(.9,.8),1.0)
+    cbox(M,(0,.49,1.03),(.3,.05,.24),ACC,(.85,.8),.95);M.tube([(.16,.46,.94),(.17,.76,.88)],[.011,.006],6,lambda i,j,n,p:(LIGHT,.9));lamp(M,(.17,.77,.88),.015)
+    M.blob((-.15,.53,.96),.055,LIGHT,sub=2,squash=(1,.9,1),noise=0)
     for sx in (1,-1):
-        for y in (.25,-.25):
-            M.tube([(sx*.2,y*.6,-1.26),(sx*.46,y,-1.26)],[.05,.045],8,lambda i,j,n,p:(MID,.95));nacelle(M,(sx*.46,y,-1.36),.135,.5,4)
-        slab(M,[(-1.2,0),(-1.5,0),(-1.62,.34),(-1.46,.34)],lambda p:(sx*(.46+p[1]*.25),.36+p[1],p[0]),.03,ACC,.95,.014)
-    pd(M,(0,.335,-1.24),1,1.3);pd(M,(0,-.225,1.2),-1,1.2)
-    for k,(sx,z) in enumerate(((1,.67),(-1,.67),(1,-1.26),(-1,-1.26))):
-        if z>0:at=(sx*.24,.345,z);cbox(M,(sx*.24,.29,z),(.26,.03,.3),DARK,sh=1.25)
-        else:at=(sx*.72,0,z);M.tube([(sx*.33,0,z),(sx*.63,0,z)],[.03,.045],8,lambda i,j,n,p:(MID,.95))
-        gdrone(S,f'g{k}','hull',at,(sx*.62,.24,.5) if z>0 else (sx*.32,.28,.5),1.15)
+        for k in range(3):lamp(M,(sx*(.5-.05*k),.02,1.2+k*.075),.014)
+        lamp(M,(sx*.13,-.14,1.585),.028)
+        cbox(M,(sx*.605,-.03,.98),(.05,.34,.17),DARK,(.9,.9),1.2);cbox(M,(sx*.622,-.03,.98),(.035,.26,.11),ACC,(.9,.9),.95)      # the boarding hatch
+        # the docking prongs under the chin
+        M.tube([(sx*.3,-.33,1.0),(sx*.3,-.35,1.42)],[.055,.05],10,lambda i,j,n,p:(MID,1.0));ring(M,(sx*.3,-.35,1.41),.05,.014,ACC,seg=16,sides=5)
+    # flank bays: hoop frames wrap the hull and the containers sit in between, under the back's overhang
+    zs=np.linspace(.62,-1.0,6);cols=[ACC,LIGHT,MID,ACC,MID,LIGHT,MID,ACC,LIGHT,MID]
+    for i in range(5):
+        z=(zs[i]+zs[i+1])/2;l=abs(zs[1]-zs[0])*.8
+        for sx in (1,-1):
+            for y in (.108,-.112):crate(M,(sx*.45,y,z),(.3,.21,l),cols[(i*7+(y>0)*4+(sx>0)*2)%10],4,1.02)
+        # deck hatches on the back
+        cbox(M,(0,.475,z),(.62,.03,l*.98),DARK,(.96,.96),1.15)
+        for sx in (1,-1):cbox(M,(sx*.155,.492,z),(.28,.022,l*.86),LIGHT if i%2 else MID,(.95,.95),1.0);cbox(M,(sx*.155,.504,z),(.2,.014,.05),ACC,sh=.95)
+    for z in zs:
+        L=[(z-.035,sup(.61,.5,-.0,0,3.6,28)),(z+.035,sup(.61,.5,-.0,0,3.6,28))]
+        # an open hoop: outer and inner skins with faces between
+        for (r0,z0),(r1,z1),f in (((1,z-.035),(1,z+.035),0),((.9,z+.035),(.9,z-.035),1),((1,z+.035),(.9,z+.035),2),((.9,z-.035),(1,z-.035),2)):
+            P=[np.array([x*r0,y*(1-(1-r0)*.9),z0]) for x,y in L[0][1]];Q=[np.array([x*r1,y*(1-(1-r1)*.9),z1]) for x,y in L[0][1]]
+            for j in range(28):
+                k=(j+1)%28;m=(P[j]+P[k]+Q[j]+Q[k])/4;c=np.array([0,0,z]) if f==0 else np.array([m[0]*1.5,m[1]*1.5,z]) if f==1 else np.array([m[0],m[1],z])
+                M.tri(P[j],P[k],Q[k],MID,1.05,ref=c);M.tri(P[j],Q[k],Q[j],MID,1.05,ref=c)
+        for sx in (1,-1):[cbox(M,(sx*.608,y,z),(.03,.07,.05),ACC,sh=.95) for y in (.23,-.24)]
+    for sx in (1,-1):                                                                                                       # rub rails along the bay sills
+        for y in (.235,-.24):M.tube([(sx*.57,y,.76),(sx*.565,y,-1.08)],[.026]*2,8,lambda i,j,n,p:(DARK,1.3))
+    # the engine house: the hull closes round four big drives and two outriggers
+    Q=[(-1.36,sup(.44,.36,.0,0,2.8,N)),(-1.26,sup(.57,.45,.0,0,2.9,N)),(-1.08,sup(.61,.47,.0,0,3.0,N)),(-1.0,sup(.58,.45,.0,0,3.0,N))]
+    loft(M,Q,ro);band(M,Q,-1.2,-1.13,ACC,.95)
+    for sx in (1,-1):
+        for y in (.18,-.19):collar(M,-1.6,-1.3,.17,4,sx*.23,y)
+        M.tube([(sx*.5,.0,-1.14),(sx*.76,.0,-1.14)],[(.07,.13)]*2,10,lambda i,j,n,p:(MID,1.0),up=(0,0,1));nacelle(M,(sx*.79,.0,-1.2),.16,.62,4)
+        slab(M,[(-.98,0),(-1.36,0),(-1.54,.42),(-1.3,.42)],lambda p:(sx*(.4+p[1]*.3),.4+p[1],p[0]),.045,LIGHT,1.0,.018)
+        slab(M,[(-1.1775,.225),(-1.435,.225),(-1.525,.424),(-1.3,.424)],lambda p:(sx*(.4+p[1]*.3),.4+p[1],p[0]),.056,ACC,.95,.018)
+    pd(M,(0,.45,-1.12),1,1.4);pd(M,(0,-.4,1.08),-1,1.3)
+    for k,(sx,z) in enumerate(((1,.135),(-1,.135),(1,-.513),(-1,-.513))):
+        cbox(M,(sx*.36,.5,z),(.2,.05,.27),DARK,(.95,.95),1.25);gdrone(S,f'g{k}','hull',(sx*.36,.571,z),(sx*(.62 if z>0 else .75),.2,.62 if z>0 else -.12),1.2)
 
 # ================================================================== SALVAGE SHIPS
 @ship('skua','Skua','Salvage ship','halcyon',70)
@@ -432,40 +455,47 @@ def hopper(M,c,w,l,h,seed,style=None,n=26):
     for sx in (1,-1):
         for sz in (1,-1):lamp(M,(x+sx*(w/2+e),y+h+.024,z+sz*(l/2+e)),.016)
 
-@ship('spoonbill','Spoonbill','Mining barge','halcyon',150)
-def spoonbill(S):
-    # a wading bird seen from above: a round lens of a body, a long spatulate bill that is the ore ramp, two domes for the refinery
-    M=S.part('hull',seed=301);n=40
-    prof=[(.0,.2),(.4,.19),(.72,.13),(.92,.03),(.95,-.01),(.8,-.1),(.45,-.17),(.0,-.18)]
-    P=lambda r,y,k:np.array([math.sin(k/n*2*PI)*r*(.88-.26*math.cos(k/n*2*PI)),y,math.cos(k/n*2*PI)*r*1.12-.12])
-    for i in range(len(prof)-1):
-        (r0,y0),(r1,y1)=prof[i],prof[i+1]
-        for k in range(n):
-            ro=(LIGHT,1.0+.03*(k%2)) if i<3 else (MID,.95)
-            if i==3:ro=(ACC,.95)
-            A,B,C_,D=P(r0,y0,k),P(r0,y0,k+1),P(r1,y1,k+1),P(r1,y1,k);rf=(0,0,-.12);M.tri(A,B,C_,*ro,ref=rf);M.tri(A,C_,D,*ro,ref=rf)
-    # the bill: a flat ramp widening to a lit spoon
-    bl=[(.7,sup(.2,.085,.01,0,3)),(1.05,sup(.15,.065,-.0,0,3)),(1.32,sup(.21,.055,-.01,0,3)),(1.52,sup(.3,.045,-.015,0,3)),(1.66,sup(.27,.03,-.02,0,3)),(1.72,sup(.18,.015,-.02,0,3))]
-    loft(M,bl,suprole);on_hull(M,bl,.9,1.6,.1,.012,DARK,1.2)
-    for k in range(8):on_hull(M,bl,.93+k*.082,.965+k*.082,.085,.02,MID,.85)
+@ship('skimmer','Skimmer','Mining barge','halcyon',150)
+def skimmer(S):
+    # a manta of a ship: broad blended wings, two horns either side of the ore intake, hoppers sunk in its shoulders and the
+    # refinery running down its spine in ribbed pods
+    M=S.part('hull',seed=301)
+    H=[(-1.22,LENS(.17,.12,.04,16)),(-.95,LENS(.27,.19,.05,16)),(-.3,LENS(.33,.25,.06,16)),(.3,LENS(.32,.25,.07,16)),(.68,LENS(.25,.2,.08,16)),(.94,LENS(.15,.12,.08,16)),(1.08,LENS(.05,.04,.07,16))]
+    loft(M,H,lensrole);M.blob((0,.2,.7),.12,GLASS,sub=3,squash=(1.0,.6,1.75),noise=0)
+    for z in (.44,.38,.32):band(M,H,z-.014,z+.014,ACC,.95)
     for sx in (1,-1):
-        for z,x in ((1.62,.26),(1.45,.27),(1.2,.17)):lamp(M,(sx*x,.02,z),.018)
-    # bridge on a short neck to the right of the ramp, refinery domes, hoppers either side
-    M.blob((0,.21,.42),.17,LIGHT,sub=2,squash=(1,.55,1.3),noise=0);M.blob((0,.27,.48),.125,GLASS,sub=3,squash=(1,.6,1.35),noise=0)
-    for sx in (1,-1):
-        hopper(M,(sx*.43,.1,.14),.27,.42,.14,7+sx,n=24)
-        M.blob((sx*.24,.19,-.3),.2,LIGHT,sub=3,squash=(1,.8,1),noise=0);ring(M,(sx*.24,.2,-.3),.2,.018,ACC,seg=30,sides=5,axis='y');M.tube([(sx*.24,.3,-.3),(sx*.24,.41,-.3)],[.07,.055],16,lambda i,j,a,p:(MID,.95),up=(1,0,0));M.tube([(sx*.24,.405,-.3),(sx*.24,.412,-.3)],[.045]*2,16,lambda i,j,a,p:(GLOW,.95),up=(1,0,0))
-        M.tube([(sx*.42,.2,.02),(sx*.38,.27,-.12),(sx*.3,.26,-.2)],[.03]*3,10,lambda i,j,a,p:(MID,1.05))
-        bell(M,(sx*.36,-.02,-1.2),.11,.2);M.tube([(sx*.36,-.02,-.7),(sx*.36,-.02,-.95),(sx*.36,-.02,-1.02)],[.05,.13,.1],18,lambda i,j,a,p:(LIGHT,1.0))
-        foil(M,[(0,-.62,-1.02,.05),(.22,-.82,-1.12,.034),(.42,-1.0,-1.2,.012)],lambda s,c,h:(sx*(.55+s*.55+h),.1+s*.85,c),ACC,.95)
-    bell(M,(0,.0,-1.24),.15,.22,24);M.tube([(0,0,-.75),(0,0,-.98),(0,0,-1.03)],[.06,.18,.14],20,lambda i,j,a,p:(LIGHT,1.0))
-    pd(M,(0,.175,-.02),1,1.1);pd(M,(0,-.185,.2),-1,1.1)
-    cg=[((sx*x,.24 if x<.7 else .17,z),(sx*dx,dy,dz)) for sx in (1,-1) for x,z,dx,dy,dz in ((.55,-.45,.5,.35,-.35),(.3,-.72,.35,.55,-.55))]
-    for (x,y,z),_ in cg:cbox(M,(x,y-.09,z),(.13,.05,.22),DARK,sh=1.25)
-    mn=[((sx*.72,.13,z-.02),(sx*(.55 if z>0 else .5),.12 if z>0 else -.12,.55 if z>0 else .4)) for sx in (1,-1) for z in (.22,-.12)]
-    for (x,y,z),_ in mn:M.tube([(x,.03,z),(x,.1,z)],[.05,.035],10,lambda i,j,a,p:(DARK,1.2),up=(1,0,0))
-    gd=[((sx*x,y,z),(sx*dx,dy,dz)) for sx in (1,-1) for x,y,z,dx,dy,dz in ((.25,.27,.13,.32,.4,.55),(.6,-.165,-.3,.4,-.2,-.1))]
-    barge_drones(S,cg,mn,gd,(.95,.95,.95))
+        w=lambda s,c,h:(sx*s,.03+.05*math.sin(min(1,s/1.15)*PI)-.12*max(0,s-.75)+h,c)
+        foil(M,[(.12,.72,-1.02,.26),(.4,.6,-1.04,.22),(.72,.26,-1.0,.15),(1.0,-.22,-.98,.085)],w,LIGHT,1.0)
+        foil(M,[(1.0,-.22,-.98,.085),(1.18,-.58,-1.06,.045),(1.3,-.92,-1.16,.014)],w,ACC,.95)
+        # the horns that guide ships in to the intake
+        L_=lambda w,h,y,n,x:[(a+x,b) for a,b in LENS(w,h,y,n)]
+        G=[(.3,L_(.13,.1,.0,14,sx*.37)),(.75,L_(.11,.085,-.02,14,sx*.35)),(1.15,L_(.075,.06,-.04,14,sx*.31)),(1.42,L_(.03,.026,-.05,14,sx*.27)),(1.5,L_(.006,.006,-.05,14,sx*.26))]
+        loft(M,G,lambda i,j:lensrole(i,j,14))
+        for z in (.98,1.04):hoop(M,sx*(.31+(1.15-z)*.1),-.035,z,.092,.074,.018)
+        for k in range(4):lamp(M,(sx*(.262-.012*k),-.03+(-.004*k),.86+k*.12),.013)
+        # a hopper let into each shoulder
+        hopper(M,(sx*.53,.15,-.03),.23,.42,.11,7+sx,n=34)
+        # refinery: a long ribbed pod each side of the spine, hot slots between the ribs
+        x=sx*.2;capsule(M,x,.25,-.92,.06,.1,.09,LIGHT,1.0,16)
+        for k in range(5):hoop(M,x,.25,-.74+k*.15,.1,.09,.045,MID if k%2 else ACC,1.06,16);hoop(M,x,.25,-.665+k*.15,.1,.09,.03,GLOW,1.015,16) if k<4 else None
+        M.tube([(sx*.42,.16,-.1),(sx*.33,.24,-.12),(sx*.24,.27,-.12)],[.035]*3,10,lambda i,j,n,p:(MID,1.05))
+        # drives under the trailing edge, and the tails
+        for x,r in ((.3,.1),(.58,.085)):M.tube([(sx*x,.02,-.7),(sx*x,.02,-1.02),(sx*x,.02,-1.12)],[r*.7,r*1.15,r],18,lambda i,j,n,p:(MID,1.02));bell(M,(sx*x,.02,-1.26),r,.16)
+        foil(M,[(0,-.78,-1.12,.05),(.2,-.94,-1.2,.034),(.42,-1.14,-1.3,.012)],lambda s,c,h:(sx*(.42+s*.45+h),.1+s*.9,c),ACC,.95)
+        for k in range(4):lamp(M,(sx*(.8+.06*k),.09-.012*k,.1-.115*k),.012)
+    bell(M,(0,.04,-1.34),.13,.2,24)
+    # the intake: a roller ramp running up under the nose
+    cbox(M,(0,-.085,.82),(.5,.05,.56),DARK,(1,.9),1.2)
+    for k in range(7):M.tube([(-.23,-.045,.6+k*.078),(.23,-.045,.6+k*.078)],[.024]*2,8,lambda i,j,n,p:(MID,.85 if j%2 else 1.0))
+    pd(M,(0,loft_top(H,.12),.12),1,1.2);pd(M,(0,-.125,.1),-1,1.2)
+    top=lambda s:.03+.05*math.sin(min(1,s/1.15)*PI)-.12*max(0,s-.75)
+    cg=[((sx*x,top(x)+.17,z),(sx*dx,dy,dz)) for sx in (1,-1) for x,z,dx,dy,dz in ((.47,-.62,.32,.6,-.5),(.76,-.7,.5,.35,-.3))]
+    for (x,y,z),_ in cg:cbox(M,(x,y-.095,z),(.12,.07,.22),DARK,sh=1.25)
+    mn=[((sx*x,top(x)+.115,z),(sx*dx,dy,dz)) for sx in (1,-1) for x,z,dx,dy,dz in ((.8,-.12,.45,.08,.65),(.8,-.38,.55,-.12,.5))]
+    for (x,y,z),_ in mn:M.tube([(x,y-.09,z),(x,y-.04,z)],[.05,.035],10,lambda i,j,a,p:(DARK,1.2),up=(1,0,0))
+    gd=[((sx*x,-.15,z),(sx*dx,dy,dz)) for sx in (1,-1) for x,z,dx,dy,dz in ((.5,.2,.45,.42,.6),(.62,-.3,.5,-.25,-.1))]
+    for (x,y,z),_ in gd:cbox(M,(x,-.08,z),(.09,.1,.16),DARK,sh=1.2)
+    barge_drones(S,cg,mn,gd,(.95,1.0,.95))
 
 @ship('anvil','Anvil','Mining barge','varkesh',150)
 def anvil(S):
@@ -593,10 +623,10 @@ def sluice(S):
     barge_drones(S,cg,mn,gd,(1.0,1.0,1.0))
 
 # ------------------------------------------------------------------ the viewer's data
-def data(S):
+def data(S,lift=True):
     parts=[]
     for q in S.parts:
-        T,_=zlift(q['M'].T,[r[0] for r in q['M'].R],[r[1] for r in q['M'].R]);n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);ok=np.linalg.norm(n,axis=1)>1e-9
+        T,_=(zlift if lift else lambda T,*a:(np.array(T,float),0))(q['M'].T,[r[0] for r in q['M'].R],[r[1] for r in q['M'].R]);n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);ok=np.linalg.norm(n,axis=1)>1e-9
         T=T[ok];R=[r for r,k in zip(q['M'].R,ok) if k];o=np.argsort([r[0] for r in R],kind='stable')
         P=np.round(T[o]*10000).astype('<i2').tobytes();C_=np.array([[R[i][0],min(255,round(R[i][1]*150))] for i in o],np.uint8).tobytes()
         parts.append(dict(n=q['n'],p=q['p'],v=q['v'],m=q['m'],k=len(o),pos=base64.b64encode(P).decode(),rs=base64.b64encode(C_).decode(),eng=[[*(round(float(v),4) for v in e[0]),round(float(e[1]),4)] for e in q['M'].eng]))
