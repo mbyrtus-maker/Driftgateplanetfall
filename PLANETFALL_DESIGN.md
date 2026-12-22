@@ -11143,7 +11143,8 @@ Matt: "ok now with the exception of the thistle, make one of these varkesh, one 
   **Windlass**, 2nd slowest, high-capacity armour: 4 linked light lasers, 4 linked machine guns (2 nose, 2 beneath), a heavy
   cannon, swarm, missiles, 4 torpedoes; its wingtip point defence is gone. **Lariat**, high-capacity shield: 3 linked machine
   guns, 4 linked ring lasers, swarm, missiles, 2 torpedoes. **Huckster**, slowest: 2 twin linked lasers, 2 sets of 4 linked
-  machine guns, a heavy cannon, the largest set of swarm, missiles and torpedoes (6, 8, 6), and four engines in a square.
+  machine guns, a heavy cannon, the largest set of swarm, missiles and torpedoes (6, 8, 6), and four engines in a square. Open, its two gun
+  pods sit a little lower than closed, to give the upper pods room (Matt).
   **Thistle**, most hull, no shield, average speed: 3 acid spitters, a heavy acid cannon, missiles (the Brood do carry them).
   Modelled in `battleforms.py` (`mgun`, `lasgun`, `heavy`, `tubeface`). Numbers and a paper balance comparison (not a war check)
   are in the write-up; not agreed yet, nothing in the game.

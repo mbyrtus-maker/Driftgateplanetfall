@@ -413,9 +413,9 @@ def huckster():
     a1=.69*PI
     for sx,sn in ((1,'R'),(-1,'L')):
         # the front pods slide out on booms and gape: each lid carries half of the skin
-        A=S.part('fore'+sn,'hull',(0,0,0),[('s',(sx*.24,0,0),.0,.35)],802)
+        A=S.part('fore'+sn,'hull',(0,0,0),[('s',(sx*.24,-.09,0),.0,.35)],802)          # out and a little down, clear of the upper pods (Matt)
         arc(A,sx,a1,2*PI-a1,fore,LIGHT);straps(A,sx,a1,2*PI-a1,(-.1,.14))
-        for z in (-.14,.18):tube(A,[(sx*-.02,0,z),(sx*.25,0,z)],[.032,.032],LIGHT,.9,12);ring(A,(sx*.225,0,z),.04,.012,DARK,seg=16,sides=5,axis='x')
+        for z in (-.14,.18):tube(A,[(sx*-.09,0,z),(sx*.25,0,z)],[.032,.032],LIGHT,.9,12);ring(A,(sx*.225,0,z),.04,.012,DARK,seg=16,sides=5,axis='x')
         hp=pt(sx,a1,1)
         for s,un in ((1,'U'),(-1,'D')):
             L=S.part('lid'+sn+un,'fore'+sn,(hp[0],s*hp[1],0),[('r',(0,0,1),0,sx*s*68,.32,.62)],803)
