@@ -21,6 +21,13 @@ text=join_parts(parts)
 if PERSIST:
   import hashlib
   text=text.replace("'__PERSIST_BUILD__'","'"+hashlib.sha1(text.encode()).hexdigest()[:10]+"'")
+  # src/persist/CONST.txt: const numbers of the shared code that only the persistent build changes (old => new, each found once)
+  cp=os.path.join(SRC,'persist','CONST.txt')
+  for l in (open(cp,encoding='utf-8') if os.path.exists(cp) else []):
+    if not l.strip() or l.startswith('#'):continue
+    x,y=l.strip().split(' => ')
+    assert text.count(x)==1,'persist build: CONST.txt text not found exactly once: '+x
+    text=text.replace(x,y)
   for a,b in [('dgplanetfall','dgpftest'),('<title>Driftgate: Planetfall</title>','<title>Driftgate: Planetfall (persistent test)</title>'),
               ('<h1>Driftgate: Planetfall</h1>','<h1>Driftgate: Planetfall <small>persistent test</small></h1>'),
               ("'https://mbyrtus-maker.github.io/Driftgateplanetfall/'","'https://mbyrtus-maker.github.io/Driftgateplanetfall/test/'"),
