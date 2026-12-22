@@ -1,16 +1,16 @@
 # Driftgate Planetfall: five hulls with a cruise look and a battle formation (preview, not in the model pack yet), 22 Dec 2026.
 # Matt: "Design two ships that have a normal look and then parts open up and they have a battle formation look", then "with the
 # exception of the thistle, make one of these varkesh, one ostrava one halcyon and the other the freeport faction".
-# Each power's ship is built in its own hull language (hulls.py):
-#   CALTROP, Halcyon strike fighter: closed, a needle-nosed bird with thin swept wings. The wing splits into four, and the gun
+# Matt, the same day: "Lets call these the gunboat classes for each faction." Each power's ship is built in its own hull language (hulls.py):
+#   CALTROP, Halcyon gunboat: closed, a needle-nosed bird with thin swept wings. The wing splits into four, and the gun
 #     blade folded aft at each tip swings forward like a switchblade; the nose parts round a cannon, cooling feathers flare.
-#   WINDLASS, Varkesh heavy gunboat: closed, a broad armoured slab. The hull rolls a quarter turn about its level cockpit, the
+#   WINDLASS, Varkesh gunboat: closed, a broad armoured slab. The hull rolls a quarter turn about its level cockpit, the
 #     torpedo bay doors swing out and become four wings, and two gun pods run out on masts above and below.
-#   LARIAT, Ostrova escort fighter: closed, a faceted gem lying flat in its reactor halo. The halo tips upright round the ship
+#   LARIAT, Ostrova gunboat: closed, a faceted gem lying flat in its reactor halo. The halo tips upright round the ship
 #     and its folded lances turn to face ahead; the spire runs out through it, crystal shards lift.
-#   HUCKSTER, Freeport armed trader: closed, a smooth pod hauler. The front pods slide out and gape on gun batteries, the
+#   HUCKSTER, Freeport gunboat: closed, a smooth pod hauler. The front pods slide out and gape on gun batteries, the
 #     rear pods ride up over the shoulders and open on missile cells, and the cargo crane is the main gun.
-#   THISTLE, a Brood interceptor (Matt: "a good brood idea"): closed, a thorned seed pod of chitin. Three toothed petals fold
+#   THISTLE, the Brood gunboat (Matt: "a good brood idea"): closed, a thorned seed pod of chitin. Three toothed petals fold
 #     back and curl, baring flesh, a maw and hooked jaws; a spitter on each petal turns to face ahead.
 # A ship is a list of rigid parts: {n name, p parent, v pivot, m moves, M mesh}. A move is ('r',axis,deg0,deg1,t0,t1) about the
 # pivot, ('s',(x,y,z),t0,t1) or ('g',t0,t1), which grows the part from nothing at its pivot; t runs 0 (cruise) to 1 (battle). Meshes are authored in place, in the pose where every move
@@ -85,68 +85,71 @@ def styled_ship(style):
     return deco
 def node(M,p,r,long=1.6):M.blob(tuple(p),r,WIN,sub=1,squash=(1,1,long),noise=0)
 
-# ------------------------------------------------------------------ Caltrop: Halcyon strike fighter
+# ------------------------------------------------------------------ Caltrop: Halcyon gunboat
 @styled_ship('halcyon')
 def caltrop():
-    # long, swept and bird-like: a needle-nosed lens hull, a clear canopy, thin curved wings edged in teal, shield nodes
-    S=Ship('caltrop','Caltrop','Halcyon strike fighter',fac='halcyon')
-    M=S.part('hull',seed=301);HX=.2;PX,PZ=.78,-.24
-    H=[(-.98,LENS(.13,.12,0,16)),(-.7,LENS(.2,.17,0,16)),(-.2,LENS(.225,.19,0,16)),(.3,LENS(.19,.17,0,16)),(.68,LENS(.13,.12,-.01,16)),(.9,LENS(.092,.09,-.018,16))]
+    # the line's needle-nosed bird built up to a gunboat: a deep-chested lens hull, a pair of side drives, thick curved wings
+    S=Ship('caltrop','Caltrop','Halcyon gunboat',fac='halcyon')
+    M=S.part('hull',seed=301);HX=.265;PX,PZ=.845,-.24
+    H=[(-1.0,LENS(.18,.165,0,16)),(-.7,LENS(.265,.225,0,16)),(-.2,LENS(.295,.25,0,16)),(.3,LENS(.25,.222,0,16)),(.68,LENS(.17,.155,-.01,16)),(.9,LENS(.122,.115,-.018,16))]
     lr=lambda i,j:(LIGHT,(1.0,1.03,1.05,1.06,1.06,1.05,1.03,1.0)[j]) if 0<=j<8 and i>=0 else (MID,.95)
-    loft(M,H,lr);M.blob((0,.145,.4),.13,GLASS,sub=3,squash=(.86,.86,2.6),noise=0)
-    on_hull(M,H,.02,.075,.05,.012,ACC,.95)
-    for k in range(3):on_hull(M,H,-.56-k*.11,-.5-k*.11,.085,.008,ACC,.9)                                      # the line's spine stripes
-    M.tube([(0,0,-.92),(0,0,-1.02),(0,0,-1.1)],[.135,.15,.135],18,lambda i,j,n,p:(MID,.95),cap0=False,cap1=False);M.vent((0,0,-1.1),.12,.1)
-    ring(M,(0,0,-.99),.152,.01,ACC,seg=28,sides=5)
+    loft(M,H,lr);M.blob((0,.185,.38),.15,GLASS,sub=3,squash=(.9,.86,2.4),noise=0)
+    on_hull(M,H,.0,.06,.06,.014,ACC,.95)
+    for k in range(3):on_hull(M,H,-.56-k*.11,-.5-k*.11,.11,.01,ACC,.9)                                      # the line's spine stripes
+    M.tube([(0,0,-.92),(0,0,-1.05),(0,0,-1.14)],[.18,.2,.18],20,lambda i,j,n,p:(MID,.95),cap0=False,cap1=False);M.vent((0,0,-1.14),.16,.1)
+    ring(M,(0,0,-1.02),.2,.013,ACC,seg=28,sides=5)
     for sx in (1,-1):
-        M.tube([(sx*HX,-.0,-.52),(sx*HX,0,-.4),(sx*HX,0,.3),(sx*HX,0,.5)],[.02,.05,.05,.012],12,lambda i,j,n,p:(MID,1.0))           # a smooth root fairing, the wings' hinge
-        foil(M,[(.08,-.55,-.86,.03),(.24,-.72,-.96,.026),(.42,-.92,-1.06,.016)],lambda s,c,h:(sx*(.1+s*.5+h),.09+s*.92,c),ACC,.95)   # canted tail
-        foil(M,[(.1,.66,.5,.03),(.28,.53,.42,.018),(.36,.45,.4,.01)],lambda s,c,h:(sx*s,-.03+h,c),LIGHT,1.0)                 # canards
-        M.blob((sx*.15,-.09,-.3),.07,MID,sub=2,squash=(.8,.8,3.2),noise=0)                                          # intakes under the roots
-        M.tube([(sx*.15,-.095,-.12),(sx*.15,-.095,-.075)],[.05,.045],12,lambda i,j,n,p:(DARK,.7))
+        M.tube([(sx*HX,-.0,-.52),(sx*HX,0,-.4),(sx*HX,0,.3),(sx*HX,0,.5)],[.03,.075,.075,.02],12,lambda i,j,n,p:(MID,1.0))           # a smooth root fairing, the wings' hinge
+        foil(M,[(.08,-.5,-.9,.046),(.26,-.7,-1.0,.038),(.47,-.92,-1.1,.022)],lambda s,c,h:(sx*(.14+s*.5+h),.11+s*.92,c),ACC,.95)   # canted tail
+        foil(M,[(.1,.7,.48,.046),(.33,.55,.4,.03),(.43,.45,.38,.014)],lambda s,c,h:(sx*s,-.03+h,c),LIGHT,1.0)                 # canards
+        # a side drive under each root: intake, casing, bell
+        nx,ny=sx*.185,-.165
+        M.tube([(nx,ny,-1.0),(nx,ny,-.9),(nx,ny,-.45),(nx,ny,-.08),(nx,ny,.02)],[.072,.088,.1,.09,.078],16,lambda i,j,n,p:(MID,1.0) if i else (DARK,1.2))
+        M.tube([(nx,ny,.015),(nx,ny,.03)],[.066,.06],16,lambda i,j,n,p:(DARK,.7));ring(M,(nx,ny,.02),.075,.01,LIGHT,seg=22,sides=5);ring(M,(nx,ny,-.88),.091,.009,ACC,seg=22,sides=5)
+        M.tube([(nx,ny,-.98),(nx,ny,-1.07)],[.07,.08],16,lambda i,j,n,p:(MID,.95),cap0=False,cap1=False);M.vent((nx,ny,-1.07),.066,.1)
     # the nose: two halves that part round the cannon
-    M.tube([(0,-.018,.88),(0,-.018,.905)],[.07,.07],12,lambda i,j,n,p:(DARK,.7))
+    M.tube([(0,-.018,.88),(0,-.018,.905)],[.095,.095],12,lambda i,j,n,p:(DARK,.7))
     for sx,n in ((1,'noseR'),(-1,'noseL')):
         N=S.part(n,'hull',(sx*.08,0,.93),[('r',(0,1,0),0,sx*20,.62,.86),('s',(sx*.03,0,-.03),.62,.86)],302)
         half=lambda w,h,dy:[(math.cos(a)*w*sx+sx*.002,math.sin(a)*h*(1 if math.sin(a)>0 else .7)+dy) for a in np.linspace(-PI/2,PI/2,9)]
-        loft(N,[(.902,half(.092,.09,-.018)),(1.08,half(.062,.06,-.024)),(1.26,half(.032,.032,-.03)),(1.42,half(.006,.006,-.034))],lambda i,j:(DARK,.8) if j==8 or i<0 else ((LIGHT,1.03) if j>3 else (MID,.95)))
+        loft(N,[(.902,half(.122,.115,-.018)),(1.08,half(.088,.082,-.024)),(1.26,half(.048,.045,-.03)),(1.42,half(.006,.006,-.034))],lambda i,j:(DARK,.8) if j==8 or i<0 else ((LIGHT,1.03) if j>3 else (MID,.95)))
     G=S.part('cannon','hull',(0,0,0),[('s',(0,0,.34),.72,1.0)],303)
-    tube(G,[(0,-.02,.5),(0,-.02,.86)],[.046,.04],LIGHT,.9,12);ring(G,(0,-.02,.78),.045,.009,WIN,seg=18,sides=5)
-    for sx in (1,-1):barrel(G,(sx*.02,-.02,.8),.36,.013)
+    tube(G,[(0,-.02,.5),(0,-.02,.86)],[.064,.056],LIGHT,.9,12);ring(G,(0,-.02,.78),.062,.011,WIN,seg=18,sides=5)
+    for sx in (1,-1):barrel(G,(sx*.028,-.02,.8),.38,.02)
     # a shield emitter rises from the back
     B=S.part('emitter','hull',(0,0,0),[('s',(0,.13,0),.55,.8)],304)
-    tube(B,[(0,.02,-.24),(0,.13,-.24)],[.03,.03],MID,.9,10);B.blob((0,.14,-.24),.115,LIGHT,sub=2,squash=(1,.32,1.25),noise=0);ring(B,(0,.168,-.24),.075,.013,WIN,seg=24,sides=5,axis='y')
-    M.blob((0,.165,-.24),.14,MID,sub=2,squash=(1,.28,1.3),noise=0)
+    tube(B,[(0,.06,-.24),(0,.19,-.24)],[.04,.04],MID,.9,10);B.blob((0,.2,-.24),.14,LIGHT,sub=2,squash=(1,.32,1.25),noise=0);ring(B,(0,.234,-.24),.09,.016,WIN,seg=24,sides=5,axis='y')
+    M.blob((0,.222,-.24),.17,MID,sub=2,squash=(1,.28,1.3),noise=0)
     # cooling feathers round the drive
-    for k,a in enumerate((62,118,242,298)):
-        a=math.radians(a);ax=(-math.sin(a),math.cos(a),0);rr=.178;pv=(math.cos(a)*rr,math.sin(a)*rr*.86,-.72)
+    for k,a in enumerate((62,118,270)):
+        a=math.radians(a);ax=(-math.sin(a),math.cos(a),0);rr=.24;pv=(math.cos(a)*rr,math.sin(a)*rr*.86,-.72)
         Q=S.part(f'petal{k}','hull',pv,[('r',ax,0,-36,.6,.9)],305);u,t=np.array([math.cos(a),math.sin(a),0]),np.array(ax)
         f=lambda s,c,h:np.array(pv)+t*c+u*(h+.008-.05*(s/.36)**2*.4)+np.array([0,0,-s])
-        foil(Q,[(0,-.055,.055,.02),(.14,-.075,.075,.022),(.27,-.055,.055,.016),(.36,-.012,.012,.008)],f,LIGHT,1.0,edge=ACC)
-        Q.tube([f(s,0,-.5*.026) for s in (.04,.14,.25)],[.012]*3,5,lambda i,j,n,p:(GLOW,.9))
-    W0=[(.2,.5,-.46,.05),(.33,.26,-.45,.052),(.5,.06,-.42,.048),(.68,-.08,-.37,.042),(.78,-.15,-.33,.036)]
-    B0=[(-.12,-.03,.05,.036),(-.03,-.07,.1,.042),(.2,-.075,.185,.042),(.45,-.055,.17,.038),(.72,-.03,.1,.03),(.95,-.01,.035,.02),(1.06,.0,.006,.008)]
+        foil(Q,[(0,-.07,.07,.03),(.14,-.095,.095,.032),(.27,-.07,.07,.024),(.36,-.016,.016,.01)],f,LIGHT,1.0,edge=ACC)
+        Q.tube([f(s,0,-.5*.036) for s in (.04,.14,.25)],[.012]*3,5,lambda i,j,n,p:(GLOW,.9))
+    W0=[(.265,.56,-.52,.075),(.4,.32,-.51,.078),(.57,.11,-.48,.072),(.745,-.04,-.43,.064),(.845,-.11,-.39,.056)]
+    B0=[(-.14,-.05,.07,.05),(-.03,-.1,.13,.062),(.2,-.105,.24,.064),(.45,-.08,.225,.058),(.72,-.045,.14,.046),(.95,-.015,.055,.03),(1.06,.0,.01,.012)]
     for sx,sn in ((1,'R'),(-1,'L')):
         for s,un in ((1,'U'),(-1,'D')):
-            y=s*.03;W=S.part('wing'+sn+un,'hull',(sx*HX,0,0),[('r',(0,0,1),0,sx*s*31,.0,.42)],306)
+            y=s*.044;W=S.part('wing'+sn+un,'hull',(sx*HX,0,0),[('r',(0,0,1),0,sx*s*31,.0,.42)],306)
             foil(W,W0,lambda q,c,h:(sx*q,y+h,c),LIGHT,1.0)
-            lay(W,[(.36,.02),(.6,-.14),(.6,-.3),(.36,-.32)],y+s*.024,s,t=.006,role=ACC,sh=.9,sx=sx)
-            for x0 in (.4,.5,.6):lay(W,[(x0-.012,-.02-.4*(x0-.4)),(x0+.012,-.03-.4*(x0-.4)),(x0+.012,-.33),(x0-.012,-.33)],y-s*.025,-s,t=.004,role=ACC,sh=.9,sx=sx)
+            lay(W,[(.43,.06),(.67,-.11),(.67,-.35),(.43,-.37)],y+s*.036,s,t=.007,role=ACC,sh=.9,sx=sx)
+            for x0 in (.47,.57,.67):lay(W,[(x0-.015,.0-.4*(x0-.47)),(x0+.015,-.01-.4*(x0-.47)),(x0+.015,-.38),(x0-.015,-.38)],y-s*.037,-s,t=.005,role=ACC,sh=.9,sx=sx)
             J=S.part('blade'+sn+un,'wing'+sn+un,(sx*PX,0,PZ),[('r',(0,1,0),sx*146,0,.3,.78)],307)
             foil(J,B0,lambda q,c,h:(sx*(PX+c),y+h,PZ+q),LIGHT,1.02)
-            J.tube([(sx*PX,y-.028,PZ),(sx*PX,y+.028,PZ)],[.075,.075],20,lambda i,j,n,p:(MID,1.0),up=(1,0,0));ring(J,(sx*PX,y+s*.03,PZ),.052,.011,WIN,seg=22,sides=5,axis='y')
-            node(J,(sx*PX,y,PZ+1.03),.026,2.0)
-            lay(J,[(PX+.04,PZ+.3),(PX+.13,PZ+.28),(PX+.09,PZ+.66),(PX+.03,PZ+.68)],y+s*.017,s,t=.006,role=ACC,sh=.9,sx=sx)
-            gx,gy=sx*(PX+.0),y+s*.026
-            J.blob((gx,gy,PZ+.33),.03,MID,sub=2,squash=(1,.9,7.0),noise=0)
-            U=S.part('gun'+sn+un,'blade'+sn+un,(0,0,0),[('s',(0,0,.5),.72,.95)],308);barrel(U,(gx,gy,PZ+.12),.44,.0125)
+            J.tube([(sx*PX,y-.041,PZ),(sx*PX,y+.041,PZ)],[.1,.1],20,lambda i,j,n,p:(MID,1.0),up=(1,0,0));ring(J,(sx*PX,y+s*.043,PZ),.07,.014,WIN,seg=22,sides=5,axis='y')
+            node(J,(sx*PX,y,PZ+1.03),.034,2.0)
+            lay(J,[(PX+.07,PZ+.3),(PX+.18,PZ+.28),(PX+.13,PZ+.66),(PX+.06,PZ+.68)],y+s*.026,s,t=.007,role=ACC,sh=.9,sx=sx)
+            gx,gy=sx*(PX+.0),y+s*.04
+            J.blob((gx,gy,PZ+.33),.046,MID,sub=2,squash=(1,.9,5.2),noise=0)
+            U=S.part('gun'+sn+un,'blade'+sn+un,(0,0,0),[('s',(0,0,.52),.72,.95)],308);barrel(U,(gx,gy,PZ+.12),.44,.0205)
     return S
 
-# ------------------------------------------------------------------ Windlass: Varkesh heavy gunboat
+# ------------------------------------------------------------------ Windlass: Varkesh gunboat
 @styled_ship('varkesh')
 def windlass():
     # armour first: a hex core under bolted slabs, a slit canopy over a chisel prow, square drives, heavy exposed guns
-    S=Ship('windlass','Windlass','Varkesh heavy gunboat',fac='varkesh')
+    S=Ship('windlass','Windlass','Varkesh gunboat',fac='varkesh')
     M=S.part('pod',seed=401)
     H=[(-.02,HEX(.2,.19)),(.36,HEX(.235,.215)),(.72,HEX(.21,.185)),(.98,HEX(.17,.12,-.035)),(1.18,HEX(.13,.04,-.075))]
     loft(M,H,hex_role);on_hull(M,H,.5,.86,.095,.035,GLASS);on_hull(M,H,.44,.5,.13,.045,ACC,.9);box(M,(0,loft_top(H,.68)+.03,.68),(.014,.02,.36),DARK,sh=1.2)
@@ -208,69 +211,69 @@ def windlass():
         plate(B,[(sx*.7,0,-.2),(sx*.94,0,-.5),(sx*.94,0,-.74),(sx*.7,0,-.66)],.06,MID);plate(B,[(sx*.88,0,-.425),(sx*.945,0,-.505),(sx*.945,0,-.745),(sx*.88,0,-.72)],.07,ACC,.95)
     return S
 
-# ------------------------------------------------------------------ Lariat: Ostrova escort fighter
+# ------------------------------------------------------------------ Lariat: Ostrova gunboat
 @styled_ship('ostrova')
 def lariat():
-    # slender and crystalline: a faceted gem of a hull on a long spire, inside the line's reactor halo
-    S=Ship('lariat','Lariat','Ostrova escort fighter',fac='ostrova')
+    # a heavy faceted gem of a hull on a thick spire, inside a massive reactor halo
+    S=Ship('lariat','Lariat','Ostrova gunboat',fac='ostrova')
     M=S.part('hull',seed=701);R=.95;dr=lambda i,j:(LIGHT,1.0) if j in (0,1) else (MID,.92)
-    n=16;rad=lambda k:(1.0 if k%4==0 else .7 if k%2==0 else .56)
+    n=16;rad=lambda k:(1.0 if k%4==0 else .84 if k%2==0 else .7)
     P=lambda r,y,k:np.array([math.sin(k/n*2*PI)*r*rad(k%n),y,math.cos(k/n*2*PI)*r*rad(k%n)*(1.0 if r<.5 else 1.0)])
-    prof=[(.0,.21),(.26,.17),(.5,.09),(.78,.0),(.46,-.07),(.0,-.16)]
+    prof=[(.0,.28),(.26,.235),(.5,.135),(.78,.0),(.46,-.11),(.0,-.22)]
     for i in range(5):
         (r0,y0),(r1,y1)=prof[i],prof[i+1]
         for k in range(n):
             ro=(LIGHT,.96+.07*((k+i)%2)) if i<3 else (MID,.95-.06*((k+i)%2))
             A,B,C_,D=P(r0,y0,k),P(r0,y0,k+1),P(r1,y1,k+1),P(r1,y1,k);M.tri(A,B,C_,*ro,ref=(0,0,0));M.tri(A,C_,D,*ro,ref=(0,0,0))
     for k in (3,4,11,12):                                                                                               # a violet panel let into each broad facet beside the spokes, as on the line's wings
-        q=[P(.5,.09,k),P(.5,.09,k+1),P(.78,0,k+1),P(.78,0,k)];c=sum(q)/4;nn=np.cross(q[1]-q[0],q[3]-q[0]);nn=nn/np.linalg.norm(nn)*(1 if np.cross(q[1]-q[0],q[3]-q[0])[1]>0 else -1)
+        q=[P(.5,.135,k),P(.5,.135,k+1),P(.78,0,k+1),P(.78,0,k)];c=sum(q)/4;nn=np.cross(q[1]-q[0],q[3]-q[0]);nn=nn/np.linalg.norm(nn)*(1 if np.cross(q[1]-q[0],q[3]-q[0])[1]>0 else -1)
         plate(M,[c+(v-c)*.6+nn*.004 for v in q],.012,ACC,.95)
     for sx in (1,-1):
-        M.tube([(sx*.6,0,0),(sx*1.06,0,0)],[.04,.028],6,lambda i,j,nn,p:(LIGHT,.95));M.blob((sx*.79,0,0),.06,GLASS,sub=1,squash=(1.5,1,1),noise=0)      # the spokes the halo turns on
-        M.blob((sx*1.06,0,0),.075,GLASS,sub=1,squash=(1.3,1,1),noise=0)
-    foil(M,[(.1,-.28,-.7,.03),(.34,-.52,-.78,.022),(.62,-.8,-.86,.01)],lambda s,c,h:(h,s,c*.92),MID,1.0)       # the dorsal spire fin
-    plate(M,[(0,.2,-.38),(0,.38,-.56),(0,.38,-.62),(0,.2,-.62)],.034,WIN,.9)
+        M.tube([(sx*.6,0,0),(sx*1.06,0,0)],[.062,.045],6,lambda i,j,nn,p:(LIGHT,.95));M.blob((sx*.77,0,0),.08,GLASS,sub=1,squash=(1.5,1,1),noise=0)      # the spokes the halo turns on
+        M.blob((sx*1.085,0,0),.1,GLASS,sub=1,squash=(1.3,1,1),noise=0)
+    foil(M,[(.14,-.2,-.76,.05),(.42,-.48,-.86,.036),(.7,-.8,-.94,.016)],lambda s,c,h:(h,s,c*.92),MID,1.0)       # the dorsal spire fin
+    plate(M,[(0,.27,-.4),(0,.46,-.58),(0,.46,-.66),(0,.27,-.64)],.056,WIN,.9)
     for sx,sn in ((1,'R'),(-1,'L')):
         W=S.part('winglet'+sn,'hull',(0,0,0),[('s',(sx*.24,0,0),.55,.85)],702)
-        W.tube([(sx*.8,0,0),(sx*1.04,0,0)],[.022,.022],6,lambda i,j,nn,p:(WIN,.95))
-        foil(W,[(1.0,.11,-.12,.045),(1.16,.03,-.17,.036),(1.4,-.2,-.31,.018),(1.52,-.36,-.38,.008)],lambda s,c,h:(sx*s,h,c),LIGHT,.98)
+        W.tube([(sx*.8,0,0),(sx*1.06,0,0)],[.034,.034],6,lambda i,j,nn,p:(WIN,.95))
+        foil(W,[(1.02,.17,-.19,.075),(1.2,.07,-.24,.058),(1.44,-.17,-.37,.03),(1.58,-.36,-.44,.012)],lambda s,c,h:(sx*s,h,c),LIGHT,.98)
     # the spire: cockpit, sensor mast and its rings
     Q=S.part('pod','hull',(0,0,0),[('s',(0,0,.4),.5,.85)],703)
-    SP=[(-.2,DIA(.08,.08,0,.05)),(.12,DIA(.17,.17,0,.05)),(.42,DIA(.15,.14,0,.035)),(.66,DIA(.085,.08,0,.015)),(.82,DIA(.02,.02,0,.0))]
-    loft(Q,SP,dr);Q.blob((0,.155,.3),.085,GLASS,sub=2,squash=(.95,.8,2.2),noise=0)
-    for sx in (1,-1):barrel(Q,(sx*.12,-.0,.36),.42,.016,ACC);Q.blob((sx*.125,.0,.34),.03,GLASS,sub=1,squash=(1,1,1.8),noise=0)
+    SP=[(-.2,DIA(.11,.11,0,.06)),(.12,DIA(.23,.225,0,.055)),(.42,DIA(.21,.195,0,.035)),(.68,DIA(.125,.115,0,.015)),(.86,DIA(.035,.035,0,.0))]
+    loft(Q,SP,dr);Q.blob((0,.205,.3),.105,GLASS,sub=2,squash=(.95,.8,2.2),noise=0)
+    for sx in (1,-1):barrel(Q,(sx*.165,-.0,.34),.5,.027,ACC);Q.blob((sx*.17,.0,.32),.046,GLASS,sub=1,squash=(1,1,1.8),noise=0)
     Y=S.part('mast','pod',(0,0,0),[('s',(0,0,.34),.62,.95)],704)
-    Y.tube([(0,.004,.4),(0,.002,.84)],[.017,.01],6,lambda i,j,nn,p:(LIGHT,.95))
-    for z,r in ((.7,.055),(.79,.038)):ring(Q if False else Y,(0,.002,z),r,.01,ACC,seg=16,sides=5);plate(Y,[(-r,.002,z),(r,.002,z),(0,.008,z+.004)],.006,ACC)
+    Y.tube([(0,.004,.4),(0,.002,.88)],[.026,.015],6,lambda i,j,nn,p:(LIGHT,.95))
+    for z,r in ((.73,.07),(.83,.05)):ring(Q if False else Y,(0,.002,z),r,.014,ACC,seg=16,sides=5);plate(Y,[(-r,.002,z),(r,.002,z),(0,.008,z+.004)],.006,ACC)
     # two slender drives, ring nozzles round crystal cores
     D=S.part('drives','hull',(0,0,0),[('s',(0,0,-.2),.55,.85)],705)
     for sx in (1,-1):
-        loft(D,[(-.68,DIA(.085,.085,sx*.17,.03)),(-.5,DIA(.11,.11,sx*.17,.03)),(-.1,DIA(.05,.05,sx*.15,.03))],dr);D.vent((sx*.17,.03,-.76),.075,.1)
-        ring(D,(sx*.17,.03,-.56),.115,.012,ACC,seg=20,sides=5)
+        loft(D,[(-.74,DIA(.125,.125,sx*.22,.03)),(-.52,DIA(.16,.16,sx*.22,.03)),(-.05,DIA(.08,.08,sx*.17,.03))],dr);D.vent((sx*.22,.03,-.82),.11,.1)
+        ring(D,(sx*.22,.03,-.6),.165,.018,ACC,seg=20,sides=5)
     # crystal shards on the back lift to vent the reactor
     for k,q in enumerate((1,3,5,7,9,11,13,15)):
-        t=q/n*2*PI;u=np.array([math.sin(t),0,math.cos(t)]);v=np.array([math.cos(t),0,-math.sin(t)]);b=u*.46*.56+np.array([0,.104,0])
-        L=S.part(f'shard{k}','hull',tuple(b),[('r',tuple(v),0,44,.6,.88)],706);tip=u*.2*.56+np.array([0,.184,0]);m=(b+tip)/2+np.array([0,.022,0])
-        for a_,b_ in ((b-v*.034,b+v*.034),(b+v*.034,tip+v*.012),(tip+v*.012,tip-v*.012),(tip-v*.012,b-v*.034)):L.tri(a_,b_,m,WIN,.95,ref=m-np.array([0,.1,0]));L.tri(a_,b_,(b+tip)/2-np.array([0,.004,0]),ACC,.8,ref=m)
+        t=q/n*2*PI;u=np.array([math.sin(t),0,math.cos(t)]);v=np.array([math.cos(t),0,-math.sin(t)]);b=u*.46*.7+np.array([0,.158,0])
+        L=S.part(f'shard{k}','hull',tuple(b),[('r',tuple(v),0,44,.6,.88)],706);tip=u*.2*.7+np.array([0,.25,0]);m=(b+tip)/2+np.array([0,.022,0])
+        for a_,b_ in ((b-v*.048,b+v*.048),(b+v*.048,tip+v*.016),(tip+v*.016,tip-v*.016),(tip-v*.016,b-v*.048)):L.tri(a_,b_,m,WIN,.95,ref=m-np.array([0,.1,0]));L.tri(a_,b_,(b+tip)/2-np.array([0,.004,0]),ACC,.8,ref=m)
         M.tube([b*.98+np.array([0,.002,0]),tip+np.array([0,.0,0])],[.02,.014],5,lambda i,j,nn,p:(GLOW,.95))
     # the halo: slim, violet, open at the stern, crystals at its nodes and ends
     B=S.part('halo','hull',(0,0,0),[('r',(1,0,0),0,-90,.0,.55)],707)
     pt=lambda f,r=R,y=0:np.array([math.sin(math.radians(f))*r,y,math.cos(math.radians(f))*r])
-    fs=np.linspace(-150,150,61);B.tube([pt(f) for f in fs],[.052*(.55+.45*math.cos(math.radians(f)*.55)) for f in fs],8,lambda i,j,nn,p:(ACC,1.0-.12*(i%2)))
-    fs=np.linspace(-143,143,57);B.tube([pt(f,R-.085) for f in fs],[.013]*57,5,lambda i,j,nn,p:(WIN,1.0))
-    for f in (-120,-60,-30,30,60,120):B.tube([pt(f,R-.095),pt(f,R+.0)],[.014,.02],5,lambda i,j,nn,p:(LIGHT,.95))
+    fs=np.linspace(-150,150,61);B.tube([pt(f) for f in fs],[.082*(.6+.4*math.cos(math.radians(f)*.55)) for f in fs],8,lambda i,j,nn,p:(ACC,1.0-.12*(i%2)))
+    fs=np.linspace(-143,143,57);B.tube([pt(f,R-.115) for f in fs],[.017]*57,5,lambda i,j,nn,p:(WIN,1.0))
+    for f in (-120,-60,-30,30,60,120):B.tube([pt(f,R-.125),pt(f,R+.0)],[.02,.03],5,lambda i,j,nn,p:(LIGHT,.95))
     for sx in (1,-1):
-        fs=np.linspace(sx*12,sx*70,13);B.tube([pt(f,R+.06+.03*math.sin(PI*i/12)) for i,f in enumerate(fs)],[(.028*math.sin(PI*(i+.4)/12.8)+.004,.05*math.sin(PI*(i+.4)/12.8)+.005) for i in range(13)],6,lambda i,j,nn,p:(LIGHT,1.0 if j%2 else .9))     # pale blades along the halo's shoulders
+        fs=np.linspace(sx*12,sx*70,13);B.tube([pt(f,R+.085+.04*math.sin(PI*i/12)) for i,f in enumerate(fs)],[(.045*math.sin(PI*(i+.4)/12.8)+.005,.08*math.sin(PI*(i+.4)/12.8)+.006) for i in range(13)],6,lambda i,j,nn,p:(LIGHT,1.0 if j%2 else .9))     # pale blades along the halo's shoulders
         e=pt(sx*152);loft_=[(0,.005),(.07,.05),(.2,.004)];d=np.array([math.cos(math.radians(sx*152)),0,-math.sin(math.radians(sx*152))])*sx
-        B.tube([e-d*.05,e+d*.03,e+d*.2],[.03,.06,.003],6,lambda i,j,nn,p:(GLASS if j%2 else WIN,1.0))
-    B.tube([pt(0,R-.12),pt(0,R+.02),pt(0,R+.22)],[.004,.075,.003],6,lambda i,j,nn,p:(GLASS if j%2 else WIN,1.0))          # the crown crystal
-    for k,(f,ln) in enumerate(((42,.52),(-42,.52),(126,.44),(-126,.44))):
-        q=math.radians(f);sg=1 if f>0 else -1;pv=pt(f,R+.1);u=pt(f,1.0)
+        B.tube([e-d*.07,e+d*.03,e+d*.22],[.045,.085,.004],6,lambda i,j,nn,p:(GLASS if j%2 else WIN,1.0))
+    B.tube([pt(0,R-.16),pt(0,R+.02),pt(0,R+.25)],[.005,.108,.004],6,lambda i,j,nn,p:(GLASS if j%2 else WIN,1.0))          # the crown crystal
+    for k,(f,ln) in enumerate(((42,.56),(-42,.56),(126,.48),(-126,.48))):
+        q=math.radians(f);sg=1 if f>0 else -1;pv=pt(f,R+.15);u=pt(f,1.0)
         G=S.part(f'gun{k}','halo',tuple(pv),[('r',tuple(u),0,-90*sg,.55,.85),('r',(0,1,0),f+90*sg,f+90*sg,0,1)],708)
-        G.tube([pv+[0,0,-.13],pv,pv+[0,0,.14]],[.004,.045,.022],6,lambda i,j,nn,p:(LIGHT,1.0 if j%2 else .9));barrel(G,tuple(pv+[0,0,.05]),ln,.02,ACC);B.tube([pt(f,R),pv],[.026,.02],6,lambda i,j,nn,p:(MID,.95))
+        G.tube([pv+[0,0,-.17],pv,pv+[0,0,.17]],[.006,.07,.036],6,lambda i,j,nn,p:(LIGHT,1.0 if j%2 else .9));barrel(G,tuple(pv+[0,0,.05]),ln,.032,ACC);B.tube([pt(f,R),pv],[.042,.034],6,lambda i,j,nn,p:(MID,.95))
     return S
 
-# ------------------------------------------------------------------ Huckster: Freeport armed trader
+# ------------------------------------------------------------------ Huckster: Freeport gunboat
 def sup(w,h,dy=0,dx=0,n=2.7,N=24):
     # a rounded box, N points anticlockwise from +x
     f=lambda v:math.copysign(abs(v)**(2/n),v)
@@ -279,7 +282,7 @@ def sup(w,h,dy=0,dx=0,n=2.7,N=24):
 def huckster():
     # closed, a smooth-sided little pod hauler. Open, every pod was a lie: the front two gape on gun batteries, the rear two ride
     # up over the shoulders and open on missile cells, and the cargo crane on its back is the main gun
-    S=Ship('huckster','Huckster','Freeport armed trader',fac='freeport')
+    S=Ship('huckster','Huckster','Freeport gunboat',fac='freeport')
     M=S.part('hull',seed=801)
     H=[(-1.1,sup(.18,.165)),(-1.0,sup(.2,.178)),(-.8,sup(.208,.184)),(-.2,sup(.215,.19)),(.36,sup(.215,.19)),(.5,sup(.232,.205)),(.64,sup(.236,.21)),(.68,sup(.234,.207,-.002)),(.86,sup(.205,.165,-.022)),(.9,sup(.194,.152,-.028)),(1.0,sup(.155,.112,-.048)),(1.08,sup(.105,.072,-.065)),(1.12,sup(.045,.03,-.075))]
     def hr(i,j):
@@ -382,7 +385,7 @@ def thistle():
     try:return _thistle()
     finally:Mesh.style=old
 def _thistle():
-    S=Ship('thistle','Thistle','Brood interceptor',fac='brood')
+    S=Ship('thistle','Thistle','Brood gunboat',fac='brood')
     M=S.part('body',seed=501);rng=np.random.default_rng(5)
     zs=np.linspace(-1.12,.02,9);r=np.array([.05,.12,.17,.2,.235,.255,.265,.262,.24])
     BR.body(M,zs,r,r*.94,sides=14,segs=2);BR.plates(M,zs[1:],r[1:],r[1:]*.94,n=5,lift=1.09)

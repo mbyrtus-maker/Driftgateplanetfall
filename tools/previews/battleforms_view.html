@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Transforming battle ships</title>
-<meta name="claude:search" content="Interactive 3D viewer of five spaceship designs that open into a battle formation: Halcyon Caltrop, Varkesh Windlass, Ostrova Lariat, Freeport Huckster and the Brood Thistle. Drag to turn a ship, press Battle formation to watch its parts open, or scrub the change with a slider. Dark space scene with short notes on what moves.">
+<meta name="claude:search" content="Interactive 3D viewer of five gunboat designs, one per faction, that open into a battle formation: Halcyon Caltrop, Varkesh Windlass, Ostrova Lariat, Freeport Huckster and the Brood Thistle. Drag to turn a ship, press Battle formation to watch its parts open, or scrub the change with a slider. Dark space scene with short notes on what moves.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#17131a;--band:#241c26;--ink:#f1eae6;--dim:#bfb0b2;--hot:#e8795a;--line:#4a3b48}
@@ -27,28 +27,28 @@ h3{font-size:22px;margin:22px 0 6px}ol{margin:0;padding-left:1.3em}li{margin:5px
 footer{background:var(--band);color:var(--dim);padding:18px max(16px,calc(50% - 604px));font-size:14px}
 </style></head><body>
 <section class="stage"><canvas id="c" aria-label="3D view of the ship; drag to turn it"></canvas>
-<div class="top"><h1 id="nm">Caltrop</h1><p id="sub">Halcyon strike fighter, cruise form</p></div><div id="load">Loading the ships…</div></section>
+<div class="top"><h1 id="nm">Caltrop</h1><p id="sub">Halcyon gunboat, cruise form</p></div><div id="load">Loading the ships…</div></section>
 <div class="bar"><div class="set" id="ships"></div><button id="go">Battle formation</button>
 <label class="slide">Closed<input id="t" type="range" min="0" max="1000" value="0" aria-label="How far open">Open</label>
 <button id="spin" aria-pressed="true">Turntable</button></div>
 <main>
-<article><h2>Caltrop</h2><p class="cls">Halcyon strike fighter</p>
-<p>Closed, it is a swept, needle-nosed bird of a ship. Open, it is four forward-pointing blades round a cannon.</p>
-<h3>What moves</h3><ol><li>Each wing is two thin wings lying face to face. They split 31° up and down.</li><li>The swept wingtips swing 146° forward like switchblades. A gun runs out of each, and every tip carries a shield node.</li><li>The nose parts in two and a twin cannon slides out.</li><li>A shield emitter rises from the back and four cooling feathers flare round the drive.</li></ol>
+<article><h2>Caltrop</h2><p class="cls">Halcyon gunboat</p>
+<p>Closed, it is a deep-chested, needle-nosed bird with three engines. Open, it is four forward-pointing blades round a cannon.</p>
+<h3>What moves</h3><ol><li>Each wing is two thin wings lying face to face. They split 31° up and down.</li><li>The swept wingtips swing 146° forward like switchblades. A gun runs out of each, and every tip carries a shield node.</li><li>The nose parts in two and a twin cannon slides out.</li><li>A shield emitter rises from the back and three cooling feathers flare round the main drive.</li></ol>
 <div class="two"><div><b>Cruise</b>Fastest of the four. Guns folded away.</div><div><b>Battle</b>Four blade guns, the cannon and a stronger shield. Slower.</div></div></article>
-<article><h2>Windlass</h2><p class="cls">Varkesh heavy gunboat</p>
+<article><h2>Windlass</h2><p class="cls">Varkesh gunboat</p>
 <p>Closed, it is a wide slab of armour. Open, it is a tall gun tower turning about a cockpit that never tilts.</p>
 <h3>What moves</h3><ol><li>The whole hull rolls a quarter turn on a bolted collar. The pilot stays level.</li><li>Armoured bay doors swing open and become four wings, baring eight torpedoes and the heat sinks.</li><li>An outer slab with its own gun runs out of each wing.</li><li>Two gun pods run out on masts: one huge gun high, twin guns low.</li></ol>
 <div class="two"><div><b>Cruise</b>Doors shut, thickest armour. Only the two cheek guns can fire.</div><div><b>Battle</b>Every gun and the torpedoes. Slow to turn, a tall target.</div></div></article>
-<article><h2>Lariat</h2><p class="cls">Ostrova escort fighter</p>
-<p>Closed, it is a faceted gem lying flat inside its reactor halo. Open, the halo stands upright and the ship hangs in the middle.</p>
+<article><h2>Lariat</h2><p class="cls">Ostrova gunboat</p>
+<p>Closed, it is a heavy faceted gem lying flat inside a massive reactor halo. Open, the halo stands upright and the ship hangs in the middle.</p>
 <h3>What moves</h3><ol><li>The halo tips 90° on crystal nodes until it stands round the ship, open at the bottom.</li><li>Four emitter lances folded along it swing out to point ahead.</li><li>The spire runs forward through the halo and its sensor mast extends.</li><li>Crystal shards lift from the back to vent the reactor.</li></ol>
 <div class="two"><div><b>Cruise</b>Flat and hard to hit head on. Only the two spire lances can fire.</div><div><b>Battle</b>Six lances. The halo throws a shield ahead to cover the ship it escorts.</div></div></article>
-<article><h2>Huckster</h2><p class="cls">Freeport armed trader</p>
+<article><h2>Huckster</h2><p class="cls">Freeport gunboat</p>
 <p>Closed, it is a smooth little pod hauler nobody looks at twice. Open, none of those pods held cargo.</p>
 <h3>What moves</h3><ol><li>The front pods slide out on booms and gape open on two gun batteries of four guns each.</li><li>The rear pods ride up over the shoulders, and their doors open on nine missile cells each.</li><li>The crane on its back rises and turns out to be the main gun.</li><li>Two small guns are set in the nose and never move.</li></ol>
 <div class="two"><div><b>Cruise</b>Reads as a plain hauler on other pilots' screens. Only the two small nose guns can fire.</div><div><b>Battle</b>The most firepower of the four and the slowest to turn. The disguise is blown.</div></div></article>
-<article><h2>Thistle</h2><p class="cls">Brood interceptor</p>
+<article><h2>Thistle</h2><p class="cls">Brood gunboat</p>
 <p>Closed, it is a thorned seed pod of dark chitin. Open, it is a flower with teeth.</p>
 <h3>What moves</h3><ol><li>Three chitin petals fold back off the head and their tips curl over.</li><li>The insides are bared: flesh, glowing veins and rows of teeth.</li><li>The head comes out with its eyes and glowing maw, and two hooked jaws spread.</li><li>A spitter on each petal turns until it points ahead.</li></ol>
 <div class="two"><div><b>Drifting</b>Armoured all round. Cannot attack.</div><div><b>Hunting</b>Three spitters and the jaws. Agile, soft flesh exposed.</div></div></article>
@@ -94,7 +94,7 @@ const BP=[[.74,.69,.56],[.24,.31,.18],[.07,.08,.06],[.52,.27,.34],null,[.61,.89,
 const chitin=new T3.MeshStandardMaterial({vertexColors:true,metalness:.05,roughness:.42}),eye=new T3.MeshStandardMaterial({color:'#050708',metalness:.6,roughness:.12});
 const b64=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
 const halo=(()=>{const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d'),c=g.createRadialGradient(64,64,0,64,64,64);c.addColorStop(0,'rgba(255,255,255,.95)');c.addColorStop(.2,'rgba(255,255,255,.4)');c.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=c;g.fillRect(0,0,128,128);return new T3.CanvasTexture(k)})();
-const DRIVES={caltrop:[['hull',0,0,-1.12,.62]],windlass:[['carriage',.215,0,-1.22,.4],['carriage',-.215,0,-1.22,.4],['long2',.61,0,-.92,.24],['twin2',-.61,0,-.92,.24]],lariat:[['drives',.17,.03,-.78,.36],['drives',-.17,.03,-.78,.36]],huckster:[['drives',0,.1,-1.38,.27],['drives',.108,-.082,-1.38,.27],['drives',-.108,-.082,-1.38,.27]],thistle:[['body',0,0,-1.18,.4]]};
+const DRIVES={caltrop:[['hull',0,0,-1.16,.7],['hull',.185,-.165,-1.09,.32],['hull',-.185,-.165,-1.09,.32]],windlass:[['carriage',.215,0,-1.22,.4],['carriage',-.215,0,-1.22,.4],['long2',.61,0,-.92,.24],['twin2',-.61,0,-.92,.24]],lariat:[['drives',.22,.03,-.84,.44],['drives',-.22,.03,-.84,.44]],huckster:[['drives',0,.1,-1.38,.27],['drives',.108,-.082,-1.38,.27],['drives',-.108,-.082,-1.38,.27]],thistle:[['body',0,0,-1.18,.4]]};
 function make(d){const root=new T3.Group(),by={},tint=[];root.visible=false;scene.add(root);
  for(const p of d.parts){const g=new T3.Group();g.matrixAutoUpdate=false;by[p.n]=g;(p.p?by[p.p]:root).add(g);const P=b64(p.pos,Int16Array),Q=b64(p.rs,Uint8Array),B=[[],[],[]];
   for(let i=0;i<p.k;i++){const r=Q[2*i];B[r===4?1:r>4?2:0].push(i)}
