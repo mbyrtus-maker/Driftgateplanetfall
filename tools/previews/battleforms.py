@@ -8,8 +8,8 @@
 #     torpedo bay doors swing out and become four wings, and two gun pods run out on masts above and below.
 #   LARIAT, Ostrova escort fighter: closed, a faceted gem lying flat in its reactor halo. The halo tips upright round the ship
 #     and its folded lances turn to face ahead; the spire runs out through it, crystal shards lift.
-#   HUCKSTER, Freeport armed trader: closed, a worn box hauler. Its boxes gape on gun batteries and missile cells, and the
-#     loading crane's boom is the main gun.
+#   HUCKSTER, Freeport armed trader: closed, a smooth pod hauler. Its cargo pods unfold flat into a low swept wing with
+#     guns and missiles lying in it, a beak runs out under the cab, and the cargo crane is the main gun.
 #   THISTLE, a Brood interceptor (Matt: "a good brood idea"): closed, a thorned seed pod of chitin. Three toothed petals fold
 #     back and curl, baring flesh, a maw and hooked jaws; a spitter on each petal turns to face ahead.
 # A ship is a list of rigid parts: {n name, p parent, v pivot, m moves, M mesh}. A move is ('r',axis,deg0,deg1,t0,t1) about the
@@ -271,83 +271,95 @@ def lariat():
     return S
 
 # ------------------------------------------------------------------ Huckster: Freeport armed trader
+def sup(w,h,dy=0,dx=0,n=2.7,N=24):
+    # a rounded box, N points anticlockwise from +x
+    f=lambda v:math.copysign(abs(v)**(2/n),v)
+    return [(dx+w*f(math.cos(a)),dy+h*f(math.sin(a))) for a in (np.arange(N)+.5)/N*2*PI]
 @styled_ship('halcyon')
 def huckster():
-    # closed, a worn little box hauler. Open, every box was a lie: two gun batteries, two missile racks, and the loading crane
-    # is the main gun
+    # closed, a smooth-sided little pod hauler. Open, the pods unfold flat like cases into a low swept wing with the guns and
+    # missiles lying in it, a beak runs out under the cab, and the cargo crane on its back is the main gun
     S=Ship('huckster','Huckster','Freeport armed trader',fac='freeport')
     M=S.part('hull',seed=801)
-    KL=[(-1.0,oct_(.17,.16,.4)),(.5,oct_(.17,.16,.4))];loft(M,KL,lambda i,j:(MID,(.95,1,1.03,1,.95,.85,.8,.85)[j]) if i>=0 else (DARK,.9))
-    H=[(.42,oct_(.24,.2,.35,0,.0)),(.78,oct_(.25,.215,.35,0,.01)),(.98,oct_(.2,.165,.4,0,-.01)),(1.1,oct_(.13,.09,.4,0,-.05))]
-    loft(M,H,octr)                                                                                                    # the cab
-    band(M,H,.84,.955,GLASS,1.0,lift=.008,js=(0,5));band(M,H,.955,.975,ACC,.95,lift=.012);band(M,H,.5,.6,ACC,.95,lift=.006);seams(M,H,(.7,))
-    for x in (-.07,.07):on_hull(M,H,.835,.96,.007,.016,MID,.9,dx=x)
-    on_hull(M,H,.62,.74,.09,.03,MID,.9);tube(M,[(.15,.18,.62),(.15,.4,.6)],[.007,.005],LIGHT,.9,5);lamp(M,(.15,.405,.6),.012)
-    for sx in (1,-1):lamp(M,(sx*.15,-.085,1.035),.026);box(M,(sx*.252,.02,.68),(.012,.1,.12),DARK,sh=1.2)
-    for z in (-.86,-.28,.36):loft(M,[(z-.03,oct_(.195,.185,.35)),(z+.03,oct_(.195,.185,.35))],(DARK,1.3))                 # keel frames
-    loft(M,[(-1.12,oct_(.25,.2,.4)),(-.97,oct_(.27,.22,.4))],octr);band(M,[(-1.12,oct_(.25,.2,.4)),(-.97,oct_(.27,.22,.4))],-1.07,-1.03,ACC,.95)
-    for x,y,r in ((0,.03,.12),(.18,-.06,.07),(-.18,-.06,.07)):M.tube([(x,y,-1.1),(x,y,-1.22),(x,y,-1.28)],[r*.95,r*1.12,r*1.05],14,lambda i,j,n,p:(DARK,1.25),cap0=False,cap1=False);M.vent((x,y,-1.28),r)
-    # containers: ribbed boxes in dark corner frames, w x h x l about c; faces says which walls are drawn
-    w,h,l=.34,.37,.66
-    def wall(Q,c,sz,ax,ro,sh=1.0,ribs=6):
-        # a panel, thin on axis ax, corrugated along its longest side
-        box(Q,c,sz,ro,sh=sh);ln=int(np.argmax(sz));k=max(2,ribs)
-        if ln==ax:return
-        for i in range(k):
-            t=(i+.5)/k-.5;cc=list(c);s2=list(sz);cc[ln]+=t*sz[ln];s2[ln]=sz[ln]/k*.45;s2[ax]=sz[ax]+.022
-            oth=3-ax-ln;s2[oth]=sz[oth]*.9;box(Q,cc,s2,ro,sh=sh*.93)
+    H=[(-1.1,sup(.13,.12)),(-1.0,sup(.175,.155)),(-.8,sup(.205,.18)),(-.2,sup(.215,.19)),(.36,sup(.215,.19)),(.5,sup(.232,.205)),(.64,sup(.236,.21)),(.68,sup(.234,.207,-.002)),(.86,sup(.205,.165,-.022)),(.9,sup(.194,.152,-.028)),(1.0,sup(.155,.112,-.048)),(1.08,sup(.105,.072,-.065)),(1.12,sup(.045,.03,-.075))]
+    def hr(i,j):
+        if i<0:return MID,.8
+        a=(j+1)*15
+        if i==7 and 25<=a<=155:return GLASS,1.0
+        if i in (6,8) and 10<=a<=170:return DARK,1.1
+        if i==4:return ACC,.95
+        return (LIGHT,1.0) if 0<a<180 else (MID,.95)
+    loft(M,H,hr)
+    for a in (-1,1):on_hull(M,H,.675,.865,.006,.008,DARK,1.2,dx=a*.075)
+    on_hull(M,H,.9,1.0,.055,.006,ACC,.95)
+    for sx in (1,-1):lamp(M,(sx*.105,-.075,1.045),.02)
+    tube(M,[(.17,.12,.56),(.19,.36,.5)],[.006,.004],LIGHT,.9,5);lamp(M,(.19,.365,.5),.01)
+    # drives: they run back out of the stern
+    D=S.part('drives','hull',(0,0,0),[('s',(0,0,-.13),.45,.8)],802)
+    loft(D,[(-1.0,sup(.15,.125)),(-1.16,sup(.15,.13)),(-1.2,sup(.135,.115))][::-1],lambda i,j:(DARK,1.2));
+    for x,r in ((0,.085),(.105,.05),(-.105,.05)):D.tube([(x,0,-1.17),(x,0,-1.24),(x,0,-1.29)],[r*.95,r*1.12,r*1.04],16,lambda i,j,n,p:(MID,1.0),cap0=False,cap1=False);D.vent((x,0,-1.29),r*.95)
+    # a pod is two shells, one over the other, each with a flat deck where they meet
+    cx,wd,ht,hx=.385,.168,.172,.553;NP=13
+    fore=[(-.27,.93),(-.24,1),(.22,1),(.33,.93),(.42,.76),(.49,.48),(.53,.24),(.545,.06)]
+    aft=[(-1.01,.06),(-.995,.26),(-.955,.52),(-.88,.78),(-.77,.95),(-.68,1),(-.32,1),(-.29,.93)]
+    def cup(sx,s,k,g=1.0,y0=.004):
+        f=lambda v:math.copysign(abs(v)**(2/2.7),v)
+        return [(sx*(cx+wd*g*(.35+.65*k)*f(math.cos(a))),s*(y0+(ht*k*g-y0)*f(math.sin(a)))) for a in np.linspace(0,PI,NP)]
+    def shell(Q,sx,s,st,ro,bandz):
+        up=s>0
+        loft(Q,[(z,cup(sx,s,k)) for z,k in st],lambda i,j:(DARK,1.15) if j==NP-1 else (DARK,1.0) if i<0 else (ro if 1<j<NP-3 else MID,1.0 if up else .92))
+        for z in bandz:loft(Q,[(z-.014,cup(sx,s,1,1.03,.006)),(z+.014,cup(sx,s,1,1.03,.006))],lambda i,j:(DARK,1.3))           # lashing straps
+    def deckwork(Q,sx,s,z0,z1):
+        # the flat face: a pale liner with a lit seam down each edge. s: which way the deck faces
+        lay(Q,[(cx-.13,z0),(cx+.13,z0),(cx+.13,z1),(cx-.13,z1)],s*.004,s,t=.008,role=MID,sh=.95,sx=sx)
+        for a in (1,-1):lay(Q,[(cx+a*.145-.006,z0),(cx+a*.145+.006,z0),(cx+a*.145+.006,z1),(cx+a*.145-.006,z1)],s*.004,s,t=.008,role=GLOW,sh=.8,sx=sx)
+    def gunbed(Q,sx,s):
+        # a teardrop fairing with a pair of guns in it
+        st=[(-.23,.2),(-.18,.62),(-.05,.95),(.08,1),(.2,.82),(.25,.6)]
+        loft(Q,[(z,[(sx*cx+math.cos(a)*.105*(.4+.6*k),s*(.004+math.sin(a)*.085*k)) for a in np.linspace(0,PI,11)]) for z,k in st],lambda i,j:(DARK,1.0) if j==10 or i<0 else (LIGHT if 2<j<7 else ACC,.98))
+    def guns(name,par,sx,s,seed):
+        G=S.part(name,par,(0,0,0),[('s',(0,0,.3),.62,.9)],seed)
+        for a in (.042,-.042):barrel(G,(sx*cx+a,s*.042,-.1),.44,.0165)
+    def missiles(Q,sx,s):
+        for i in (-1,0,1):torpedo(Q,(sx*cx+i*.082,s*.034,-.72),.35,.023)
+        st=[(-.93,.1),(-.88,.5),(-.76,.9),(-.62,1),(-.52,.97),(-.5,.9)]
+        loft(Q,[(z,[(sx*cx+math.cos(a)*.128*(.45+.55*k),s*(.004+math.sin(a)*.088*k)) for a in np.linspace(0,PI,11)]) for z,k in st],lambda i,j:(DARK,1.0) if j==10 or i<0 else (LIGHT if 2<j<7 else ACC,.98))
     for sx,sn in ((1,'R'),(-1,'L')):
-        # fore boxes slide out on booms and gape: each lid carries half of the walls
-        cz=.02;cx=.39
-        A=S.part('fore'+sn,'hull',(0,0,0),[('s',(sx*.24,0,0),.0,.35)],802)
-        box(A,(sx*(cx-w/2+.012),0,cz),(.03,h-.03,l-.03),DARK,sh=1.2);box(A,(sx*.12,0,cz),(.3,.1,.16),MID,sh=.85)              # its back wall and the boom
-        for z in (-.2,.2):tube(A,[(sx*.02,0,cz+z),(sx*.26,0,cz+z)],[.03,.03],LIGHT,.9,10)
-        for s in (1,-1):box(A,(sx*(cx-w/2+.02),s*(h/2-.012),cz),(.05,.03,l),DARK,sh=1.35)
-        for s,un in ((1,'U'),(-1,'D')):
-            L=S.part('lid'+sn+un,'fore'+sn,(sx*(cx-w/2+.02),s*h/2,cz),[('r',(0,0,1),0,sx*s*68,.32,.62)],803);ro=(ACC,.92) if (sx>0)==(s>0) or True else (LIGHT,.95)
-            wall(L,(sx*cx,s*(h/2-.012),cz),(w,.022,l),1,*ro);wall(L,(sx*(cx+w/2-.012),s*h/4,cz),(.022,h/2-.006,l),0,*ro)
-            for zz in (-1,1):box(L,(sx*cx,s*h/4,cz+zz*(l/2-.012)),(w-.02,h/2-.006,.022),MID,sh=.95);box(L,(sx*(cx+w/2-.012),s*h/4,cz+zz*(l/2-.012)),(.036,h/2-.004,.036),DARK,sh=1.35);box(L,(sx*cx,s*(h/2-.012),cz+zz*(l/2-.012)),(w,.036,.036),DARK,sh=1.35)
-            box(L,(sx*(cx+w/2-.012),s*(h/2-.012),cz),(.036,.036,l),DARK,sh=1.35)
-            lay(L,[(cx-.1,cz-.24),(cx+.1,cz-.24),(cx+.1,cz+.24),(cx-.1,cz+.24)],s*(h/2-.024),-s,t=.006,role=GLOW,sh=.55,sx=sx)
-            box(L,(sx*(cx+w/2+.012),s*.07,cz+.1),(.008,.09,.16),LIGHT,sh=1.0)                                           # a shipper's plate
-        G=S.part('battery'+sn,'fore'+sn,(0,0,0),[('s',(sx*.03,0,.3),.6,.88)],804)
-        box(G,(sx*cx,0,cz-.12),(.2,.22,.3),MID,sh=1.0);box(G,(sx*cx,0,cz+.04),(.15,.17,.06),DARK,sh=1.2)
-        for dy in (.05,-.05):
-            for dx in (.045,-.045):barrel(G,(sx*cx+dx,dy,cz+.0),.32,.02)
-        for z in (-.22,-.14,-.06):box(G,(sx*(cx+.102),0,cz+z),(.012,.16,.035),GLOW,sh=.8)
-        # after boxes ride up over the shoulders; their fore ends open on missile cells
-        cz=-.64
-        E_=S.part('aft'+sn,'hull',(0,0,0),[('r',(0,0,1),0,sx*40,.2,.6),('s',(sx*.17,0,0),.1,.5)],805)
-        box(E_,(sx*.14,0,cz),(.22,.1,.2),MID,sh=.85)
-        for z in (-.18,.18):tube(E_,[(sx*.04,0,cz+z),(sx*.26,0,cz+z)],[.028,.028],LIGHT,.9,10)
-        for s in (1,-1):wall(E_,(sx*cx,s*(h/2-.012),cz),(w,.022,l),1,LIGHT,.93)
-        for q,ro in ((-1,DARK),(1,LIGHT)):wall(E_,(sx*(cx+q*(w/2-.012)),0,cz),(.022,h,l),0,ro,1.2 if q<0 else .93)
-        box(E_,(sx*cx,0,cz-l/2+.012),(w,h,.022),MID,sh=.9);box(E_,(sx*(cx+w/2+.012),.06,cz-.1),(.008,.1,.26),ACC,sh=.95)
-        for a in (1,-1):
-            for s in (1,-1):
-                box(E_,(sx*cx+a*(w/2-.014),s*(h/2-.014),cz),(.038,.038,l+.01),DARK,sh=1.35)
-                for zz in (1,-1):pass
-        box(E_,(sx*cx,0,cz+l/2-.07),(w-.04,h-.04,.02),DARK,sh=.8)
-        for i in (-1,0,1):
-            for j in (-1,0,1):
-                p=np.array([sx*cx+i*.092,j*.1,cz+l/2-.06]);E_.tube([p,p+[0,0,.035]],[.04,.04],8,lambda a,b,n,q:(MID,.8),cap1=False);E_.tube([p+[0,0,.0],p+[0,0,.04]],[.03,.004],8,lambda a,b,n,q:(ACC,1.0) if (i+j)%2 else (GLOW,.9),cap0=False)
-        for a in (1,-1):
-            F=S.part(f'door{sn}{a}','aft'+sn,(sx*cx+a*(w/2-.005),0,cz+l/2),[('r',(0,1,0),0,a*118,.55,.82)],806)
-            box(F,(sx*cx+a*w/4,0,cz+l/2-.006),(w/2-.012,h-.03,.02),ACC,sh=.95);box(F,(sx*cx+a*.03,0,cz+l/2+.008),(.014,h*.8,.014),DARK,sh=1.3)
-            for s in (1,-1):box(F,(sx*cx+a*w/4,s*.1,cz+l/2+.006),(w/2-.04,.02,.014),DARK,sh=1.3)
-    # the crane: pedestal, boom and hook block, and the barrel inside it
-    P_=S.part('crane','hull',(0,0,0),[('s',(0,.17,0),.3,.6)],807)
-    box(P_,(0,.12,-.46),(.13,.24,.2),MID,sh=.95);cbox(P_,(0,.285,-.5),(.19,.15,.36),ACC,(.9,.9),.95);box(P_,(0,.285,-.69),(.13,.11,.04),DARK,sh=1.2)
-    for a in (1,-1):
-        for s in (1,-1):box(P_,(a*.052,.285+s*.045,-.0),(.016,.016,.68),MID,sh=1.0)                                       # the lattice boom
-        for k in range(6):z=-.3+k*.105;beam_=[(a*.052,.24,z),(a*.052,.33,z+.105)];P_.tube(beam_ if k%2 else [(a*.052,.33,z),(a*.052,.24,z+.105)],[.008,.008],4,lambda i,j,n,p:(MID,.9))
-    T=S.part('boomgun','crane',(0,0,0),[('s',(0,0,.52),.55,.9)],808)
-    cbox(P_,(0,.285,.36),(.13,.13,.1),ACC,(.85,.85),.95);tube(T,[(0,.285,-.34),(0,.285,.1)],[.036,.036],DARK,1.25,12);barrel(T,(0,.285,.05),.33,.03)
-    for z in (-.24,-.12,.0):ring(T,(0,.285,z),.037,.008,GLOW,seg=16,sides=4)
-    # the bow ramp drops on a chin gun
-    Z=S.part('ramp','hull',(0,-.185,.56),[('r',(1,0,0),0,38,.5,.8)],809);box(Z,(0,-.215,.7),(.26,.03,.3),MID,sh=.95);box(Z,(0,-.235,.7),(.2,.014,.05),ACC,sh=.95)
-    Y=S.part('chin','hull',(0,0,0),[('s',(0,-.07,.12),.62,.88)],810);box(Y,(0,-.12,.66),(.12,.09,.2),DARK,sh=1.2)
-    for sx in (1,-1):barrel(Y,(sx*.03,-.13,.72),.36,.016)
+        # the lower shells stay on the hull
+        L=S.part('low'+sn,'hull',(0,0,0),[('s',(0,-.0,0),0,1)],803)
+        shell(L,sx,-1,fore,LIGHT,(-.1,.14));shell(L,sx,-1,aft,ACC,(-.4,-.66))
+        deckwork(L,sx,1,-.22,.3);deckwork(L,sx,1,-.84,-.34);gunbed(L,sx,1);missiles(L,sx,1)
+        for z in (.05,-.6):cbox(L,(sx*.22,-.05,z),(.12,.12,.3),MID,(.8,.8),.95)
+        guns('gunsA'+sn,'low'+sn,sx,1,804)
+        # the upper shells turn over about their outer edge and lie down beside them, tails swung out
+        for nm,st,ro,z0,z1,bz,pz,yaw,dz,t0 in (('fore',fore,LIGHT,-.22,.3,(-.1,.14),.42,9,-.17,.06),('aft',aft,ACC,-.84,-.34,(-.4,-.66),-.3,15,-.1,.2)):
+            U=S.part(nm+sn,'hull',(sx*hx,0,pz),[('s',(sx*.012,0,dz),t0+.25,t0+.5),('r',(0,1,0),0,-sx*yaw,t0+.3,t0+.58),('r',(0,0,1),0,-sx*(172 if nm=='fore' else 167),t0,t0+.42)],805)
+            shell(U,sx,1,st,ro,bz);deckwork(U,sx,-1,z0,z1)
+            if nm=='fore':gunbed(U,sx,-1);guns('gunsB'+sn,'fore'+sn,sx,-1,806);lay(U,[(cx-.07,-.02),(cx+.07,-.02),(cx+.07,.07),(cx-.07,.07)],ht,1,t=.006,role=ACC,sh=.9,sx=sx)
+            else:missiles(U,sx,-1)
+            # a swept blade runs out of each, to the wingtip
+            B=S.part(nm+'tip'+sn,nm+sn,(0,0,0),[('s',(-sx*(.22 if nm=='fore' else .3),0,0),.6,.92)],807)
+            secs=[(.0,.12,-.2,.036),(.1,.04,-.21,.028),(.2,-.08,-.215,.016),(.26,-.18,-.22,.006)] if nm=='fore' else [(-.02,-.34,-.84,.044),(.1,-.44,-.88,.032),(.22,-.62,-.92,.018),(.32,-.84,-.97,.006)]
+            foil(B,secs,lambda q,c,h:(sx*(.53-q),.045+h,c),LIGHT if nm=='aft' else ACC,1.0,edge=ACC if nm=='aft' else LIGHT)
+        # a web fans out under the after shell to close the wing
+        W=S.part('web'+sn,'hull',(sx*hx,0,-.3),[('r',(0,1,0),0,-sx*13,.5,.78)],808)
+        plate(W,[(sx*.40,-.035,-.32),(sx*.545,-.035,-.32),(sx*.545,-.035,-.86),(sx*.40,-.035,-.86)],.018,MID,.9)
+    # the beak: two smooth prongs round a twin chin gun, stowed under the cab
+    for sx,n in ((1,'beakR'),(-1,'beakL')):
+        K=S.part(n,'hull',(sx*.05,-.06,.6),[('s',(sx*.016,0,.36),.5,.85)],809)
+        g=lambda w,h,x0=.022:[(sx*(x0+w*max(0,math.cos(a))),-.07+h*math.sin(a)) for a in np.linspace(-PI/2,PI/2,9)]
+        loft(K,[(.56,g(.1,.06)),(.78,g(.092,.055)),(.94,g(.056,.036)),(1.06,g(.012,.008))],lambda i,j:(DARK,.9) if j==8 or i<0 else (LIGHT if j>4 else ACC if j==4 else MID,1.0))
+    C_=S.part('chin','hull',(0,0,0),[('s',(0,0,.34),.62,.92)],810)
+    for sx in (1,-1):barrel(C_,(sx*.016,-.07,.62),.42,.0125)
+    # the crane on its back: a smooth boom housing, a rail and trolley, a hook block at the end
+    P_=S.part('crane','hull',(0,0,0),[('s',(0,.012,0),.4,.65)],811);cy=.24
+    loft(P_,[(-.86,sup(.03,.02,cy-.03)),(-.78,sup(.07,.06,cy-.02)),(-.6,sup(.088,.08,cy-.01)),(-.3,sup(.08,.072,cy-.008)),(.18,sup(.058,.056,cy)),(.3,sup(.05,.05,cy))],lambda i,j:(DARK,.9) if i<0 else (ACC,.95) if i in (1,2) else (LIGHT if j<12 else MID,.98))
+    cbox(P_,(0,.12,-.4),(.1,.2,.34),MID,(.9,.8),.9)
+    ring(P_,(0,cy,.3),.05,.012,DARK,seg=20,sides=5);ring(P_,(0,cy,.06),.066,.008,DARK,seg=20,sides=5)
+    for z in (-.24,-.1):box(P_,(0,cy+.066,z),(.03,.02,.09),DARK,sh=1.2)
+    T=S.part('boomgun','crane',(0,0,0),[('s',(0,0,.56),.55,.92)],812)
+    tube(T,[(0,cy,-.34),(0,cy,.02)],[.034,.034],MID,.95,14);barrel(T,(0,cy,-.02),.31,.028)
+    for z in (-.24,-.14,-.04):ring(T,(0,cy,z),.036,.007,GLOW,seg=18,sides=4)
     return S
 
 # ------------------------------------------------------------------ Thistle: a Brood interceptor, grown and not built
