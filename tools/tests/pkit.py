@@ -13,6 +13,10 @@ def _free():
   s=socket.socket();s.bind(('127.0.0.1',0));p=s.getsockname()[1];s.close();return p
 class _Q(http.server.SimpleHTTPRequestHandler):
   def log_message(s,*a):pass
+  # the browser asks for an icon the repository has none of: an empty answer, not a 404 in every test's error list
+  def do_GET(s):
+    if s.path.startswith('/favicon'):s.send_response(204);s.end_headers();return
+    return super().do_GET()
 class Srv:
   """server/server.js on test/index.html, with its stdin admin console and the test eval hook."""
   def __init__(s,code,sig,data):s.code=code;s.sig=sig;s.data=data;s.out=[];s.wait={};s.ids=itertools.count(1);s.p=None
