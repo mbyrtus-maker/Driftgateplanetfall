@@ -73,9 +73,10 @@ async def body(K):
   await Hh("(()=>{const P=%s;P.tiers.engine=2;return 1})()"%HP);await K.wait(2500)
   await Hh("(()=>{S.ledger0=ledger();return 1})()")
   # ---- the yard: every hull, Freehold names and models, no gates
+  # (the gunboats keep their own faction's design, 1973_gunboats.js; of them this yard sells the Huckster)
   r=await GJ("""(()=>{openDock('ship');dockTab='ship';renderDock();const o=[...document.querySelectorAll('#yardSelEl option')].map(o=>o.textContent),c=dockCtx();
     const tabs=[...document.querySelectorAll('#dock [data-arg]')].map(b=>b.dataset.arg).filter(Boolean);
-    return JSON.stringify({opts:o,cls:S.player.cls,hulls:!!c.hulls,tabs,mdl:YARD_IDS.filter(k=>CLASSES[k]&&k!=='corvette').map(k=>[k,FAC_MDL.freehold[k]||'',$('yardPic')&&$('yardPic').dataset.fac]),cv:FAC('freehold').hulls.corvette})})()""")
+    return JSON.stringify({opts:o,cls:S.player.cls,hulls:!!c.hulls,tabs,mdl:YARD_IDS.filter(k=>CLASSES[k]&&k!=='corvette'&&!gbSpec(k)).map(k=>[k,FAC_MDL.freehold[k]||'',$('yardPic')&&$('yardPic').dataset.fac]),cv:FAC('freehold').hulls.corvette})})()""")
   print('yard options:',r['opts'])
   chk('the yard lists every hull with no Rating or Pilot level gate',len(r['opts'])>=14 and not any('needs' in o for o in r['opts']),r['opts'])
   chk('every hull is a Freehold design',all(str(m).startswith('dz_') for k,m,f in r['mdl']) and r['mdl'][0][2]=='freehold' and r['cv']=='Yeoman' and any(o.startswith('Yeoman') for o in r['opts']) and any(o.startswith('Ram') for o in r['opts']),r['mdl'])
@@ -181,7 +182,7 @@ async def body(K):
     chk('the shipment lands in your Depot store (not a hidden vault there)',gone and st1>st0 and J(sid) not in v and fd,{'arrived':gone,'before':st0,'after':st1,'vaults':v})
     l=await K.ledger('after shipping');chk('ledger exact after shipping',l=='exact',l)
   # ---- every hull comes with all its standard gear, with nothing in the Depot store (Matt, 15 Dec 2026; 1706_startgear.js)
-  r=await HJ("""(()=>{const out=[];const R=S.stations[%s];for(const k of [...new Set([...YARD_IDS,'corvette'])]){let msg='';
+  r=await HJ("""(()=>{const out=[];const R=S.stations[%s];for(const k of [...new Set([...YARD_IDS,'corvette'])].filter(k=>!gbSpec(k)||k==='gbhuckster')){let msg='';
       devLedger(()=>{const P=S.pilots.clipid1;P.ships=[];P.cls='interceptor';P.fit=null;P.tiers=baseTiers();P.bay={drone:0};P.cargo={};P.credits=Math.max(P.credits,1e6);for(const x of Object.keys(R.stock||{}))if(!RAWS.includes(x))R.stock[x]=0;for(const x of['plate','wire','coil','lattice'])R.stock[x]=0});
       runAs('clipid1',()=>{dockAction('hull',k);msg=dockErr});const P=S.pilots.clipid1,D=slotsOf(P.cls,designOf(P.faction,P.cls)?P.faction:null),F=fitOf(P),miss=[];
       (D.w||[]).forEach((x,i)=>{if(x&&PART[x]&&F.w[i]!==x)miss.push('w'+i+':'+x)});(D.u||[]).forEach((x,i)=>{if(x&&PART[x]&&F.u[i]!==x)miss.push('u'+i+':'+x)});

@@ -1,4 +1,4 @@
-# Colony income tapers with size, and three faults (Matt, 22 Dec 2026; src/persist/1970_colbalance.js), on the galaxy server with a guest:
+# Colony income tapers with size, and three faults (Matt, 22 Dec 2026; src/persist/1985_colbalance.js), on the galaxy server with a guest:
 #  - tax per head: 1,200 / 600 / 300 cr per thousand; a Metropolis's hour of tax lands in the guest's books; ledger exact
 #  - a Loyal colony with every need stocked pays its extra tenth; a Content one does not
 #  - a Bazaar's luxury trade pays 30 (40); a colony's worth follows the taper

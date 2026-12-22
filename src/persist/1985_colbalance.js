@@ -1,4 +1,4 @@
-//@src persist/1970_colbalance.js
+//@src persist/1985_colbalance.js
 // ============================================================ Colony income tapers with size, and three faults (Matt, 22 Dec 2026; persistent galaxy only)
 // Matt: "colonies seem to make a majority of the money not sure its balanced with depots/stations systems or even with each
 // other type of colony" and, shown the analysis, "for now merge in these fixes". See "Colony income tapers with size" in

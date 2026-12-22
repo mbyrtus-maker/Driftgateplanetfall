@@ -279,4 +279,9 @@
 1961_ovshares.js
 1964_gunrange.js
 1967_seatcd.js
-1970_colbalance.js
+1970_gbmodels.js
+1973_gunboats.js
+1976_gbform.js
+1979_gbguns.js
+1982_gbstory.js
+1985_colbalance.js
