@@ -305,3 +305,4 @@
 2030_depotbay2.js
 2033_hangarbays.js
 2036_snddef.js
+2039_capfire.js
