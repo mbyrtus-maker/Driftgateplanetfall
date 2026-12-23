@@ -292,3 +292,5 @@
 2000_salvage.js
 2003_salvruns.js
 2006_bulkfr.js
+2009_mbarge.js
+2012_ecstory.js

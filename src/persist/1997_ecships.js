@@ -88,7 +88,7 @@ function ecGate(P,k){const D=ecSpec(k);return!!D&&!!D.plv&&!(S.unb||S.training)&
 {const o=legValidCls;legValidCls=function(c){return ecSpec(c)?false:o.apply(this,arguments)}}
 
 // ---- the guard drones: the hull's own size, hull, shield and damage (super-heavy on the freighter), over the class's light drone
-function ecDrone(d){const M=d.mom,D=M&&ecSpec(M.cls);if(!D||!d.st||d._ecd===M.cls)return;d._ecd=M.cls;const X=ecIdx(M),q=X&&X.p.find(p=>p.n==='g0');
+function ecDrone(d){const M=d.mom,D=M&&ecSpec(M.cls);if(!D||d.cls!=='drone'||!d.st||d._ecd===M.cls)return;d._ecd=M.cls;const X=ecIdx(M),q=X&&X.p.find(p=>p.n==='g0');
   // the drone's own faction trait comes off, so every line's guards match; a Drone controller's grade stays on
   const A=shipStats(d.fac,'drone',1),B=shipStats(null,'drone',1);d.st={...d.st,hull:d.st.hull*D.gk*B.hull/A.hull,sCap:d.st.sCap*D.gk*B.sCap/A.sCap,dmg:d.st.dmg*D.gk*B.dmg/A.dmg,radius:q?q.s*D.R:9};if(!NET.cl){d.hull=d.st.hull;d.shield=d.st.sCap}}
 {WORLD_H.on(null,o=>function(dt){try{if(W&&W.ents)for(const e of W.ents)if(e.role==='drone'&&e.mom&&e.mom!==e)ecDrone(e)}catch(err){ecErr(err)}const r=o.apply(this,arguments);try{if(W&&W.ents&&!NET.cl)ecPd(dt)}catch(err){ecErr(err)}return r},'1997_ecships')}
