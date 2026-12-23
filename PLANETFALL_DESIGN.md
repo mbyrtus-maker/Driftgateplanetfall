@@ -11271,3 +11271,15 @@ Built 23 Dec 2026, persistent copy only, after Matt's "ok approved all econ ship
 - **The powers:** a core station with plenty in its warehouse (3 times the hull's cost) swaps one of its four miners for a barge. It mines at that miner's share of the station's rate, so no power mines faster.
 - Test: `tools/tests/persist_mbarge.py` (PART 1 to 3).
 - **Storyline** (`src/persist/2012_ecstory.js`): Act III, strip a wreck with a Salvage ship; Act IV, a barge's cargo drones deliver 80 t; Act V, bring 400 t into a station in one trip in a Bulk Freighter.
+
+### Economy ships: faction balance check (23 Dec 2026)
+`fastsim.py` on `test/index.html`, `PPORT=mw`, neutral leaders, 12 h, 40 galaxies on `main` before the economy ships and 40 with them. No galaxy finished in 12 h either way, so there are no win rates; the figures are each side's mean peak systems (± standard error).
+
+| Side | Before | With the ships |
+| --- | --- | --- |
+| Brood | 12.3 ± 0.3 | 12.7 ± 0.2 |
+| Halcyon | 18.5 ± 0.7 | 17.1 ± 0.7 |
+| Ostrova | 17.0 ± 0.8 | 15.6 ± 0.7 |
+| Varkesh | 19.5 ± 0.8 | 22.2 ± 1.1 |
+
+Varkesh led before and leads by more now. The rise is borderline, not established: +5.2 in the first 12 galaxies, +1.6 in the 28 run after to check it. Nothing was tuned. Recheck with more galaxies before touching a dial.
