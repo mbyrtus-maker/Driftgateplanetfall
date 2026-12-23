@@ -11259,3 +11259,75 @@ Matt asked why Varkesh leads and why Ostrova lags. 197 galaxies of 24 h, strateg
 - **Not the cause:** the map (Varkesh leads from Ostrova's home too) or the war plans.
 - Deep Drills also sits against the older rule that every power mines at the same rate.
 - An equal-perks run (5 galaxies) was too small to read.
+
+
+### Economy ships: Bulk Freighter, Salvage ship, Mining barge (Matt, 22 Dec 2026; design and preview models, not built)
+*Superseded: built 23 Dec 2026, see "Economy ships in the game". Matt answered the open questions yes to all three (wrecks last 30 minutes; ancient wrecks in space need a Salvage ship or Salvage Bay; a boarded freighter or barge is kept).*
+Matt asked which economy vessels were missing and approved three, with "renders for each faction as well (unbound do not need any of them nor do Brood)". The full spec, with proposed numbers, is the doc https://claude.ai/artifact/2Ms3HrZVwY8SJHiyrCzMv3. Nothing is in the game yet; it goes in `src/persist/` once Matt agrees the spec.
+- **Bulk Freighter** (1,000 t, about 160 m, 2 point-defense guns, 90,000 cr): four super-heavy guard drones, the heaviest in the game. It can be boarded with troops and raided for goods and salvage; the Unbound can jam it and steal from its hold with their hooks.
+- **Salvage ship** (160 t, about 70 m, 22,000 cr): miners no longer work wrecks; it takes a Salvage ship or a corvette's Salvage Bay. A salvage laser, two arms and four mini tractor beams, and a full recovery from each wreck.
+- **Mining barge** (500 t, about 180 m, 2 point-defense guns, 75,000 cr): miners unload ore into it. Four mining drones (slower than a miner), four unarmed container drones that haul to the nearest friendly Depot or Station, one jump away at most, and four heavy guards. Alloy plate and conduit lines switched on or off; the pilot sets what is mined and where cargo goes.
+- **Barge landing pads and Transfer screen** (Matt, 22 Dec 2026: "Mining barges will need to external landing pads and a transfer screen"): two pads built into the barge's own open deck (Matt: "make the landing pads part of the ship not external addons"), about 49 m across, each holding one ship up to a Heavy Miner (46 m) or a Medium Hauler (42 m). F within 300 m lands on a free pad; AI miners use them too. Landing opens Transfer: every good in the ship and the barge with an amount and "To barge" / "To ship", unload all ore, fill the hold with plate and conduit. The company moves goods freely; anyone else only sells ore at the owner's price. A second tab, Barge, holds the drone and refinery controls.
+- **Open for Matt:** wrecks lasting 30 minutes (5 today), whether ancient wrecks need a Salvage ship too, and whether a pilot keeps a freighter or barge they board.
+- **Models** (`tools/previews/econships.py`, turned in `econships_view.html`): Halcyon Roc, Skua, Skimmer (replaced the Spoonbill, which Matt found silly); Varkesh Stronghold, Pincer, Anvil; Ostrova Megalith, Reliquary, Crucible; Freehold Overland (a slim backbone with the containers in the open, after Matt found a bare truss too little structure and a full hull too much), Gleaner, Sluice. Arms, claws and every drone are separate parts that move. Checked: no loose pieces, the arms clear the hull folded, halfway and open, and coplanar faces are lifted apart.
+- **Mining barge rework (Matt, 22 Dec 2026: "Rework Varkesh not to be a square… not to have an off-center cockpit"):** the Anvil is an armoured spearhead (ore maw at the point, one furnace, shoulders round the pads); the Sluice's cockpit is a pod on the centreline, on an arch over the ore ramp. A parked Heavy Miner clears the deck by 3.7 m (Anvil) and 4.2 m (Sluice).
+
+### Economy ships in the game
+Built 23 Dec 2026, persistent copy only, after Matt's "ok approved all econ ships". The agreed numbers are in the design doc (https://claude.ai/artifact/2Ms3HrZVwY8SJHiyrCzMv3); the pictures are in "Economy ships" above. Three classes, each with a hull for Halcyon, Varkesh, Ostrova and the Freehold line, none for the Unbound or the Brood:
+
+| Class | Hulls | Hull / shield | Speed | Hold | Price | Gate |
+|---|---|---|---|---|---|---|
+| Salvage ship `salvor` | Skua, Pincer, Reliquary, Gleaner | 700 / 350 | 150 m/s | 160 t | 22,000 cr | Contractor Rating 5 |
+| Bulk Freighter `bulkfr` | Roc, Stronghold, Megalith, Overland | 2,000 / 700 | 100 m/s | 1,000 t | 90,000 cr | Pilot level 10 |
+| Mining barge `mbarge` | Skimmer, Anvil, Crucible, Sluice | 1,700 / 600 | 95 m/s | 500 t | 75,000 cr | Pilot level 9 |
+
+- **Models:** `tools/econ_pack.py` packs the approved previews (`tools/previews/econships.py`) into `src/persist/1994_ecmodels.js`; they join the game's pack when the page loads. Salvage arms and the racked drones are drawn as their own parts, so arms swing and a drone in flight leaves its rack.
+- **Classes, prices, gates, guard drones and point defense:** `src/persist/1997_ecships.js`. Stats are exact at grade 1 whatever the line (no faction trait). Guard drones are the light drone times 1.5 (Salvage ship), 4 (barge) and 5 (freighter). No gate at your own yard, no Legend start in one.
+
+### Economy ships in the game: salvage
+- **Miners no longer cut wrecks.** A Salvage ship, or a corvette with a Salvage Bay, does (`src/persist/2000_salvage.js`): 4 t a second and four tractor beams (8 t a second, 600 m) for the ship, 2 t a second and two beams for the bay. Nothing in a wreck is lost. Ancient wrecks in space need one too; ruins on planets and wrecks in gas bands stay with miners. Wrecks last 30 minutes (was 5).
+- **AI** (`src/persist/2003_salvruns.js`): each power keeps up to two, built from its own warehouse, and sends one to a wreck within 5 jumps once it is 5 minutes old and no pilot is on it. A hired crew in one does the same for your base within 4 jumps, at once.
+- **Price note:** the Salvage Bay costs about what its parts do, as every corvette module does (about 385 cr), not the 3,500 cr first proposed: a fixed price above its recipe could be fabricated and sold at a profit.
+- Test: `tools/tests/persist_salvage.py` (PART 1 to 3).
+
+### Economy ships in the game: the Bulk Freighter
+- **A hauler everywhere** (`src/persist/2006_bulkfr.js`): market fees, supply runs, up to 5 Depot Kits or 4 Station Kits (it deploys a Depot Kit itself), crews' hauling, the overseer (once the treasury holds 4 times its price). It can't land, and no Landing kit fits it or the barge.
+- **Jammed** it is dark 20 s; a cargo hook takes 8 t a second, dearest goods first. A pilot's hook now works on the server for every ship.
+- **Boarded** with its shields down and hull under half, the barge too, a pilot's or an AI's: three companies defend it. The winner keeps it with its cargo (a prize crew flies it to your nearest base or home station and berths it), takes what fits their hold, or scuttles it. A pilot who loses theirs relaunches and insurance pays as usual.
+- **Destroyed** it leaves a wreck with its cargo and hull, as a capital ship does.
+- **The powers** build up to two each from their warehouse and send them for ore at depots two or more jumps out with 180 t or more waiting.
+- Test: `tools/tests/persist_bulkfr.py` (PART 1 to 3).
+
+### Economy ships in the game: the Mining barge
+- **Drones** (`src/persist/2009_mbarge.js`): the bay holds 12 (4 guards, 4 mining, 4 cargo), refilled at docks. Mining drones cut 0.1 a second each, times the ore's own yield as for any miner, within 3 km. Cargo drones carry 40 t each to the nearest friendly base in the system (your company's first, into its store; anyone else's buys at its market for 95%), or with "Up to 1 away" one jump off, never further. Each is a real ship (`S.mbRuns`): shot, jammed or hooked like any other. If the barge leaves, a drone finishes its delivery and waits at that base until the barge is near.
+- **Below 30 m/s** the drones launch, the pads open and goods move.
+- **Pads:** F within 300 m lands a ship up to a Heavy Miner or Medium Hauler; it stays on the deck and rides along. It is let go when the barge jumps, docks or is lost. The Transfer screen opens by itself; key 9 opens it again. The owner's company moves goods freely both ways; another pilot can only sell ore, at 80% of the nearest market's price (the owner sets 60 to 90%, or turns it off), out of the owner's credits.
+- **Barge tab** (key 9; the owner, and their company's Officers on a pad): mining on or off and which ore, where cargo drones deliver, what they haul, the plate and conduit lines (one unit each 6 s from 3 Ferrite or 3 Cuprite). With a line on, 60 t of its feedstock is kept aboard. Docked at your own base, Trade → Barge transfer moves goods to and from its store.
+- **Crews:** a hired crew parks it by the rocks nearest its base; out of view it mines 18 t a minute. It refines what the base has under 200 of. Crew miners and base miners unload on a company barge that is nearer than home. The overseer hires one for a base with rock when the treasury holds 4 times its price.
+- **The powers:** a core station with plenty in its warehouse (3 times the hull's cost) swaps one of its four miners for a barge. It mines at that miner's share of the station's rate, so no power mines faster.
+- Test: `tools/tests/persist_mbarge.py` (PART 1 to 3).
+- **Storyline** (`src/persist/2012_ecstory.js`): Act III, strip a wreck with a Salvage ship; Act IV, a barge's cargo drones deliver 80 t; Act V, bring 400 t into a station in one trip in a Bulk Freighter.
+
+### Economy ships: faction balance check (23 Dec 2026)
+`fastsim.py` on `test/index.html`, `PPORT=mw`, neutral leaders, 12 h, 40 galaxies on `main` before the economy ships and 40 with them. No galaxy finished in 12 h either way, so there are no win rates; the figures are each side's mean peak systems (± standard error).
+
+| Side | Before | With the ships |
+| --- | --- | --- |
+| Brood | 12.3 ± 0.3 | 12.7 ± 0.2 |
+| Halcyon | 18.5 ± 0.7 | 17.1 ± 0.7 |
+| Ostrova | 17.0 ± 0.8 | 15.6 ± 0.7 |
+| Varkesh | 19.5 ± 0.8 | 22.2 ± 1.1 |
+
+Varkesh led before and leads by more now. The rise is borderline, not established: +5.2 in the first 12 galaxies, +1.6 in the 28 run after to check it. Nothing was tuned. Recheck with more galaxies before touching a dial.
+
+*Superseded: the powers never built one of these ships in that check (see the next section), so the "With the ships" column is a second sample of the galaxy without them, and Varkesh's rise was chance.*
+
+### The powers build their economy ships a little at a time (Matt, 23 Dec 2026)
+Matt: "These will be built by AI and utilized by AI as well I hope?" They weren't. Four 12-hour galaxies on the merged build: no power built a single Salvage ship, Bulk Freighter or Mining barge. A power built one only with three times its plate and coil in the warehouse, and a power spends both as fast as it makes them (plate mostly 0 to 100, against 300 to 360 asked). There were also no wrecks to salvage: a capital destroyed in a system nobody has open turned to drifting dust at once. The tests had handed the powers their materials, so they missed it.
+- **The slip** (`src/persist/2015_ecslip.js`, `S.ecSlip`): from 30 minutes on, each power has one hull building at its home station. Every 30 s up to 3 plate, 2 conduit, 1 coil, 1 lattice and 1 drone go into it, never the warehouse's last few. Order: Salvage ship, Mining barge, Bulk Freighter, second Salvage ship, second Bulk Freighter. A lost ship is laid down again. A power that lost its home waits. On the ledger.
+- **Wrecks out of view:** a capital destroyed where nobody is leaves a wreck for 30 minutes, as in view. Pilots, crews and powers can all go and cut it.
+- **Overseers** hire one Salvage ship crew per base when there is a wreck within 4 jumps and the treasury holds 4 times the hull's price. (They hired barges, and freighters at bases with no rock, already.)
+- **Measured:** 4 galaxies, every power had 2 Salvage ships, 1 barge and 2 Bulk Freighters by hour 9. In 3 galaxies of 12 h: 89 to 173 wrecks, 24,000 to 50,000 t salvaged, 42 to 112 Bulk Freighter runs carrying 6,000 to 17,000 t. Ledger exact.
+- **Balance** (40 galaxies, 12 h, as above; the 80 without the ships in use are the two samples in the section before this): mean peak systems Varkesh 19.2 ± 0.6 (20.9), Halcyon 16.9 ± 0.5 (17.8), Ostrova 16.7 ± 0.7 (16.3), Brood 13.8 ± 0.2 (12.5). The Brood peaks about one system higher; the powers are no further apart. Nothing tuned.
+- Independent pilots don't fly these ships, and the Unbound and the Brood have none (by design).
+- Tests: `tools/tests/persist_ecslip.py` (new, gives the powers nothing), `persist_mbarge.py` PART 3 (failed one run in eight: the crew barge had not parked; cause not traced). `persist_overseer.py` had been stopped at the start page by the no-solo rule since 20 Dec; it launches again, and three of its checks are out of date with later rules (brand parts, pressed claims, the flip contract), failing the same without this change; a fourth, the plate order, passes or fails by galaxy.

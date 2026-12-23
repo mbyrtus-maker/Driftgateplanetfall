@@ -16,7 +16,7 @@ async def main():
     b=await p.chromium.launch(**({'executable_path':os.environ['DG_CHROME']} if os.environ.get('DG_CHROME') else {}),args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);ctx=await b.new_context(viewport={'width':1400,'height':860});pg=await ctx.new_page();errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)[:300]))
     await pg.goto(GAME+'?name=Tester',wait_until='domcontentloaded');await pg.wait_for_function('window.__dg&&__dg.ev("MDL.ready")',timeout=60000)
-    await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(1500)
+    await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("c=>__dg.ev(c)","nsBlock=function(){return false}");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(1500)
     await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
     tick=lambda n:ev(f"(()=>{{for(let i=0;i<{n};i++){{S.distress=(S.distress||[]).filter(d=>d.sid!==_R.sid||d.keep);S.T+=10;strategicTick();updateEvents()}}return 1}})()")
