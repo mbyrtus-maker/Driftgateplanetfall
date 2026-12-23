@@ -10,7 +10,7 @@
 // lacks from what is left in that store, by the Fabricator's own recipes (a Flux Coil from Conduit and Iridium, the Conduit from
 // Cuprite if need be; a Crystal Lattice from Alloy Plate and Crystal), then funds the project with it. Supply orders go up only
 // for what can't be made. It never touches a part the project needs as it is, and makes a unit only when every step of it can
-// be made (no half-made chains). Seals (Freeport-only) and torpedoes (no pilot makes them) are still ordered.
+// be made (no half-made chains). Seals (Freeport-only) are still ordered. (Torpedoes are made too since 23 Dec 2026: 2048_torpmake.js.)
 // The same for laid-up crews: before ordering Alloy Plate, the overseer or stand-in makes it from Ferrite in the store.
 // It works for every queue, whether you are online or not: a queued project is your order to build it. Goods only change form
 // by their recipes (mass and raw content are kept), so the ledger stays exact.
