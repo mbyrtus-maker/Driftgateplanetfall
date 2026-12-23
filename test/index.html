@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'7eef6021d3',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'0faf14cc20',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -59467,6 +59467,15 @@ function cblSpare(R){const st=R.stock||{},sell=R.sell||{};let m=0;for(const e of
 // ---- the owner sees why a bigger colony pays less a head
 {const o=trCard;trCard=function(c){const h=o.apply(this,arguments);if(S.glen!=='persist')return h;
   return h+`<div class="note" style="margin:6px 0 0">Tax an hour before the rate: ${CBL.tax.map(([hi,r],i)=>`${fmt(r)} cr per 1,000 people ${i?hi===Infinity?`beyond ${fmt(CBL.tax[i-1][0]*1000)}`:`up to ${fmt(hi*1000)}`:`for the first ${fmt(hi*1000)}`}`).join(', ')}.</div>`}}
+
+//@src persist/1988_tradelot.js
+// ============================================================ Traders take 20 t of each good a call at your bases (Matt, 22 Dec 2026; persistent galaxy only)
+// Matt wants Station and Depot income nearer the colonies' ("raise station and depot income to close the gap"), and of 10, 20
+// and 30 t chose 20. Traders were the limit: a Depot's crews piled up thousands of tonnes nobody came for. The lot (232_fees.js)
+// is both what a trader buys and what it brings of each good you buy; a Cargo terminal still doubles it (40 t), and your import
+// tax and docking fee work on it as before. Every tonne and credit still moves between real stores and treasuries. See "Traders
+// take 20 t a call at your bases" in PLANETFALL_DESIGN.md.
+DEP.lot=20;
 
 //@src 17_main.js
 // ============================================================ main loop
