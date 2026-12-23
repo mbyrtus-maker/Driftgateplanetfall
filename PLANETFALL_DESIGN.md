@@ -11296,10 +11296,19 @@ Matt: "These will be built by AI and utilized by AI as well I hope?" They weren'
 - Independent pilots don't fly these ships, and the Unbound and the Brood have none (by design).
 - Tests: `tools/tests/persist_ecslip.py` (new, gives the powers nothing), `persist_mbarge.py` PART 3 (failed one run in eight: the crew barge had not parked; cause not traced). `persist_overseer.py` had been stopped at the start page by the no-solo rule since 20 Dec; it launches again, and three of its checks are out of date with later rules (brand parts, pressed claims, the flip contract), failing the same without this change; a fourth, the plate order, passes or fails by galaxy.
 
+### A ship's own magazine, and the gunboats' winding sound (Matt, 23 Dec 2026; persistent galaxy only)
+- **"in battle formation my other guns aren't firing just the nose guns" (the Huckster):** machine gun rounds were counted on the
+  pilot, so flying a hull with no machine gun (a corvette) set them to 0 and the next ship started empty; only the nose lasers fired.
+  `src/persist/2018_magload.js`: a ship you change to starts with a full magazine and charge rack, a berthed ship keeps the rounds,
+  charges and torpedoes it went in with, and a pilot already in a gunboat with an empty magazine is filled once. Applies to every hull.
+- **"just sounds like a flat ping. Needs to sound like mechanical unwinding or winding if going back":** opening now runs a ratchet
+  down over a falling gear whine; closing winds it back up; both end in a latch. Each gunboat has its own pitch. Synthesised in
+  `src/persist/1976_gbform.js` (`GBS`, `gbsMake`), 1.5 ms a frame, before the first K.
+
 ### Hitching: the picture checks and the galaxy copies (Matt, 23 Dec 2026; persistent test copy only)
 Matt: "I'm getting some hitching now when playing". Replayed on his save through the real server, in his Huckster at Cinder Reach, with every slow frame recorded (software graphics, so the times are longer than on a real card).
 - **Two checks that read the picture back.** The white-out guard (`1811_whiteguard.js`) read 18 rows of the finished frame every 3 s, and the sky guard (`1757_skyguard.js`) 16 rows of the painted sky every 6 s, on Medium and High. Reading back makes the game wait until the graphics card has finished everything queued: 40 to 90 ms each time on the test machine, and all but one of the slow frames in steady flight were these. Both were safety nets for the white shapes, whose real cause was fixed on 21 Dec (`1856_fxclamp.js`). The white-out guard is now off, and the sky is checked only as it is painted, on entering a system. `WGD.watch()` and `SKG.watch()` in the console turn them back on for a session.
-- **A copy of the galaxy nobody used.** Every 15 s the server packed the whole galaxy (1.2 MB) and sent it to every pilot, for a take-over that the persistent galaxy doesn't have; the guest threw it away. The server stood still for about 55 ms each time, so every ship did. `src/persist/2018_hitch.js` stops it and keeps the pilots' records syncing. The server's own save to disk each minute is unchanged.
+- **A copy of the galaxy nobody used.** Every 15 s the server packed the whole galaxy (1.2 MB) and sent it to every pilot, for a take-over that the persistent galaxy doesn't have; the guest threw it away. The server stood still for about 55 ms each time, so every ship did. `src/persist/2021_hitch.js` stops it and keeps the pilots' records syncing. The server's own save to disk each minute is unchanged.
 - **Ruled out:** the updates of 22 and 23 Dec. The server's step and its 10 s strategic tick take the same time on the build before the gunboats and after the economy ships (step 3.2 and 3.1 ms; tick 14 to 17 ms on average on both).
 - **After, same flight, 50 s:** slow frames in the 3D view (over 12 ms) 23 before, 3 after; the longest 107 ms before, 20 ms after. The server's 55 ms stops every 15 s are gone.
 - **Left as is:** the first sight of a new big ship builds its model in one frame (about 15 ms on the test machine, once per ship and colours), the strategic tick's occasional 30 to 60 ms, and the minute save (about 40 ms).

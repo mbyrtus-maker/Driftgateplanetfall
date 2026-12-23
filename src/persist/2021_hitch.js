@@ -1,4 +1,4 @@
-//@src persist/2018_hitch.js
+//@src persist/2021_hitch.js
 // ============================================================ No galaxy copies for pilots (Matt, 23 Dec 2026; persistent galaxy only)
 // Matt: "I'm getting some hitching now when playing". Every 15 s the host packed the whole galaxy (1.2 MB in his save) and sent it to
 // every pilot, so that one of them could take the galaxy over. On the persistent galaxy nobody does: a guest throws the copy away

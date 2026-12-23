@@ -1,5 +1,5 @@
 # No timed read-backs of the picture and no galaxy copies to pilots (Matt, 23 Dec 2026: "I'm getting some hitching now when
-# playing"; src/persist/2018_hitch.js, 1757_skyguard.js, 1811_whiteguard.js), through the real galaxy server on High graphics.
+# playing"; src/persist/2021_hitch.js, 1757_skyguard.js, 1811_whiteguard.js), through the real galaxy server on High graphics.
 #   python3 tools/tests/persist_hitch.py     (build the persistent copy first; PK_SAVE=<a latest.json> runs it on a saved galaxy)
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))

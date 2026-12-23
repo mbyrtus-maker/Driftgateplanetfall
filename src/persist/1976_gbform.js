@@ -23,11 +23,40 @@ function gbStep(dt){for(const e of W.ents){if(e.type!=='ship'||!e.alive)continue
     else if(e.rp&&!NET.cl){const u=MP.inp[e.rp];e.gbo=!!(u&&u.gb)&&!e.landed&&!e.inJump}
     const t0=gbK(e),t=e.gbo?Math.min(1,t0+dt/GBX.openT):Math.max(0,t0-dt/GBX.closeT);e.gbk=t;if(!e.gbDis)gbStat(e,k);
     if(e.gbHcd>0)e.gbHcd-=dt;
-    // the servos: heard as it starts, a clunk as it locks
+    // the servos: heard as it starts, a latch as it locks
+    if(!MUTE&&!GBS.b.lock&&auOK())gbsReady();
     if(!MUTE&&e.gbo!==!!e._gbWas){e._gbWas=!!e.gbo;if(t>0&&t<1||e.gbo)gbSnd(e,'go')}if(!MUTE&&t!==t0&&(t===1||t===0))gbSnd(e,'lock');
     // the server: a Huckster changing between hauler and gunboat is sent whole, at once
     if(e.rp&&!NET.cl&&k==='huckster'){const d=gbHidden(e);if(e._gbHid!==undefined&&e._gbHid!==d)for(const c of readyCl())if(c.known)c.known.delete('p_'+e.rp);e._gbHid=d}}}
-function gbSnd(e,w){const v=e===W.player?.8:(typeof vAt==='function'?vAt(e)*.6:.3);if(!(v>.03)||!AU||!AU.ctx)return;try{if(w==='go'){rumble(180,1.6,.07*v,.8,60);thump(90,130,1.2,.05*v,'sawtooth')}else{thump(110,45,.18,.16*v);rumble(600,.09,.08*v,1.2,200)}}catch(err){}}
+// The servo's sound (Matt, 23 Dec 2026: "the sound effect for battle formation just sounds like a flat ping. Needs to sound like
+// mechanical unwinding or winding if going back"). Opening runs a ratchet down: teeth fast, then slower and lower, over a falling
+// gear whine. Closing winds it back up: slow teeth gathering speed and pitch. Either way it ends in the latch as the parts lock.
+// The three sounds are made once, 1.5 ms a frame, when a gunboat is first in view (so the first K has them ready and no frame stalls).
+const GBS={sr:32000,b:{},g:{},rate:{caltrop:1,lariat:.97,jackdaw:.94,huckster:.92,windlass:.88,thistle:.8}};
+function gbsRnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+// one struck piece of metal added at time t0: partials [Hz, share, decay s], and a grain of noise
+function gbsHit(a,t0,g,L,R,ns,nd){const sr=GBS.sr,i0=Math.floor(t0*sr);for(const[f,k,d]of L){const n=Math.min(a.length-i0,Math.floor(d*6*sr)),w=TAU*f/sr,q=Math.exp(-1/(d*sr));let e=g*k;for(let i=0;i<n;i++){a[i0+i]+=e*Math.sin(w*i)*Math.min(1,i/12);e*=q}}
+  if(ns){const n=Math.min(a.length-i0,Math.floor(nd*6*sr)),q=Math.exp(-1/(nd*sr));let e=g*ns,p=0;for(let i=0;i<n;i++){const x=R()*2-1;a[i0+i]+=e*(x-p*.6);p=x;e*=q}}}
+function*gbsMake(w){const sr=GBS.sr,R=gbsRnd(w==='open'?7:w==='close'?19:31),lock=w==='lock',T=lock?.75:w==='open'?GBX.openT/.8+.1:GBX.closeT/.8+.1,D=w==='open'?GBX.openT:GBX.closeT,a=new Float32Array(Math.floor(T*sr));
+  if(lock){// the latch: a heavy knock, the plates ringing, and the bolt a moment later
+    gbsHit(a,0,1,[[58,1,.09],[96,.6,.06],[236,.35,.07],[391,.22,.09],[612,.14,.07],[1130,.1,.03]],R,.5,.012);gbsHit(a,.085,.6,[[142,.8,.03],[517,.4,.035],[983,.3,.02],[1740,.2,.012]],R,.5,.005);gbsHit(a,.17,.22,[[166,.7,.03],[640,.4,.03],[1490,.3,.012]],R,.4,.004)}
+  else{const up=w==='close',at=u=>up?1-u:u,rate=u=>9+31*Math.pow(1-at(u),1.6),pit=u=>.62+.62*(1-at(u));   // teeth a second; pitch
+    // the teeth
+    for(let t=.02,n=0;t<T-.03;n++){const u=Math.min(1,t/D),p=pit(u)*(1+(R()-.5)*.05),g=(n%2?.62:1)*(.8+.3*R())*(.75+.35*at(u));gbsHit(a,t,g*.62,[[188*p,.7,.014],[870*p,.5,.012],[1460*p,.42,.009],[2310*p,.22,.006]],R,.55,.0028);t+=(1+(R()-.5)*.12)/rate(u);if(!(n%6))yield}
+    // the gear train under them: a growl and a whine that follow the same speed, and the grind of metal
+    let h1=0,h2=0,tw=0,l=0,b=0;for(let i=0;i<a.length;i++){const t=i/sr,u=Math.min(1,t/D),r=rate(u),p=pit(u),env=Math.min(1,t/.12)*(t>T-.06?Math.max(0,(T-t)/.06):1);
+      h1+=78*p/sr;h2+=(330*p+4*Math.sin(TAU*5.3*t))/sr;tw+=r/sr;const beat=.55+.45*Math.cos(TAU*tw),s1=(h1%1)*2-1,s2=Math.abs((h2%1)*4-2)-1,x=R()*2-1;l+=(s1-l)*.09;b+=((x-b)*(.05+.1*p));
+      a[i]+=env*(l*.34+s2*.045*(.6+.4*beat)+(b*.75)*beat*.55);if(!(i%3000))yield}
+    // the plates knock as they start to move
+    for(const u of up?[.05,.38,.72]:[.02,.3,.62])gbsHit(a,u*D,.75,[[72,1,.06],[205,.4,.04],[468,.25,.035],[930,.12,.02]],R,.3,.006)}
+  let m=0;for(const x of a)m=Math.max(m,Math.abs(x));for(let i=0;i<a.length;i++)a[i]/=m;return a}
+function gbsBuf(w){if(!GBS.b[w]){const a=gbsRun(w,1e9),b=AU.ctx.createBuffer(1,a.length,GBS.sr);b.copyToChannel(a,0);GBS.b[w]=b}return GBS.b[w]}
+// worked on for at most ms of this frame; the samples once they are done, else null
+function gbsRun(w,ms){const g=GBS.g[w]||(GBS.g[w]=gbsMake(w)),t=performance.now();for(;;){const r=g.next();if(r.done){GBS.g[w]={next:()=>r};return r.value}if(performance.now()-t>ms)return null}}
+function gbsReady(){for(const w of['open','close','lock'])if(!GBS.b[w]){if(gbsRun(w,1.5))gbsBuf(w);return}}
+function gbsStop(e){const n=e._gbAu;if(!n)return;e._gbAu=null;try{const t=AU.ctx.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.v,t);n.g.gain.linearRampToValueAtTime(0,t+.05);n.s.stop(t+.07)}catch(x){}}
+function gbSnd(e,w){gbsStop(e);const v=e===W.player?1:(typeof vAt==='function'?vAt(e)*.75:.3);if(!(v>.03)||!auOK()||!AU.on.sfx)return;try{const c=AU.ctx,t=c.currentTime,k=w==='lock'?'lock':e.gbo?'open':'close',s=c.createBufferSource(),g=c.createGain(),r=GBS.rate[gbOf(e)]||1,done=k==='open'?gbK(e)*GBX.openT:k==='close'?(1-gbK(e))*GBX.closeT:0;
+    s.buffer=gbsBuf(k);s.playbackRate.value=r;const vol=v*(k==='lock'?.3:.2);g.gain.setValueAtTime(vol,t);s.connect(g);g.connect(AU.sfx);s.start(t,Math.min(done*r,s.buffer.duration-.05));if(k!=='lock')e._gbAu={s,g,v:vol}}catch(err){gbErr(err)}}
 {WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(W&&W.ents)gbStep(dt)}catch(err){gbErr(err)}return r},'1976_gbform')}
 // no afterburner while any of it is open
 {const o=playerUpdate;playerUpdate=function(){const p=W&&W.player;if(p&&gbK(p)>0&&gbOf(p)&&(keys.ShiftLeft||keys.ShiftRight||touch.boost)){p.bLock=true;if(p.gbo&&W.t-(p._gbB||-9)>4){p._gbB=W.t;flash(`No afterburner in battle formation. ${kb('stealth')} closes it.`,true)}}return o.apply(this,arguments)}}
