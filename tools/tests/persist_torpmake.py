@@ -1,5 +1,5 @@
 # Siege Torpedoes made at a pilot's own Station, through the real galaxy server (pkit.py). Matt, 23 Dec 2026: "where are these
-# siege torpedoes built?" / "Yes fix that". src/persist/2045_torpmake.js.
+# siege torpedoes built?" / "Yes fix that". src/persist/2048_torpmake.js.
 #  - at a freeport the Siege Torpedo row is locked and says where it is made; the server refuses to make one there
 #  - at your own Station it is a recipe row; the server makes them into the Station's store and loads them into the hold
 #  - a containment supply job for torpedoes can be delivered; sold as scrap they go a lot at a time

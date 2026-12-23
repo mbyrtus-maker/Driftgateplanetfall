@@ -1,4 +1,4 @@
-//@src persist/2045_torpmake.js
+//@src persist/2048_torpmake.js
 // ==== Siege Torpedoes are made at your own Depot or Station (Matt, 23 Dec 2026; persistent test copy only)
 // Matt: "where are these siege torpedoes built?" then, told nowhere a pilot could reach, "Yes fix that".
 // Defence platform level 3 takes 2 Siege Torpedoes and the powers' containment supply jobs ask for 2 to 4, but only the powers,
@@ -20,6 +20,6 @@ function tpmRow(){if(dockTab!=='fab'||fabKind!=='comp'||!S||S.unb||S.training)re
   if(tb.querySelector('button[data-act="make"][data-arg^="torpedo:"]')||tb.querySelector('tr.tpmk'))return;
   tb.insertAdjacentHTML('beforeend',fblRow('torpedo',c,[P.cargo,c.storage].filter(Boolean),fblWhy('torpedo',c)));tb.lastElementChild.classList.add('tpmk')}
 RDOCK_H.on(null,o=>function(){const a=arguments;let r;if(dockTab==='fab'&&S&&!S.unb&&hgmOwnBase(dockCtx()))r=tpmWith(()=>o.apply(this,a));else r=o.apply(this,a);
-  try{tpmRow()}catch(e){console.error(e)}return r},'2045_torpmake');
+  try{tpmRow()}catch(e){console.error(e)}return r},'2048_torpmake');
 DOCK_ACT.on(['make','sell'],o=>function(act,arg){const a=arguments;
-  if(String(arg).split(':')[0]==='torpedo'&&!S.unb&&(act==='sell'||act==='make'&&hgmOwnBase(dockCtx())))return tpmWith(()=>o.apply(this,a));return o.apply(this,a)},'2045_torpmake');
+  if(String(arg).split(':')[0]==='torpedo'&&!S.unb&&(act==='sell'||act==='make'&&hgmOwnBase(dockCtx())))return tpmWith(()=>o.apply(this,a));return o.apply(this,a)},'2048_torpmake');
