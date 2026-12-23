@@ -11066,6 +11066,7 @@ Matt: "My last corvette was destroyed and when I came back to my PC I was at one
 - Test: `DG_PERSIST=1 python3 tools/tests/persist_aar.py $PWD/test/index.html` (a guest in a Medium Fighter with cargo, shot by a Halcyon fighter and an Unbound raider on the real galaxy server). Every check passes; "no errors" fails on two 404s for page resources that also fail on main without this change.
 
 ### The overseer manages your shares, if you choose (Matt, 21 Dec 2026; persistent copy only)
+*Superseded (Matt, 23 Dec 2026): companies hold no shares and the overseer invests a fund you give it, in your own shares only; see "The overseer invests a fund you give it".*
 Matt: "I'd like my AI to be able to handle my Shares as well if I choose." Until now only an Innovator overseer traded shares,
 only the company's, and only while on duty (`shOverseer`, "No brand parts: maker shares instead"). `src/persist/1961_ovshares.js`
 adds a setting at the top of Company → Shares, for any trait (`P.ovs.shm`, kept through a new appointment):
@@ -11501,3 +11502,21 @@ Matt: "Let CEOs fly the gunboats. As AI." and "They can choose between heavy fig
 - **The contract** on a CEO still pays 5,000 cr, for a target that now shoots back.
 - Power leaders keep their ships. No other AI flies a gunboat, so no war check was run: these ships fight only in systems with a pilot in them.
 - `src/persist/2054_ceoships.js`, small changes in `1976_gbform.js` and `1979_gbguns.js` (AI ships count); test `tools/tests/persist_ceoships.py` (through the galaxy server). No storyline step: AI behaviour, nothing new for a pilot to do.
+
+### The overseer invests a fund you give it (Matt, 23 Dec 2026; persistent copy only)
+Matt, asked whether to add treasury Buy buttons: "No let's work it like this. no company shares, I can withdraw and deposit so its
+good, I only want the AI to run with an amount I assign it and only my personal shares." `src/persist/1961_ovshares.js` (rewritten):
+- **Companies hold no shares.** Buying for a company treasury is refused, and the Innovator no longer invests the treasury
+  (`shOverseer` is retired). Once per galaxy (`S.ovshMig`), shares a company held move to its owner's own holding at no cost, so no
+  value is lost; a company with no owner left sells them back at the selling price into its treasury. The "Sell company's" button
+  is gone.
+- **The fund.** Company → Shares → "Give <overseer> a fund": you type an amount of your credits (`P.ovsh.fund`). The credits stay
+  in your purse; the overseer may spend only the fund. A buy takes what it paid off the fund, a sale puts the takings back;
+  dividends come to you as with any share. Stop (or 0) ends it, and the shares it bought stay yours.
+- **Only the shares it bought** (`P.ovsh.own` per maker): shares you buy by hand are never touched. Each minute it sells a maker
+  that is struggling, on the floor or down 15% in six hours; each half hour it buys up to 5 shares of the best riser that pays
+  dividends (over 5% in six hours, counting six hours of dividends), at most 10 of one maker. Each turn it spends a part of the
+  fund: Innovator half, Cautious and Penny-pincher a quarter, others a third. Online or off.
+- The 21 Dec setting (mode and cap) is dropped; trades are feed lines and in the Shares screen's log.
+Test: `tools/tests/persist_ovshares.py` (a guest through the real galaxy server, 19 checks, all pass). `persist_shares.py`'s
+Innovator checks now expect no treasury buying; its brand-twin check for graded brand systems already fails on `main`.
