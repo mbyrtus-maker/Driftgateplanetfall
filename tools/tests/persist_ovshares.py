@@ -57,9 +57,18 @@ async def body(K):
   await K.wait(4000);await G(OPEN);await K.wait(1500)
   g=await G(BODY)
   chk('the guest\'s Shares screen shows the fund and the trades','left in the fund' in g and 'struggling' in g,g[:900])
+  # a small fund (a third of it less than one share) still buys one share; with nothing to buy the screen says why
+  r=await HJ("""(()=>{const P=%s;const m=Object.keys(MAKERS).find(x=>ceAlive(x)&&ceOf(x).px>0&&x!==_m&&x!=='%s');window._m3=m;const c=ceOf(m);c.pxH=[100,100,100,100,100,100,100,300];c.lastDiv=80;c.str=0;c.floorH=0;
+    const px=shBuyPx(m);P.ovsh.fund=Math.round(px*1.5);P.ovsh.chkT=0;P.ovsh.buyT=0;runAs('clipid1',()=>ovshTurn(P));const n=shMine(m,'clipid1');
+    for(const x in MAKERS){const d=ceOf(x);if(d){d.lastDiv=0}}P.ovsh.fund=50000;P.ovsh.chkT=0;P.ovsh.buyT=0;runAs('clipid1',()=>ovshTurn(P));return JSON.stringify({n,why:P.ovsh.why})})()"""%(HP,hand))
+  chk('a small fund still buys one share',r['n']==1,r)
+  chk('with nothing to buy it says why','No maker qualifies' in (r['why'] or ''),r)
+  await K.wait(4000);await G(OPEN);await K.wait(1500)
+  g=await G(BODY)
+  chk('the guest\'s screen shows why and when it looks next','No maker qualifies' in g and 'Next look at the makers' in g,g[:900])
   await G("(()=>{const b=document.querySelector('#company [data-co=ovshset][data-arg=stop]');if(b)b.click();return 1})()");await K.wait(2500)
   r=await HJ("""(()=>{const P=%s;const m=Object.keys(MAKERS).find(x=>ceAlive(x)&&ceOf(x).px>0&&x!==_m&&x!=='%s');const c=ceOf(m);c.pxH=[100,100,100,100,100,100,100,300];c.lastDiv=80;c.str=0;c.floorH=0;
-    P.ovsh.chkT=0;P.ovsh.buyT=0;runAs('clipid1',()=>ovshTurn(P));return JSON.stringify({on:P.ovsh.on,fund:P.ovsh.fund,n:shMine(m,'clipid1')})})()"""%(HP,hand))
-  chk('Stop ends it',not r['on'] and r['fund']==0 and r['n']==0,r)
+    const n0=shMine(m,'clipid1');P.ovsh.chkT=0;P.ovsh.buyT=0;runAs('clipid1',()=>ovshTurn(P));return JSON.stringify({on:P.ovsh.on,fund:P.ovsh.fund,n0,n:shMine(m,'clipid1')})})()"""%(HP,hand))
+  chk('Stop ends it',not r['on'] and r['fund']==0 and r['n']==r['n0'],r)
   await G("(()=>{$('company').hidden=true;return 1})()")
 pkit_run(body)

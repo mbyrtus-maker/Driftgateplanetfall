@@ -11520,3 +11520,11 @@ good, I only want the AI to run with an amount I assign it and only my personal 
 - The 21 Dec setting (mode and cap) is dropped; trades are feed lines and in the Shares screen's log.
 Test: `tools/tests/persist_ovshares.py` (a guest through the real galaxy server, 19 checks, all pass). `persist_shares.py`'s
 Innovator checks now expect no treasury buying; its brand-twin check for graded brand systems already fails on `main`.
+
+### The overseer's fund: a small fund still buys, and the screen says why it waits (Matt, 23 Dec 2026; persistent copy only)
+Matt: "Check to make sure he's actually trading shares I made the fund and didn't seem to move." Found: each turn spent only a
+part of the fund (a third, a quarter for Cautious), so when that part was less than one share of the best maker it bought
+nothing, turn after turn. Now it buys at least one share whenever the fund holds the price, taking the best maker the fund can
+afford. The Shares screen now says why it bought nothing at its last look (no maker rose over 5% in six hours with a dividend
+last hour, the shares cost more than the fund, the fund is spent) and when it looks next (`src/persist/1961_ovshares.js`,
+`ovshNext`). Test: `tools/tests/persist_ovshares.py` (22 checks, all pass).

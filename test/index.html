@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'7d23cf1b03',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'d62b54a8c4',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -59113,9 +59113,10 @@ function ovshSells(P){const H=P.ovsh;for(const m in MAKERS){const c=ceOf(m),n=ov
   const k=pkeyOf(P),h0=shMine(m,k),c0=P.credits,msg=shSell({P},m,n);const got=P.credits-c0;if(!String(msg).startsWith('✓'))continue;
   const sold=h0-shMine(m,k);H.own[m]=n-sold;if(!H.own[m])delete H.own[m];H.fund=ovshFund(P)+Math.max(0,got);
   ovshLog(P,`${msg.replace(/^✓\s*/,'').replace(/\.$/,'')}: ${MAKERS[m].short} ${why}. The takings go back into the fund.`,'info')}}
-function ovshBuys(P){const H=P.ovsh,spend=Math.min(Math.floor(ovshFund(P)*ovshK(P)),P.credits||0);if(spend<=0)return;
+function ovshBuys(P){const H=P.ovsh,cash=Math.min(ovshFund(P),P.credits||0);H.why='';if(cash<=0){H.why=ovshFund(P)?'You hold no credits for it to spend.':'The fund is spent: sales refill it.';return}
   const L=Object.keys(MAKERS).filter(m=>{const c=ceOf(m);return c&&!c.dead&&c.px&&!c.str&&!c.floorH&&(c.lastDiv||0)>0&&shGrowth(m)>OVSH.rise&&shOutside(m)<SH.cap&&ovshOwn(P,m)<OVSH.perMaker}).sort((a,b)=>ovshScore(b)-ovshScore(a));
-  const m=L[0];if(!m)return;const px=shBuyPx(m),n=Math.min(OVSH.buy,OVSH.perMaker-ovshOwn(P,m),Math.floor(spend/px));if(n<1)return;
+  const m=L.find(x=>shBuyPx(x)<=cash);if(!m){H.why=L.length?`The makers worth buying cost more a share (${fmt(shBuyPx(L[0]))} cr) than the fund holds.`:'No maker qualifies right now: it needs one that rose over 5% in six hours, paid a dividend last hour and isn\'t struggling.';return}
+  const px=shBuyPx(m),n=Math.max(1,Math.min(OVSH.buy,OVSH.perMaker-ovshOwn(P,m),Math.floor(Math.min(cash,ovshFund(P)*ovshK(P))/px)));
   const k=pkeyOf(P),h0=shMine(m,k),c0=P.credits,msg=shBuy({P},m,n);if(!String(msg).startsWith('✓'))return;
   const got=shMine(m,k)-h0;H.own=H.own||{};H.own[m]=(H.own[m]||0)+got;H.fund=Math.max(0,ovshFund(P)-(c0-P.credits));
   ovshLog(P,`${msg.replace(/^✓\s*/,'').replace(/\.$/,'')} from the fund. Its shares rose ${Math.round(shGrowth(m)*100)}% in six hours.`,'good')}
@@ -59143,11 +59144,12 @@ CO_REMOTE.add('ovshset');
 DOCK_ACT.on(['ovshset'],o=>function(act,arg){dockErr=ovshSet(S.player,arg)},'1961_ovshares');
 {const o=coClick;coClick=function(act,arg){if(act==='ovshset'){const a=arg==='stop'?'stop':String(($('ovshF')||{}).value||'');
     if(NET.cl){netSend({t:'act',act,arg:a});coErr='Working…';renderCompany();return}dockAction(act,a);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
+function ovshNext(P){const H=P.ovsh||{},t=Math.max(0,Math.round(((H.buyT||0)-S.T)/60));return`${H.why?esc(H.why)+' ':''}Next look at the makers ${t?`in about ${t} min`:'within a minute'}.`}
 // ---- Company → Shares: the fund, what the overseer holds, its last trades
 function ovshHtml(P){if(!ovCan(P))return`<div class="ldbox" style="margin:0 0 12px"><div class="lab">Your overseer and shares</div><p class="note" style="margin:4px 0 0">Once your company has its first base, its overseer can invest a fund of your credits in shares for you.</p></div>`;
   const on=ovshOn(P),f=ovshFund(P),L=((P.ovsh&&P.ovsh.log)||[]).slice(-6).reverse();let held=0;for(const m in MAKERS)held+=ovshOwn(P,m);
   let h=`<div class="ldbox" style="margin:0 0 12px;border-left:3px solid var(--amber)"><div class="lab">Give ${esc(ovName(P))} a fund</div>
-    <p class="note" style="margin:4px 0 8px">${on?`<b>${esc(ovName(P))} is investing: ${fmt(f)} cr left in the fund, ${held} share${held===1?'':'s'} bought worth ${fmt(ovshWorth(P))} cr.</b> `:''}Set an amount of your credits and your overseer (${esc((P.ovs&&P.ovs.trait)||'')}) invests it in your own shares, online or off. It spends only the fund and trades only the shares it bought: it sells a maker as soon as it struggles, falls to the floor or drops 15% in six hours (the takings go back into the fund), and every half hour buys up to ${OVSH.buy} shares of the fastest riser that pays dividends, at most ${OVSH.perMaker} of one maker. Dividends come to you. Your company holds no shares.</p>
+    <p class="note" style="margin:4px 0 8px">${on?`<b>${esc(ovName(P))} is investing: ${fmt(f)} cr left in the fund, ${held} share${held===1?'':'s'} bought worth ${fmt(ovshWorth(P))} cr.</b> ${ovshNext(P)} `:''}Set an amount of your credits and your overseer (${esc((P.ovs&&P.ovs.trait)||'')}) invests it in your own shares, online or off. It spends only the fund and trades only the shares it bought: it sells a maker as soon as it struggles, falls to the floor or drops 15% in six hours (the takings go back into the fund), and every half hour buys up to ${OVSH.buy} shares of the fastest riser that pays dividends, at most ${OVSH.perMaker} of one maker. Dividends come to you. Your company holds no shares.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="mass" style="margin:0">Fund (cr)<br><input id="ovshF" class="ydsel" style="width:140px" inputmode="numeric" value="${on?f:''}" placeholder="e.g. 50000"></label>
     <button class="btn pri sm" type="button" data-co="ovshset" data-arg="set">${on?'Change the fund':'Start investing'}</button>${on?`<button class="btn sm" type="button" data-co="ovshset" data-arg="stop">Stop</button>`:''}</div>`;
   if(L.length)h+=`<ul style="margin:8px 0 0;padding-left:18px">${L.map(x=>`<li class="mass" style="margin:2px 0;color:${x.kind==='bad'?'var(--danger)':x.kind==='good'?'#9fd8a8':'var(--text)'}">${esc(x.msg)}</li>`).join('')}</ul>`;
