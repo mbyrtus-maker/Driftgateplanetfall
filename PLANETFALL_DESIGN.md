@@ -11528,3 +11528,13 @@ nothing, turn after turn. Now it buys at least one share whenever the fund holds
 afford. The Shares screen now says why it bought nothing at its last look (no maker rose over 5% in six hours with a dividend
 last hour, the shares cost more than the fund, the fund is spent) and when it looks next (`src/persist/1961_ovshares.js`,
 `ovshNext`). Test: `tools/tests/persist_ovshares.py` (22 checks, all pass).
+
+### A target stays targeted and locked while you fight it (Matt, 23 Dec 2026; persistent test copy only)
+Matt: "Targeted a pirate started shooting, got the message he wasn't locked and I couldn't get the machine gun lead indicator or more missiles to fire. Serious issues with targeting and enemies still." `src/persist/2057_keeplock.js`, test `tools/tests/persist_keeplock.py` (faked link, and the real galaxy server with `DG_PERSIST=1`).
+
+**Why the lock went.** The server sends each ship whole every 2 s. If its class, side or role had changed, the guest's `applySnap` threw the ship's object away and made a new one; the target still pointed at the old one, so it was dropped, and the missile lock and lead marker with it. A role changes in the middle of a fight: a pirate wing that has lost most of its ships turns to `flee`, an outlaw or a contract's raider to `leave`, an escort whose freighter died to `patrol`. The host's own screen never does this, so it was only ever seen on the server. `1976_gbform.js` had met the same fault for gunboats alone.
+
+- A change of role alone now keeps the ship's object. A ship that must be rebuilt (a new class or side) hands on the target, the lock with its progress, and the friendly target.
+- **Hostile ships under a friendly flag.** `1289_hitflip.js` and `1346_atklock.js` let missiles lock an outlaw flying a power's flag, a ship that fired on you, or one you hit three times, but everything else asked only about its side: no lead marker, a green bracket and "friendly" in the panel, not hostile in Contacts, Q and swarms passed it over, Z didn't lead it, and a corvette's gunners held their fire. All of these now treat it as hostile. The power whose flag it flies stays as it was.
+- How: while those draw or choose, such a ship flies a stand-in side (`fc:~<side>:<colour>`, `1349_shipcol.js`'s form) that `hostile` reads as your enemy and names and colours read as the real side; it is put back straight after.
+- A rebuilt ship is still a new object: new code that keeps a pointer to a guest's ship (`W.pup`) across updates should look it up by id.
