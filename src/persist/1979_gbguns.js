@@ -33,14 +33,14 @@ function gbAim(e,key,A,m){const n=A.length,P=A.map(q=>gbPt(e,key,q,{x:0,y:0,z:0}
   for(let i=0;i<n;i++){const k=g[i];if(S[k])continue;const L=P.filter((_,j)=>g[j]===k),c=mid(L);let mn=1e9,mx=0;for(const a of L){mx=Math.max(mx,len(flat(a,c)));for(const b of L)if(a!==b)mn=Math.min(mn,Math.max(.5,len(flat(a,b))))}S[k]={c,o:flat(c,all),s:L.length>1?Math.min(GBL.gap/mn,GBL.wid/Math.max(mx,.5)):0}}
   let far=0;for(const k in S)far=Math.max(far,len(S[k].o));const ck=far>GBL.cen?GBL.cen/far:1;
   return P.map((p,i)=>{const G=S[g[i]],o=flat(p,G.c);return{p,x:m.x+G.o.x*ck+o.x*G.s,y:m.y+G.o.y*ck+o.y*G.s,z:m.z+G.o.z*ck+o.z*G.s}})}
-{const o=fire;fire=function(e){const key=e&&(e.isPlayer||e.rp)?gbOf(e):null;if(!key||!W)return o.apply(this,arguments);const M=gbGuns(e,key,'m');if(!M){gbShut(e,key,'m');return}
+{const o=fire;fire=function(e){const key=e&&(e.isPlayer||e.rp||e.npc)?gbOf(e):null;if(!key||!W)return o.apply(this,arguments);const M=gbGuns(e,key,'m');if(!M){gbShut(e,key,'m');return}
   const D=GBX.k[key],n0=W.shots.length,d=e.st.dmg,rof=e.st.rof;e.st.dmg=M.dps/rof*(d/8);try{o.apply(this,arguments)}finally{e.st.dmg=d}
   if(W.shots.length!==n0+1)return;const b=W.shots.pop(),spd=e.st.shotSpd||SHOT_SPD;let A=M.A;delete b.ot;delete b.ox;delete b.oy;delete b.oz;
   // two linked sets (the Huckster's two fours) take turns, every barrel of a set together (Matt, 23 Dec 2026)
   if(D.sets&&A.length>1){e._gbS=(e._gbS||0)^1;const h=A.length/D.sets;A=A.slice(e._gbS*h,(e._gbS+1)*h)}
   e._mf=undefined;for(const q of gbAim(e,key,A,gbMeet(e,_gga))){const p=q.p,dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,l=hyp(dx,dy,dz)||1,c=Object.assign({},b,{x:p.x,y:p.y,z:p.z,vx:e.vx+dx/l*spd,vy:e.vy+dy/l*spd,vz:e.vz+dz/l*spd,dmg:b.dmg/A.length,sty:'gbl'});
     if(D.acid){c.sty='spore';c.col=D.col}W.shots.push(c);if(!MUTE)gbLk('gbM',{x:p.x,y:p.y,z:p.z,dx:dx/l,dy:dy/l,dz:dz/l,c:rgb(c.col),t:W.t,T:.07})}}}
-{const o=fireLaser;fireLaser=function(e){const key=e&&(e.isPlayer||e.rp)?gbOf(e):null;if(!key||!W)return o.apply(this,arguments);const M=gbGuns(e,key,'l');if(!M){gbShut(e,key,'l');return}
+{const o=fireLaser;fireLaser=function(e){const key=e&&(e.isPlayer||e.rp||e.npc)?gbOf(e):null;if(!key||!W)return o.apply(this,arguments);const M=gbGuns(e,key,'l');if(!M){gbShut(e,key,'l');return}
   const n0=W.beams.length,d=e.st.dmg;e.st.dmg=2*M.dps/LASER_ROF*(d/8);try{o.apply(this,arguments)}finally{e.st.dmg=d}
   if(W.beams.length!==n0+1)return;const b=W.beams.pop();gbBeams(e,key,M.A,b.x,b.y,b.z,b.col);if(NET.host)cvgnEv(['gl',cvgnId(e),r1(b.x),r1(b.y),r1(b.z),b.col])}}
 // ---- the linked guns' own look: a thin beam a barrel, drawn here because the game's single beam (7 m wide) would swallow a twin
@@ -101,7 +101,7 @@ function gbShell(e,T){const key=gbOf(e),D=GBX.k[key],h=GBM_IDX[key].g.h[0];gbPt(
     return f+out.slice(0,at)+t+out.slice(at)}catch(e){gbErr(e);return h}}}
 
 // ---- point defense
-function gbPdTick(dt){for(const e of W.ents){if(!e.alive||e.type!=='ship'||!(e.isPlayer||e.rp)||!GB_CLS[e.cls])continue;if(e.landed||e.stealth||e.inJump||jamDark(e)||(e.isPlayer&&(S.player.docked||W.dead)))continue;
+function gbPdTick(dt){for(const e of W.ents){if(!e.alive||e.type!=='ship'||!(e.isPlayer||e.rp||e.npc)||!GB_CLS[e.cls])continue;if(e.landed||e.stealth||e.inJump||jamDark(e)||(e.isPlayer&&(S.player.docked||W.dead)))continue;
     const C=e._gbPc||(e._gbPc=[0,.25]);C[0]-=dt;C[1]-=dt;if(C[0]>0&&C[1]>0||!W.missiles.length)continue;
     const L=[];for(const m of W.missiles){if(!m||m.harp||m.jt||m.src===e||!(hostile(e.side,m.side)||m.tgt===e))continue;const d=d3(m,e);if(d<=GBG.pd.rng)L.push([d,m])}if(!L.length)continue;L.sort((a,b)=>a[0]-b[0]);
     for(let i=0;i<2;i++){if(C[i]>0)continue;const q=L[Math.min(i,L.length-1)],m=q&&q[1];if(!m||!W.missiles.includes(m))continue;C[i]=GBG.pd.cd;const hit=Math.random()<GBG.pd.p,j=hit?0:14;
