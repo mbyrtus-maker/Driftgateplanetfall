@@ -11528,3 +11528,21 @@ nothing, turn after turn. Now it buys at least one share whenever the fund holds
 afford. The Shares screen now says why it bought nothing at its last look (no maker rose over 5% in six hours with a dividend
 last hour, the shares cost more than the fund, the fund is spent) and when it looks next (`src/persist/1961_ovshares.js`,
 `ovshNext`). Test: `tools/tests/persist_ovshares.py` (22 checks, all pass).
+
+### A warrant's target stays gone when it jumps, and fights when you come close (Matt, 23 Dec 2026; persistent copy only)
+Matt: "Alex took a warrant job for Vesna Kroll he appeared to jump systems then teleported back into the system we were in and
+killed Alex." and "Target of warrant keeps running when Alex gets close". Vesna Kroll is a wanted outlaw (a Warlord under Ostrova's
+letter of marque), not a maker's CEO, so PR 378 has no part in it.
+- **The teleport.** An outlaw's place moved only on its spree's timetable (`922_outlaws.js`). When its ship jumped out by itself,
+  the timetable still had it in the system, so within 10 s a new ship appeared there with full hull and a full wing. Reproduced on
+  `main` through the galaxy server with two pilots.
+- **The running.** An outlaw went for a warrant holder only for 300 s after its ship was made. A pilot who came up later, and stood
+  neutral with the flag it flies (Alex with Ostrova), was nobody to it: after 150 s with nobody to shoot it left for a gate, right
+  past the pilot. The teleport then brought it back, over and over. Reproduced the same way.
+- **Now** (`src/persist/2057_outlawgate.js`): the gate its ship leaves by is where it goes. It keeps its damage and losses until it
+  is home, takes the gates on its route, docks at its own station or hulk and sets out from there. Pilots in the system are told
+  where it jumped. It turns on a warrant holder (a Cutthroat or a Duelist: any pilot) within 5 km for as long as they are near, even
+  on its way to a gate, and its timetable waits for the fight.
+- **Who runs.** Losing its wing, or a cautious leader of the power whose flag it flies, no longer sends an outlaw home. Only a Turncoat
+  breaks off, below 60% hull; it runs home gate by gate and can be chased.
+- Test: `tools/tests/persist_outlawgate.py` (two guests through the real galaxy server). No storyline step: nothing new to do.
