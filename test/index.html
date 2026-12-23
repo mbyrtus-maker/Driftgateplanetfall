@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'85d01b3069',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'a0459086c8',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -60359,6 +60359,14 @@ function ecsWreck(t){const s=S.sectors[t.sector];if(!s||t.queen||t.chrys||WORLDS
 
 // ---- the overseer hires a Salvage ship crew
 {const o=ovHireCls;ovHireCls=function(P,R){try{if((R.crew||[]).length&&!R.crew.some(c=>c.cls==='salvor')&&(S.econ.treasury[P.co&&P.co.w]||0)>=hullPrice('salvor')*ECS.ovK&&hullRatingOK(P,'salvor')&&svrFind(R.pid||'me',R.sid,SVR.crewHops,0))return'salvor'}catch(e){}return o.apply(this,arguments)}}
+
+//@src 2018_evenmines.js
+// ==== Every power mines at the same rate (Matt, 22 Dec 2026: "Remove it, give Varkesh a new perk"; persistent test copy only)
+// Deep Drills (613_bal3.js: Varkesh's sites mined 20% faster) was why Varkesh led: 14.4 systems on average with it against 10.5 and
+// 10.2 for the others, 11.7 against 10.8 and 12.1 without (106 galaxies). Varkesh keeps its hulls and their self-repair.
+// See "Why Varkesh leads and Ostrova lags" in PLANETFALL_DESIGN.md.
+ECO.drill=1;
+FACTIONS.varkesh.traitText=FACTIONS.varkesh.traitText.replace(/ · Deep Drills:[^·<]*/,'');
 
 //@src 17_main.js
 // ============================================================ main loop

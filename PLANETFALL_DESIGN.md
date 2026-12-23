@@ -4841,6 +4841,7 @@ The user: "On planets. Add a 'Hotel room' choice when docked on a planet dock. I
   Varkesh 20%.
 - Reseed 50/50: half a wreck's raw ore stays where it fell, half heads for the nearest capital (not the hive) and reseeds
   outward. Ore fields: copper 1.5x, iridium, iron and xenocrystal 1.2x (natural rock, applied once).
+- *Superseded for Deep Drills: removed 22 Dec 2026, see "Why Varkesh leads and Ostrova lags".*
 - Economic perks: Varkesh Deep Drills (its mining sites +20%), Ostrova Patient Research (one grade beyond its forges from 90
   min); Halcyon keeps its Trade Charter. Player-faction economic perks agreed (to build): Lean Workshops (all fabrication 10%
   less ore), Salvage Rights, Convoy Guild, Colonial Charter, Market Makers, Shipwright Guild, Gas Harvesters, Crew Academy;
@@ -11241,7 +11242,7 @@ Matt: "Beacons should stay flipped a lot longer on the persistent server the res
 - At hour 24 the powers' treasuries average 2.0M cr (3.4M before) and their colonies 933,000 people (737,000). The lowest treasury after hour 24 was 248,000 cr.
 - Nothing was changed on the strength of this.
 
-### Why Varkesh leads and Ostrova lags (22 Dec 2026; a trace, nothing changed in the game)
+### Why Varkesh leads and Ostrova lags (22 Dec 2026)
 Matt asked why Varkesh leads and why Ostrova lags. 197 galaxies of 24 h, strategic-only, neutral leaders, the player an idle contractor, no player bases. Average systems held over hours 6 to 24, with the standard error. The first two rows pool `36e93ea6` and `a6b790c7` (economy ships merged; the powers don't build them yet); the rest are `36e93ea6`.
 
 | Build | Galaxies | Halcyon | Varkesh | Ostrova |
@@ -11259,6 +11260,7 @@ Matt asked why Varkesh leads and why Ostrova lags. 197 galaxies of 24 h, strateg
 - **Not the cause:** the map (Varkesh leads from Ostrova's home too) or the war plans.
 - Deep Drills also sits against the older rule that every power mines at the same rate.
 - An equal-perks run (5 galaxies) was too small to read.
+- **Deep Drills removed** (Matt, same evening, chose "Remove it, give Varkesh a new perk"): `src/persist/2018_evenmines.js` sets `ECO.drill` to 1 and drops the line from Varkesh's description; test `tools/tests/persist_evenmines.py`. The replacement perk is still to be agreed.
 
 
 ### Economy ships: Bulk Freighter, Salvage ship, Mining barge (Matt, 22 Dec 2026; design and preview models, not built)
