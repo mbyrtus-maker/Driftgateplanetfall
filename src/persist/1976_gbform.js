@@ -30,10 +30,14 @@ function gbStep(dt){for(const e of W.ents){if(e.type!=='ship'||!e.alive)continue
     if(e.rp&&!NET.cl&&k==='huckster'){const d=gbHidden(e);if(e._gbHid!==undefined&&e._gbHid!==d)for(const c of readyCl())if(c.known)c.known.delete('p_'+e.rp);e._gbHid=d}}}
 // The servo's sound (Matt, 23 Dec 2026: "the sound effect for battle formation just sounds like a flat ping. Needs to sound like
 // mechanical unwinding or winding if going back"; then "close. Make it more" like an X-wing's wings locking, "but make it a lower
-// tone"). A heavy servo motor: opening, it kicks up, holds and runs down as the wings come to rest; closing, it winds up. A soft gear
-// whine and hydraulics ride on it, with only a trace of the first version's ratchet. Either way it ends in the latch's deep knock.
+// tone"; then a B-wing clip, "More along this sound", whose recording he sent). Built from measurements of that clip, with none of its
+// audio: a drive that spins up, runs on steady tones (GBS.lines) beaten 23 times a second with a slow surge, and rumbles as it starts
+// and stops. It sits lower than the clip (GBS.low). Opening runs down long; closing winds up long and stops
+// short. Either way it ends in the latch's deep knock.
 // The three sounds are made once, 1.5 ms a frame, when a gunboat is first in view (so the first K has them ready and no frame stalls).
-const GBS={sr:32000,b:{},g:{},rate:{caltrop:1,lariat:.97,jackdaw:.94,huckster:.92,windlass:.88,thistle:.8}};
+// low: how far under the clip it sits. lines: the motor's tones, [Hz, share, how much of the pitch holds still as it spins up]
+const GBS={sr:32000,low:.82,lines:[[113,.27,0],[221.3,.4,.4],[232.8,.9,.5],[254.8,.83,.5],[277.8,.25,.3],[353.9,.3,0],[363,.55,0],[464.6,.3,0],[622.4,.14,0],[674.4,1,0],[929.1,.5,0]],
+  b:{},g:{},rate:{caltrop:1,lariat:.97,jackdaw:.94,huckster:.92,windlass:.88,thistle:.8}};
 function gbsRnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 // one struck piece of metal added at time t0: partials [Hz, share, decay s], and a grain of noise
 function gbsHit(a,t0,g,L,R,ns,nd){const sr=GBS.sr,i0=Math.floor(t0*sr);for(const[f,k,d]of L){const n=Math.min(a.length-i0,Math.floor(d*6*sr)),w=TAU*f/sr,q=Math.exp(-1/(d*sr));let e=g*k;for(let i=0;i<n;i++){a[i0+i]+=e*Math.sin(w*i)*Math.min(1,i/12);e*=q}}
@@ -41,21 +45,22 @@ function gbsHit(a,t0,g,L,R,ns,nd){const sr=GBS.sr,i0=Math.floor(t0*sr);for(const
 function*gbsMake(w){const sr=GBS.sr,R=gbsRnd(w==='open'?7:w==='close'?19:31),lock=w==='lock',T=lock?.9:w==='open'?GBX.openT/.8+.1:GBX.closeT/.8+.1,D=w==='open'?GBX.openT:GBX.closeT,a=new Float32Array(Math.floor(T*sr));
   if(lock){// the latch: a deep knock, the plates ringing, and the bolt a moment later
     gbsHit(a,0,1,[[44,1,.12],[78,.7,.08],[176,.35,.08],[287,.2,.09],[455,.12,.07],[840,.07,.03]],R,.4,.014);gbsHit(a,.1,.55,[[104,.8,.04],[372,.36,.04],[715,.22,.022],[1260,.12,.012]],R,.4,.006)}
-  else{const up=w==='close',sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
-    // the motor's note (Hz). Opening: kicks up, holds, and runs down as the wings come to rest. Closing: winds up steadily, then lets go
-    const hz=u=>up?46+66*Math.pow(sm(u/.93),.8)-22*sm((u-.93)/.07):44+74*sm(u/.13)-14*sm((u-.13)/.5)-46*sm((u-.6)/.4),load=u=>up?.6+.4*sm(u/.85):1-.35*sm((u-.65)/.35);
-    let p1=0,p2=.31,p3=0,tw=0,y1=0,y2=0,z1=0,z2=0,wob=0;
-    for(let i=0;i<a.length;i++){const t=i/sr,u=Math.min(1,t/D);if(!(i%64))wob+=((R()-.5)*.03-wob)*.06;const f=hz(u)*(1+wob+.006*Math.sin(TAU*6.1*t)),g=load(u)*Math.min(1,t/.07)*(t>T-.08?Math.max(0,(T-t)/.08):1);
-      p1+=f/sr;p2+=f*1.011/sr;p3+=f*6.02/sr;tw+=f/5/sr;
-      // two motors a hair apart, through a resonant low-pass that opens with the pitch
-      const x=((p1%1)*2-1)*.6+((p2%1)*2-1)*.5+(p1%1<.5?.22:-.22),fc=Math.min(.35,2*Math.sin(Math.PI*f*7.5/sr));y2+=fc*y1;y1+=fc*(x-y2-.55*y1);
-      // the gear whine over them, soft, and the hydraulics' breath under them
-      const wh=Math.sin(TAU*p3)+.35*Math.sin(TAU*p3*2.01),ns=R()*2-1,fn=2*Math.sin(Math.PI*f*9/sr);z2+=fn*z1;z1+=fn*(ns-z2-.5*z1);
-      // the teeth, felt as a flutter in all of it
-      const tooth=.76+.24*Math.cos(TAU*tw);a[i]=g*tooth*(y2*.62+wh*.075+z1*.2);if(!(i%3000))yield}
-    // a trace of the ratchet, and the knocks as the wings let go and as they take up
-    for(let t=.05,n=0;t<D;n++){const u=t/D;gbsHit(a,t,.085*(n%2?.6:1),[[130+hz(u),.8,.016],[610,.4,.01],[1180,.2,.006]],R,.35,.003);t+=5/hz(u)*(2+(R()-.5)*.2);if(!(n%6))yield}
-    for(const[u,g]of up?[[.01,.5],[.5,.28]]:[[.005,.7],[.34,.3]])gbsHit(a,u*D,g,[[52,1,.09],[148,.45,.05],[330,.2,.04],[690,.1,.02]],R,.3,.008)}
+  else{// the motor: v is its speed (0 to 1). Opening spins up fast and runs down long; closing winds up long and stops short
+    const up=w==='close',sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},t1=up?.38*D:.17*D,t2=up?.14*D:.36*D,L=GBS.lines,n=L.length,ph=L.map(()=>R()),mp=L.map(()=>[R()*TAU,R()*TAU,R()*TAU,R()*TAU]),mv=new Float32Array(n),pf=new Float32Array(n);
+    // the breath round the tones: noise through three narrow filters
+    const B=[[1,.30,.10,0,0],[2.05,.17,.09,0,0],[2.95,.26,.07,0,0],[.5,.1,.3,0,0]].map(b=>b.slice());let j=0,jt=0;
+    for(let i=0;i<a.length;i++){const t=i/sr,v=Math.min(sm(t/t1),1-.93*sm((t-(D-t2))/t2));
+      if(!(i%64)){if(R()<.05)jt=(R()-.5)*.012;j+=(jt-j)*.08;const dr=1+(up?.05:-.05)*(2*Math.min(1,t/D)-1);
+        for(let k=0;k<n;k++){const[f,g,fix]=L[k],m=mp[k];pf[k]=GBS.low*f*dr*(1+j)*(fix+(1-fix)*(.1+.9*v))/sr;
+          mv[k]=g*(.35+.65*v)*Math.max(.05,1+.2*Math.sin(TAU*2.3*t+m[0])+.36*Math.sin(TAU*4.61*t+m[1])+.3*Math.sin(TAU*9.22*t+m[2]))}
+        for(const b of B){b[5]=2*Math.sin(Math.PI*GBS.low*233*b[0]*dr*(.35+.65*v)/sr)}}
+      // 23 beats a second over everything: the teeth of the drive
+      const c=t*23.05%1,beat=.74+.26*Math.cos(TAU*c)+.1*Math.cos(TAU*2*c);let x=0;for(let k=0;k<n;k++){ph[k]+=pf[k];if(ph[k]>=1)ph[k]-=1;const s=Math.sin(TAU*ph[k]);x+=mv[k]*(s+.25*s*s*s)}
+      // it strains as it starts and as it stops, a low rumble: the clip is loudest there
+      const st=.9*Math.exp(-(((t-t1*.4)/(t1*.45))**2))+.8*Math.exp(-(((t-D*.88)/.17)**2)),ns=R()*2-1;for(const b of B){b[3]+=b[5]*b[4];b[4]+=b[5]*(ns-b[3]-b[2]*b[4]);x+=b[4]*b[1]*(.5+.5*v)*1.5}x+=B[3][4]*st*1.6+B[0][4]*st*.5;
+      a[i]=x*beat*(1+.35*st)*Math.min(1,t/.03)*(t>D?Math.max(0,1-(t-D)/(T-D)):1);if(!(i%2000))yield}
+    // the wings let go as it starts
+    gbsHit(a,.01,1.1,[[48,1,.08],[131,.5,.05],[290,.2,.04]],R,.25,.008)}
   let m=0;for(const x of a)m=Math.max(m,Math.abs(x));for(let i=0;i<a.length;i++)a[i]/=m;return a}
 function gbsBuf(w){if(!GBS.b[w]){const a=gbsRun(w,1e9),b=AU.ctx.createBuffer(1,a.length,GBS.sr);b.copyToChannel(a,0);GBS.b[w]=b}return GBS.b[w]}
 // worked on for at most ms of this frame; the samples once they are done, else null
