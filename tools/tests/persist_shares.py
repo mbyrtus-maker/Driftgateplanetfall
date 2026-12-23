@@ -1,6 +1,6 @@
 # Maker shares and no brand parts, through the real galaxy server (pkit.py; Matt, 12 Dec 2026; src/persist/1151_nobrand.js,
 # src/persist/1154_shares.js): a guest buys maker shares from Company → Shares, earns dividends when the maker pays out, sells
-# them back, the 49-share cap, a failure leaving them worthless, the Innovator overseer investing, brand R&D and brand building
+# them back, the 49-share cap, a failure leaving them worthless, companies holding no shares, brand R&D and brand building
 # refused, and an old galaxy's brand parts turned into standard parts with the ledger exact.
 #   python3 tools/tests/persist_shares.py     (build the persistent copy first: python3 tools/build.py --persist)
 import json,os,sys
@@ -61,13 +61,13 @@ async def body(K):
     for(const x of L)ceOf(x).vals=5;const c=ceOf(m);c.px=1;c.floorH=2;ceFloor();return JSON.stringify({m,t,dead:!!c.dead,got:S.pilots.clipid1.credits-c0,same:Math.round(ledger().credits)===L0})})()""")
   K.check('a liquidated maker pays its pilot shareholders their part',r['dead'] and abs(r['got']-r['t']*10//100)<=1,r)
   K.check('the liquidation keeps the credits exact',r['same'],r)
-  # the overseer's Innovator buys into a rising maker with spare treasury
+  # companies hold no shares (Matt, 23 Dec 2026): the Innovator no longer invests the treasury (src/persist/1961_ovshares.js)
   r=await HJ("""(()=>{const P=S.pilots.clipid1;let m0='';for(const h of [200,230,260,290,320,170,140,110,80,50,20,350]){m0=runAs('clipid1',()=>coSave(S.player,'name=Clie%20Shares;logo=0;design=1;hue='+h));if(coFunded(P))break}
     const w=coWal(P);const L=Object.keys(MAKERS).filter(x=>ceAlive(x)&&ceOf(x).px>0);const m=L[0],c=ceOf(m);c.pxH=[100,100,100,100,100,100,100,200];c.lastDiv=50;c.str=0;c.floorH=0;
     P.ov={floor:0,log:[],plateT:{},crew0:{}};P.ovs={name:'T',trait:'Innovator'};const t0=S.econ.treasury[w];shOverseer(P);const n=shCo(m,w);const t1=S.econ.treasury[w];
     c.str=1;shOverseer(P);return JSON.stringify({f:coFunded(P),n,paid:t0-t1,after:shCo(m,w),log:P.ov.log.map(x=>x.msg)})})()""")
-  K.check('the Innovator overseer buys a rising maker\'s shares from the company treasury',r['f'] and r['n']>0 and r['paid']>0,r)
-  K.check('and sells them when the maker struggles',r['after']==0,r)
+  K.check('the Innovator overseer no longer buys shares with the company treasury',r['f'] and r['n']==0 and r['paid']==0,r)
+  K.check('the company holds none',r['after']==0,r)
   # brand parts are gone: R&D, brand saves and branded building are refused; the Fab has no Your brand
   await K.G("(()=>{netSend({t:'act',act:'brrd',arg:'gun'});return 1})()");await settle()
   K.check('brand R&D is refused','brands are gone' in await K.G("dockErr+' '+coErr"),await K.G("dockErr+' '+coErr"))
