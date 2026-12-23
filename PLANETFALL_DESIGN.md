@@ -11260,7 +11260,17 @@ Matt asked why Varkesh leads and why Ostrova lags. 197 galaxies of 24 h, strateg
 - **Not the cause:** the map (Varkesh leads from Ostrova's home too) or the war plans.
 - Deep Drills also sits against the older rule that every power mines at the same rate.
 - An equal-perks run (5 galaxies) was too small to read.
-- **Deep Drills removed** (Matt, same evening, chose "Remove it, give Varkesh a new perk"): `src/persist/2018_evenmines.js` sets `ECO.drill` to 1 and drops the line from Varkesh's description; test `tools/tests/persist_evenmines.py`. The replacement perk is still to be agreed.
+- **Deep Drills removed** (Matt, same evening, chose "Remove it, give Varkesh a new perk"): `src/persist/2018_evenmines.js` sets `ECO.drill` to 1 and drops the line from Varkesh's description; test `tools/tests/persist_evenmines.py`. Its replacement is the Dominion Arsenal, below.
+
+### Dominion Arsenal: Varkesh's perk for pilots (Matt, 22 Dec 2026)
+Matt picked it on a card, to replace Deep Drills: "Weapons, missiles and torpedoes cost pilots 15% less at Varkesh stations." `src/persist/2021_arsenal.js`.
+- **Who and where:** every pilot, whoever they fly for, at any Varkesh Station or Depot.
+- **What:** weapon parts and weapon systems on the Market (the Parts, Weapons group: `mkGroup` `p_wpn`); rearming's rounds, missiles and torpedoes, a corvette's tube and a gunboat's torpedoes included (a missile 21 cr instead of 25, a torpedo 77 instead of 90; mining charges and drones unchanged); and on foot, a Varkesh gunsmith's weapons (not armour, upgrades or repairs).
+- **Economy:** Varkesh takes less from the buyer; no goods or credits are made. It buys a weapon part back for no more than it sells it for, so there is no loop at one dock. A pilot can still carry them to another power's market for the difference.
+- **War:** it touches only what pilots pay, so the powers' balance without Deep Drills stands; no new war check was run for it.
+- **Shown:** a line over the Market's weapons, on the gunsmith's screen, and in Varkesh's description and Allegiance perks. The Rearm button shows the lowered price.
+- **Story:** Act V, "Buy a weapon or rearm at a Varkesh station" (300 XP), also in the Pilot XP design doc.
+- Test: `tools/tests/persist_arsenal.py` (a guest on the galaxy server: prices, purchase, rearm, gunsmith, ledger exact).
 
 
 ### Economy ships: Bulk Freighter, Salvage ship, Mining barge (Matt, 22 Dec 2026; design and preview models, not built)
