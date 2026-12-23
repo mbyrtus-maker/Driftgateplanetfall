@@ -9282,6 +9282,7 @@ be made. Laid-up crews: before ordering Alloy Plate the overseer or stand-in mak
 plate buy order while the store has plate). Choice made here: this runs for every queue whether the pilot is online or not (a
 queued project is the pilot's order to build it); the log line goes to the overseer's or stand-in's report when on duty, else
 to the pilot's feed. The ledger stays exact (recipes keep raw content). Test: `tools/tests/persist_ovfab.py` (galaxy server).
+*Superseded in part (23 Dec 2026): Siege Torpedoes are now made too; see "Siege Torpedoes are made at your own base".*
 
 ### Capital ships list their parts in Build & upgrade (12 Dec 2026)
 Matt: "In the station bulid and upgrade menu it would help if for the capital ships I knew what parts need to be made and whats ready." Persistent test copy only (`src/persist/1280_capparts.js`, checks in `tools/tests/persist_basebuild.py`).
@@ -11460,3 +11461,10 @@ Matt: "Make sure the training takes people to the story afterwards. Smooth trans
 - **Overview story card:** the act, its next step with how to do it, XP and pay, and a button to it; between acts, how far the next is. Click its header to fold it (it shares the HUD box's fold). Act I's "Show me a job" picks a delivery the pilot can fill now. The job a button picked was also dropped on the board's first showing after docking (the Overview's older "Show me the job" too); fixed.
 - The dock's Launch button showed E while the key (and the first lesson) is F; it names the real key now.
 - `src/persist/2045_trstory.js`; test `tools/tests/persist_trstory.py`. `trainsec.py` pressed old keys and stopped short of today's bigger stations; fixed, and all six sections finish on the persistent copy (the Combat section's two live raiders are weakened in the test, as the game clock crawls there).
+
+### Siege Torpedoes are made at your own base (Matt, 23 Dec 2026; persistent test copy only)
+Matt: "where are these siege torpedoes built?" and, told that no pilot could make or buy one, "Yes fix that". Defence platform level 3 takes 2 and the powers' containment supply jobs ask for 2 to 4, but only the powers, the Brood and the Unbound made any, so neither could be finished: munitions are left out of Fabricate and the markets, freeports stock none, and nobody fills a project's order for them. Now (`src/persist/2048_torpmake.js`), as Seeker Missiles are:
+- **Fabricate** at your own Depot or Station lists the Siege Torpedo under Components: 1 Alloy Plate, 1 Flux Coil and 2 Iridium (the powers' own recipe), into that base's store. Elsewhere the row is locked and says where.
+- **The overseer and the stand-in** make them for a queued project, before its other parts, so a torpedo never takes the Flux Coil just made for the project itself.
+- **Jobs:** load them from Storage (13 t each) and deliver them like any good. No market sells them. Sold as scrap they go a lot at a time at a falling price, as other goods do (munitions had no such limit).
+- Test: `tools/tests/persist_torpmake.py` (galaxy server). No storyline step: a fix to an upgrade and jobs the story already covers.
