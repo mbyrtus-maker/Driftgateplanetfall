@@ -48,6 +48,12 @@ async def body(K):
     try{for(let i=0;i<60;i++)strategicTick();out.mined=q;q=0;for(let i=0;i<60;i++){devLedger(()=>{for(const e of RAWS)R.sell[e]=150;R.stock.fe=150+600});strategicTick()}out.over=q}finally{extract=o}return JSON.stringify(out)})()""")
   chk('reserves alone no longer stop the base\'s miners',r['work']>0 and r['mined']>50,r)
   chk('400 t above the reserves still does',r['over']==0,r)
+  # traders at a base: 20 t of each good a call, 40 with a Cargo terminal (1988_tradelot.js)
+  r=await HJ("""(()=>{const R=Object.values(S.stations).find(R=>R&&R.owner==='player'&&R.pid==='clipid1'),out={},keep=[R.pst,R.bld],T0={};S.ledger0=ledger();
+    const one=()=>{let m=0;for(let i=0;i<200&&!m;i++){devLedger(()=>{R.stock.fe=5000;R.sell={fe:150};R.buy={};for(const f of FAC_IDS)S.econ.treasury[f]=Math.max(S.econ.treasury[f]||0,1e6)});depTradeTick();m=5000-R.stock.fe}return m};
+    R.pst=0;R.bld=[];out.depot=one();R.pst=1;R.bld=['storage'];out.term=one();[R.pst,R.bld]=keep;return JSON.stringify(out)})()""")
+  chk('a trader takes 20 t of a good at a Depot, 40 with a Cargo terminal',r=={'depot':20,'term':40},r)
+  chk('ledger exact after the trades',await Hh(LD)=='{}',await Hh(LD))
   # the guest's own screen
   t=''
   for _ in range(20):

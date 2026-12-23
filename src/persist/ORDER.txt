@@ -285,3 +285,4 @@
 1979_gbguns.js
 1982_gbstory.js
 1985_colbalance.js
+1988_tradelot.js
