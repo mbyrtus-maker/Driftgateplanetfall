@@ -20,7 +20,7 @@ async def body(K):
       if fn([x for x in L if x[0]==name]):return L
       await K.wait(500)
     return L
-  # (23 Dec 2026) A's hangar is A's own bay beside B's on B's screen (2024_hangarbays.js): the same spot by the same ship, a bay over
+  # (23 Dec 2026) A's hangar is A's own bay beside B's on B's screen (2033_hangarbays.js): the same spot by the same ship, a bay over
   for i in range(80):
     bx=json.loads(await G2("JSON.stringify((b=>b?b.sp.x-LR.Pl.ship.x:null)((LR.Pl.hb||[]).find(b=>b.id==='bay_clipid1')))"))
     if bx is not None:break

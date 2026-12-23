@@ -27,7 +27,7 @@ function wprSend(H,dt){H.wpT=(H.wpT||0)-dt;if(H.wpT>0)return;H.wpT=1/WPR.hz;if(!
     // (21 Dec 2026) sitting or lying (1898_furseats.js): the seat's place and the way it faces, and the pose
     const pp=typeof furPeerPose==='function'?furPeerPose(H):null,X=pp?pp.x:H.x,Z=pp?pp.z:H.z;
     const m={t:'wpos',k:wprKey(H),x:r2(X),y:r2(H.y||0),z:r2(Z),yaw:r2(pp?pp.yaw:H.yaw||0)},A=wprAnchor(H.Pl,H.room),B=typeof hbSpot==='function'?hbSpot(H.Pl,H.room):null;
-    // (23 Dec 2026) in a hangar bay: whose bay, and metres from its ship (2024_hangarbays.js)
+    // (23 Dec 2026) in a hangar bay: whose bay, and metres from its ship (2033_hangarbays.js)
     if(B){m.r=hbRoomOut(String(H.room));m.rx=r2(X-B[0].x);m.rz=r2(Z-B[0].z)}
     else if(A){const r4=v=>Math.round(v*1e4)/1e4;m.r=String(H.room);m.rx=r4((X-A[0])/A[1]);m.rz=r4((Z-A[2])/A[3])}
     if(pp){m.ps=pp.ps;m.sy=pp.sy;if(pp.up)m.up=1}send(MP.host,m)}catch(e){}}

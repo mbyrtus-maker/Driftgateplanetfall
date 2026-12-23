@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'7c280a71a5',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'c150eb1020',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -57104,7 +57104,7 @@ function wprSend(H,dt){H.wpT=(H.wpT||0)-dt;if(H.wpT>0)return;H.wpT=1/WPR.hz;if(!
     // (21 Dec 2026) sitting or lying (1898_furseats.js): the seat's place and the way it faces, and the pose
     const pp=typeof furPeerPose==='function'?furPeerPose(H):null,X=pp?pp.x:H.x,Z=pp?pp.z:H.z;
     const m={t:'wpos',k:wprKey(H),x:r2(X),y:r2(H.y||0),z:r2(Z),yaw:r2(pp?pp.yaw:H.yaw||0)},A=wprAnchor(H.Pl,H.room),B=typeof hbSpot==='function'?hbSpot(H.Pl,H.room):null;
-    // (23 Dec 2026) in a hangar bay: whose bay, and metres from its ship (2024_hangarbays.js)
+    // (23 Dec 2026) in a hangar bay: whose bay, and metres from its ship (2033_hangarbays.js)
     if(B){m.r=hbRoomOut(String(H.room));m.rx=r2(X-B[0].x);m.rz=r2(Z-B[0].z)}
     else if(A){const r4=v=>Math.round(v*1e4)/1e4;m.r=String(H.room);m.rx=r4((X-A[0])/A[1]);m.rz=r4((Z-A[2])/A[3])}
     if(pp){m.ps=pp.ps;m.sy=pp.sy;if(pp.up)m.up=1}send(MP.host,m)}catch(e){}}
@@ -59281,26 +59281,33 @@ function gbStep(dt){for(const e of W.ents){if(e.type!=='ship'||!e.alive)continue
     // the server: a Huckster changing between hauler and gunboat is sent whole, at once
     if(e.rp&&!NET.cl&&k==='huckster'){const d=gbHidden(e);if(e._gbHid!==undefined&&e._gbHid!==d)for(const c of readyCl())if(c.known)c.known.delete('p_'+e.rp);e._gbHid=d}}}
 // The servo's sound (Matt, 23 Dec 2026: "the sound effect for battle formation just sounds like a flat ping. Needs to sound like
-// mechanical unwinding or winding if going back"). Opening runs a ratchet down: teeth fast, then slower and lower, over a falling
-// gear whine. Closing winds it back up: slow teeth gathering speed and pitch. Either way it ends in the latch as the parts lock.
+// mechanical unwinding or winding if going back"; then "close. Make it more" like an X-wing's wings locking, "but make it a lower
+// tone"). A heavy servo motor: opening, it kicks up, holds and runs down as the wings come to rest; closing, it winds up. A soft gear
+// whine and hydraulics ride on it, with only a trace of the first version's ratchet. Either way it ends in the latch's deep knock.
 // The three sounds are made once, 1.5 ms a frame, when a gunboat is first in view (so the first K has them ready and no frame stalls).
 const GBS={sr:32000,b:{},g:{},rate:{caltrop:1,lariat:.97,jackdaw:.94,huckster:.92,windlass:.88,thistle:.8}};
 function gbsRnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 // one struck piece of metal added at time t0: partials [Hz, share, decay s], and a grain of noise
 function gbsHit(a,t0,g,L,R,ns,nd){const sr=GBS.sr,i0=Math.floor(t0*sr);for(const[f,k,d]of L){const n=Math.min(a.length-i0,Math.floor(d*6*sr)),w=TAU*f/sr,q=Math.exp(-1/(d*sr));let e=g*k;for(let i=0;i<n;i++){a[i0+i]+=e*Math.sin(w*i)*Math.min(1,i/12);e*=q}}
   if(ns){const n=Math.min(a.length-i0,Math.floor(nd*6*sr)),q=Math.exp(-1/(nd*sr));let e=g*ns,p=0;for(let i=0;i<n;i++){const x=R()*2-1;a[i0+i]+=e*(x-p*.6);p=x;e*=q}}}
-function*gbsMake(w){const sr=GBS.sr,R=gbsRnd(w==='open'?7:w==='close'?19:31),lock=w==='lock',T=lock?.75:w==='open'?GBX.openT/.8+.1:GBX.closeT/.8+.1,D=w==='open'?GBX.openT:GBX.closeT,a=new Float32Array(Math.floor(T*sr));
-  if(lock){// the latch: a heavy knock, the plates ringing, and the bolt a moment later
-    gbsHit(a,0,1,[[58,1,.09],[96,.6,.06],[236,.35,.07],[391,.22,.09],[612,.14,.07],[1130,.1,.03]],R,.5,.012);gbsHit(a,.085,.6,[[142,.8,.03],[517,.4,.035],[983,.3,.02],[1740,.2,.012]],R,.5,.005);gbsHit(a,.17,.22,[[166,.7,.03],[640,.4,.03],[1490,.3,.012]],R,.4,.004)}
-  else{const up=w==='close',at=u=>up?1-u:u,rate=u=>9+31*Math.pow(1-at(u),1.6),pit=u=>.62+.62*(1-at(u));   // teeth a second; pitch
-    // the teeth
-    for(let t=.02,n=0;t<T-.03;n++){const u=Math.min(1,t/D),p=pit(u)*(1+(R()-.5)*.05),g=(n%2?.62:1)*(.8+.3*R())*(.75+.35*at(u));gbsHit(a,t,g*.62,[[188*p,.7,.014],[870*p,.5,.012],[1460*p,.42,.009],[2310*p,.22,.006]],R,.55,.0028);t+=(1+(R()-.5)*.12)/rate(u);if(!(n%6))yield}
-    // the gear train under them: a growl and a whine that follow the same speed, and the grind of metal
-    let h1=0,h2=0,tw=0,l=0,b=0;for(let i=0;i<a.length;i++){const t=i/sr,u=Math.min(1,t/D),r=rate(u),p=pit(u),env=Math.min(1,t/.12)*(t>T-.06?Math.max(0,(T-t)/.06):1);
-      h1+=78*p/sr;h2+=(330*p+4*Math.sin(TAU*5.3*t))/sr;tw+=r/sr;const beat=.55+.45*Math.cos(TAU*tw),s1=(h1%1)*2-1,s2=Math.abs((h2%1)*4-2)-1,x=R()*2-1;l+=(s1-l)*.09;b+=((x-b)*(.05+.1*p));
-      a[i]+=env*(l*.34+s2*.045*(.6+.4*beat)+(b*.75)*beat*.55);if(!(i%3000))yield}
-    // the plates knock as they start to move
-    for(const u of up?[.05,.38,.72]:[.02,.3,.62])gbsHit(a,u*D,.75,[[72,1,.06],[205,.4,.04],[468,.25,.035],[930,.12,.02]],R,.3,.006)}
+function*gbsMake(w){const sr=GBS.sr,R=gbsRnd(w==='open'?7:w==='close'?19:31),lock=w==='lock',T=lock?.9:w==='open'?GBX.openT/.8+.1:GBX.closeT/.8+.1,D=w==='open'?GBX.openT:GBX.closeT,a=new Float32Array(Math.floor(T*sr));
+  if(lock){// the latch: a deep knock, the plates ringing, and the bolt a moment later
+    gbsHit(a,0,1,[[44,1,.12],[78,.7,.08],[176,.35,.08],[287,.2,.09],[455,.12,.07],[840,.07,.03]],R,.4,.014);gbsHit(a,.1,.55,[[104,.8,.04],[372,.36,.04],[715,.22,.022],[1260,.12,.012]],R,.4,.006)}
+  else{const up=w==='close',sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+    // the motor's note (Hz). Opening: kicks up, holds, and runs down as the wings come to rest. Closing: winds up steadily, then lets go
+    const hz=u=>up?46+66*Math.pow(sm(u/.93),.8)-22*sm((u-.93)/.07):44+74*sm(u/.13)-14*sm((u-.13)/.5)-46*sm((u-.6)/.4),load=u=>up?.6+.4*sm(u/.85):1-.35*sm((u-.65)/.35);
+    let p1=0,p2=.31,p3=0,tw=0,y1=0,y2=0,z1=0,z2=0,wob=0;
+    for(let i=0;i<a.length;i++){const t=i/sr,u=Math.min(1,t/D);if(!(i%64))wob+=((R()-.5)*.03-wob)*.06;const f=hz(u)*(1+wob+.006*Math.sin(TAU*6.1*t)),g=load(u)*Math.min(1,t/.07)*(t>T-.08?Math.max(0,(T-t)/.08):1);
+      p1+=f/sr;p2+=f*1.011/sr;p3+=f*6.02/sr;tw+=f/5/sr;
+      // two motors a hair apart, through a resonant low-pass that opens with the pitch
+      const x=((p1%1)*2-1)*.6+((p2%1)*2-1)*.5+(p1%1<.5?.22:-.22),fc=Math.min(.35,2*Math.sin(Math.PI*f*7.5/sr));y2+=fc*y1;y1+=fc*(x-y2-.55*y1);
+      // the gear whine over them, soft, and the hydraulics' breath under them
+      const wh=Math.sin(TAU*p3)+.35*Math.sin(TAU*p3*2.01),ns=R()*2-1,fn=2*Math.sin(Math.PI*f*9/sr);z2+=fn*z1;z1+=fn*(ns-z2-.5*z1);
+      // the teeth, felt as a flutter in all of it
+      const tooth=.76+.24*Math.cos(TAU*tw);a[i]=g*tooth*(y2*.62+wh*.075+z1*.2);if(!(i%3000))yield}
+    // a trace of the ratchet, and the knocks as the wings let go and as they take up
+    for(let t=.05,n=0;t<D;n++){const u=t/D;gbsHit(a,t,.085*(n%2?.6:1),[[130+hz(u),.8,.016],[610,.4,.01],[1180,.2,.006]],R,.35,.003);t+=5/hz(u)*(2+(R()-.5)*.2);if(!(n%6))yield}
+    for(const[u,g]of up?[[.01,.5],[.5,.28]]:[[.005,.7],[.34,.3]])gbsHit(a,u*D,g,[[52,1,.09],[148,.45,.05],[330,.2,.04],[690,.1,.02]],R,.3,.008)}
   let m=0;for(const x of a)m=Math.max(m,Math.abs(x));for(let i=0;i<a.length;i++)a[i]/=m;return a}
 function gbsBuf(w){if(!GBS.b[w]){const a=gbsRun(w,1e9),b=AU.ctx.createBuffer(1,a.length,GBS.sr);b.copyToChannel(a,0);GBS.b[w]=b}return GBS.b[w]}
 // worked on for at most ms of this frame; the samples once they are done, else null
@@ -59394,11 +59401,12 @@ function gbDraw(e){const key=gbOf(e),X=GBM_IDX[key],s=e.gbDis?GBX.R*1.25*GBX.uni
 // ============================================================ the gunboats' weapons (Matt, 22 Dec 2026; persistent galaxy only)
 // Fixed to the hull (1973_gunboats.js has the numbers):
 //  - Key 1: machine guns or lasers. Every barrel of the kind fires together from its own muzzle, meeting at the hostile ahead of the
-//    nose. Closed, only the ship's front guns fire, at half strength; the Caltrop's and the Thistle's have none closed.
+//    nose side by side: twins stay twins and quads stay quads all the way in (gbAim, gbLkDraw). Closed, only the ship's front guns fire, at half strength; the Caltrop's and the Thistle's have none closed.
 //  - Key 2: missiles, swarm pods, torpedoes, the heavy cannon, in turn; C or right-click fires the pick. All need the ship fully open.
 //    Torpedoes are the ship's own tube (P.gbTp), rearmed at a dock for credits, for stations, outposts, works and capital ships.
-//  - The heavy cannon: 150 a hit every 8 s out to 1,150 m, at the same big targets only. It draws 40 energy and carries no rounds.
-//    It is a shell, so point defense can't stop it.
+//  - The heavy cannon: 150 a hit every 8 s out to 1,150 m. It draws 40 energy and carries no rounds. With a hostile station, outpost,
+//    works or capital targeted, ahead and in range, it leads that; otherwise it fires straight ahead (Matt, 23 Dec 2026: it "should
+//    fire even if I don't have a "valid target""), and hits whatever hostile it meets. Point defense can't stop a shell.
 //  - Two point-defense turrets work closed and open, on their own: a hostile missile, swarm or torpedo within 600 m, 2 shots a second
 //    each, one in four brings it down.
 //  - The server fires for its pilots: guns from their inputs, launchers and cannon from {t:'msl', k}, point defense by itself. Lasers
@@ -59414,15 +59422,38 @@ function gbShut(e,key,k){const D=GBX.k[key],o=D.shut&&D.shut.k!==k?(k==='m'?' Cl
 // where the barrels meet: at the hostile nearest the nose line, else 650 m ahead
 function gbMeet(e,o){qRot(e.q,0,0,1,_f);const fx=_f.x,fy=_f.y,fz=_f.z;let d=650,bs=1e9;for(const t of W.ents){if(t===e||t.type!=='ship'||!t.alive||!hostAt(e.side,e,t))continue;const dx=t.x-e.x,dy=t.y-e.y,dz=t.z-e.z,l=hyp(dx,dy,dz);if(l>1400||l<60)continue;const c=(dx*fx+dy*fy+dz*fz)/l;if(c<.97)continue;const s=l*(2-c);if(s<bs){bs=s;d=l}}
   o.x=e.x+fx*d;o.y=e.y+fy*d;o.z=e.z+fz*d;return o}
+// where barrel i of a set sends its round or beam: the meeting point, plus its own place in the formation. Barrels within GBL.near of
+// each other are one linked set and keep GBL.gap between them; sets further apart close in to GBL.cen of the middle
+const GBL={near:16,gap:4,cen:4,wid:9};
+SHOT_STY.gbl=[28,1.5];RFX2.mzL.gbl=9;
+function gbAim(e,key,A,m){const n=A.length,P=A.map(q=>gbPt(e,key,q,{x:0,y:0,z:0})),g=P.map((_,i)=>i),d=(a,b)=>hyp(a.x-b.x,a.y-b.y,a.z-b.z),mid=L=>{const c={x:0,y:0,z:0};for(const p of L){c.x+=p.x/L.length;c.y+=p.y/L.length;c.z+=p.z/L.length}return c};
+  for(let i=0;i<n;i++)for(let j=0;j<i;j++)if(g[i]!==g[j]&&d(P[i],P[j])<GBL.near){const a=g[i],b=g[j];for(let k=0;k<n;k++)if(g[k]===a)g[k]=b}
+  qRot(e.q,0,0,1,_f);const fx=_f.x,fy=_f.y,fz=_f.z,all=mid(P),flat=(a,c)=>{const x=a.x-c.x,y=a.y-c.y,z=a.z-c.z,t=x*fx+y*fy+z*fz;return{x:x-fx*t,y:y-fy*t,z:z-fz*t}},len=v=>hyp(v.x,v.y,v.z),S={};
+  for(let i=0;i<n;i++){const k=g[i];if(S[k])continue;const L=P.filter((_,j)=>g[j]===k),c=mid(L);let mn=1e9,mx=0;for(const a of L){mx=Math.max(mx,len(flat(a,c)));for(const b of L)if(a!==b)mn=Math.min(mn,Math.max(.5,len(flat(a,b))))}S[k]={c,o:flat(c,all),s:L.length>1?Math.min(GBL.gap/mn,GBL.wid/Math.max(mx,.5)):0}}
+  let far=0;for(const k in S)far=Math.max(far,len(S[k].o));const ck=far>GBL.cen?GBL.cen/far:1;
+  return P.map((p,i)=>{const G=S[g[i]],o=flat(p,G.c);return{p,x:m.x+G.o.x*ck+o.x*G.s,y:m.y+G.o.y*ck+o.y*G.s,z:m.z+G.o.z*ck+o.z*G.s}})}
 {const o=fire;fire=function(e){const key=e&&(e.isPlayer||e.rp)?gbOf(e):null;if(!key||!W)return o.apply(this,arguments);const M=gbGuns(e,key,'m');if(!M){gbShut(e,key,'m');return}
   const D=GBX.k[key],n0=W.shots.length,d=e.st.dmg,rof=e.st.rof;e.st.dmg=M.dps/rof*(d/8);try{o.apply(this,arguments)}finally{e.st.dmg=d}
-  if(W.shots.length!==n0+1)return;const b=W.shots.pop(),spd=e.st.shotSpd||SHOT_SPD;let A=M.A;if(D.sets&&A.length>1){e._gbS=(e._gbS||0)^1;const h=A.length/D.sets;A=A.slice(e._gbS*h,(e._gbS+1)*h)}
-  e._mf=undefined;gbMeet(e,_gga);for(const q of A){gbPt(e,key,q,_ggb);const dx=_gga.x-_ggb.x,dy=_gga.y-_ggb.y,dz=_gga.z-_ggb.z,l=hyp(dx,dy,dz)||1,c=Object.assign({},b,{x:_ggb.x,y:_ggb.y,z:_ggb.z,vx:e.vx+dx/l*spd,vy:e.vy+dy/l*spd,vz:e.vz+dz/l*spd,dmg:b.dmg/A.length});
-    if(D.acid){c.sty='spore';c.col=D.col}W.shots.push(c);if(!MUTE)cvgnFlash('pdg',c.x,c.y,c.z,dx/l,dy/l,dz/l,c.col)}}}
+  if(W.shots.length!==n0+1)return;const b=W.shots.pop(),spd=e.st.shotSpd||SHOT_SPD;let A=M.A;delete b.ot;delete b.ox;delete b.oy;delete b.oz;
+  // two linked sets (the Huckster's two fours) take turns, every barrel of a set together (Matt, 23 Dec 2026)
+  if(D.sets&&A.length>1){e._gbS=(e._gbS||0)^1;const h=A.length/D.sets;A=A.slice(e._gbS*h,(e._gbS+1)*h)}
+  e._mf=undefined;for(const q of gbAim(e,key,A,gbMeet(e,_gga))){const p=q.p,dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,l=hyp(dx,dy,dz)||1,c=Object.assign({},b,{x:p.x,y:p.y,z:p.z,vx:e.vx+dx/l*spd,vy:e.vy+dy/l*spd,vz:e.vz+dz/l*spd,dmg:b.dmg/A.length,sty:'gbl'});
+    if(D.acid){c.sty='spore';c.col=D.col}W.shots.push(c);if(!MUTE)gbLk('gbM',{x:p.x,y:p.y,z:p.z,dx:dx/l,dy:dy/l,dz:dz/l,c:rgb(c.col),t:W.t,T:.07})}}}
 {const o=fireLaser;fireLaser=function(e){const key=e&&(e.isPlayer||e.rp)?gbOf(e):null;if(!key||!W)return o.apply(this,arguments);const M=gbGuns(e,key,'l');if(!M){gbShut(e,key,'l');return}
   const n0=W.beams.length,d=e.st.dmg;e.st.dmg=2*M.dps/LASER_ROF*(d/8);try{o.apply(this,arguments)}finally{e.st.dmg=d}
   if(W.beams.length!==n0+1)return;const b=W.beams.pop();gbBeams(e,key,M.A,b.x,b.y,b.z,b.col);if(NET.host)cvgnEv(['gl',cvgnId(e),r1(b.x),r1(b.y),r1(b.z),b.col])}}
-function gbBeams(e,key,A,x,y,z,col){for(const q of A){gbPt(e,key,q,_ggb);W.beams.push({src:e,o:{x:_ggb.x,y:_ggb.y,z:_ggb.z},x,y,z,ttl:.11,col,_n:1})}}
+// ---- the linked guns' own look: a thin beam a barrel, drawn here because the game's single beam (7 m wide) would swallow a twin
+function gbLk(k,v){const L=W[k]||(W[k]=[]);if(L.length>=80)L.shift();L.push(v)}
+function gbBeams(e,key,A,x,y,z,col){if(MUTE)return;const c=rgb(col);for(const q of gbAim(e,key,A,{x,y,z}))gbLk('gbB',{e,ox:q.p.x-e.x,oy:q.p.y-e.y,oz:q.p.z-e.z,x:q.x,y:q.y,z:q.z,c,t:W.t,T:.12})}
+function gbLkDraw(){if(!W||!G)return;const B=W.gbB,M=W.gbM,t=W.t;if(!(B&&B.length||M&&M.length))return;for(const L of[B,M])if(L)for(let i=L.length-1;i>=0;i--)if(!(t-L[i].t>=0&&t-L[i].t<L[i].T))L.splice(i,1);
+  G.enable(G.DEPTH_TEST);G.depthFunc(G.LEQUAL);G.depthMask(false);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);const WH=[1,1,1];
+  // the beam leaves the muzzle where the ship is now, so it never trails behind a fast one
+  for(const b of B||[]){const e=b.e;if(!e.alive||e.isPlayer&&(S.player.docked||W.dead))continue;const a=1-(t-b.t)/b.T*.75,ox=e.x+b.ox,oy=e.y+b.oy,oz=e.z+b.oz;
+    capsule(ox,oy,oz,b.x,b.y,b.z,2,b.c,.3*a);capsule(ox,oy,oz,b.x,b.y,b.z,.95,b.c,.9*a);capsule(ox,oy,oz,b.x,b.y,b.z,.32,WH,.95*a);
+    sprite(ox,oy,oz,3.2,b.c,.9*a);sprite(ox,oy,oz,1.3,WH,.8*a);sprite(b.x,b.y,b.z,4.5,b.c,.8*a);sprite(b.x,b.y,b.z,1.6,WH,.9*a)}
+  for(const f of M||[]){const a=1-(t-f.t)/f.T,L=4+7*a;sprite(f.x,f.y,f.z,3.6,mixC(f.c,WH,.5),a);capsule(f.x,f.y,f.z,f.x+f.dx*L,f.y+f.dy*L,f.z+f.dz*L,1.3*a,[1,.72,.36],.85*a);capsule(f.x,f.y,f.z,f.x+f.dx*L*.6,f.y+f.dy*L*.6,f.z+f.dz*L*.6,.5*a,WH,.9*a)}
+  flushBB();G.disable(G.BLEND);G.depthMask(true)}
+{const o=draw3D;draw3D=function(){const r=o.apply(this,arguments);try{gbLkDraw()}catch(e){gbErr(e)}return r}}
 
 // ---- key 2: missiles, swarm pods, torpedoes, the heavy cannon
 function gbD(P){return P?gbSpec(P.cls):null}
@@ -59442,17 +59473,18 @@ function gbTorp(){const P=S.player,p=W.player,L=W.lock;if(!(gbTpLeft(P)>0)){flas
   if(!L.locked||!L.ref){flash(lockable(W.tgt)?'No lock yet. Keep the target inside the lock ring.':'Target a hostile station, outpost, works or capital ship first.',true);return}
   if(!btBig(L.ref)){flash(`Torpedoes are for stations, outposts, works and capital ships. ${kb('las')} cycles to missiles for ships.`,true);return}
   if(W.mslCd>0)return;W.mslCd=1.2;P.gbTp--;if(NET.cl){netSend({t:'msl',tg:netTid(L.ref),k:'gbt'});SFX.missile(1,true)}else launchMissile(p,L.ref,P.tiers.weapon,'torpedo',0,true);flash(`Torpedo away. ${P.gbTp} left.`)}
-function gbCanOk(e,T){if(!T||!btBig(T))return'Target a hostile station, outpost, works or capital ship: the cannon is for those.';const R=T.type==='ship'?T.st.radius:T.type==='works'?60:180,d=d3(e,T);if(d-R>GBG.can.rng)return`Out of range: the cannon reaches ${fmt(GBG.can.rng)} m.`;
-  qRot(e.q,0,0,1,_f);if(((T.x-e.x)*_f.x+(T.y-e.y)*_f.y+(T.z-e.z)*_f.z)/(d||1)<.86)return'Turn toward the target: the cannon fires ahead.';return null}
-function gbCannon(){const p=W.player,T=lockable(W.tgt),why=gbCanOk(p,T);if(p.gbHcd>0){flash(`Heavy cannon reloading: ${Math.ceil(p.gbHcd)} s.`);return}if(why){flash(why,true);return}
+// the big hostile the cannon leads: the target if it is one, ahead and in reach; else null, and the shell goes straight ahead
+function gbCanAt(e,T){if(!T||!btBig(T))return null;const R=T.type==='ship'?T.st.radius:T.type==='works'?60:180,d=d3(e,T);if(d-R>GBG.can.rng)return null;
+  qRot(e.q,0,0,1,_f);return((T.x-e.x)*_f.x+(T.y-e.y)*_f.y+(T.z-e.z)*_f.z)/(d||1)<.86?null:T}
+function gbCannon(){const p=W.player,T=gbCanAt(p,lockable(W.tgt));if(p.gbHcd>0){flash(`Heavy cannon reloading: ${Math.ceil(p.gbHcd)} s.`);return}
   if(p.energy<GBG.can.e){flash(`The cannon needs ${GBG.can.e} energy.`,true);return}p.gbHcd=GBG.can.cd;p.energy-=GBG.can.e;if(NET.cl)netSend({t:'msl',tg:netTid(T),k:'gbh'});else gbShell(p,T)}
-function gbShell(e,T){const key=gbOf(e),D=GBX.k[key],h=GBM_IDX[key].g.h[0];gbPt(e,key,h,_ggb);const f={x:_ggb.x,y:_ggb.y,z:_ggb.z,vx:0,vy:0,vz:0},lp=T.type==='ship'?leadPoint(f,T,BATT.spd):T,dx=lp.x-f.x,dy=lp.y-f.y,dz=lp.z-f.z,l=hyp(dx,dy,dz)||1;
+function gbShell(e,T){const key=gbOf(e),D=GBX.k[key],h=GBM_IDX[key].g.h[0];gbPt(e,key,h,_ggb);const f={x:_ggb.x,y:_ggb.y,z:_ggb.z,vx:0,vy:0,vz:0},lp=!T?(qRot(e.q,0,0,1,_f),{x:e.x+_f.x*GBG.can.rng,y:e.y+_f.y*GBG.can.rng,z:e.z+_f.z*GBG.can.rng}):T.type==='ship'?leadPoint(f,T,BATT.spd):T,dx=lp.x-f.x,dy=lp.y-f.y,dz=lp.z-f.z,l=hyp(dx,dy,dz)||1;
   const b={x:f.x,y:f.y,z:f.z,vx:dx/l*BATT.spd,vy:dy/l*BATT.spd,vz:dz/l*BATT.spd,dmg:GBG.can.dmg*(e.st.dmg/8),side:e.side,src:e,ttl:(GBG.can.rng+350)/BATT.spd,col:D.acid?D.col:e.isPlayer?FAC(S.player.faction).col:sideCol(e.side),sty:'capital',cap:true,mg:1,tur:1};
   W.shots.push(b);cvgnTagShot(e,9,'mbc',b,false);return b}
 {const o=hMissile;hMissile=function(pid,m){const P=S.pilots[pid],D=gbD(P),e=MP.rp[pid];if(!D){if(m&&(m.k==='gbt'||m.k==='gbh'))return;return o.apply(this,arguments)}if(!e||!m||!gbReady(e)||e.landed)return;
-  if(m.k==='gbt'||m.k==='gbh'){inW(worldOf(e),()=>{const T=resolveTgt(String(m.tg));if(!T||T===e||!btBig(T))return;
-      if(m.k==='gbt'){if(!(gbTpLeft(P)>0))return;P.gbTp--;runAs(pid,()=>launchMissile(e,T,P.tiers.weapon,'torpedo',0,true))}
-      else{if(!D.cannon||e.gbHcd>.4||d3(e,T)>GBG.can.rng+500)return;e.gbHcd=GBG.can.cd;e.energy=Math.max(0,e.energy-GBG.can.e);gbShell(e,T)}});return}
+  if(m.k==='gbt'||m.k==='gbh'){inW(worldOf(e),()=>{const T=m.tg?resolveTgt(String(m.tg)):null;
+      if(m.k==='gbt'){if(!T||T===e||!btBig(T)||!(gbTpLeft(P)>0))return;P.gbTp--;runAs(pid,()=>launchMissile(e,T,P.tiers.weapon,'torpedo',0,true))}
+      else{if(!D.cannon||e.gbHcd>.4)return;e.gbHcd=GBG.can.cd;e.energy=Math.max(0,e.energy-GBG.can.e);gbShell(e,T===e?null:gbCanAt(e,T))}});return}
   return o.apply(this,arguments)}}
 // rearming at a dock, for credits, as every payload
 {const o=rearmQuote;rearmQuote=function(P){const q=o.apply(this,arguments),D=gbD(P);if(D&&D.torp){const n=D.torp-gbTpLeft(P);q.gtp=n;q.n+=n;q.cr.gtp=n*LOAD.torpCr;q.tot+=q.cr.gtp}return q}}
@@ -60091,12 +60123,12 @@ function bfRoom(f,id,ds,base){try{const h=HOP[id]&&HOP[id][FAC_HOME(f)];return h
 //  - Crews can be hired for one (it works the rocks near its base), your crews' and base miners unload on a company barge that is
 //    nearer than home, the overseer runs them, and a power's core station builds one from its warehouse as one of its miners.
 // All of its drones are drones from its bay (12: 4 guards, 4 mining, 4 cargo), refilled at docks as any drone bay.
-const MB={slow:30,padR:300,padN:2,pct:.8,rng:3000,rate:.1,hop:6,load:40,least:8,wait:90,line:6,xfer:20,hopT:70,park:260,ovK:4,want:200,crew:18,
+const MB={slow:30,settle:20,padR:300,padN:2,pct:.8,rng:3000,rate:.1,hop:6,load:40,least:8,wait:90,line:6,xfer:20,hopT:70,park:260,ovK:4,want:200,crew:18,
   dr:{m:{hull:70,shield:60,spd:140},c:{hull:160,shield:80,spd:150}},pads:new Set(['dredger','freighter'])};
 const MBG={view:null,on:false,tab:'xfer',t:0,err:0,pin:null};
 function mbErr(e){if(MBG.err++<5)console.error(e)}
 const MB_ORE=k=>ORES.includes(k),MB_REF=new Set(['plate','wire']);
-CREW_HULLS.push('mbarge');DEP.mine.mbarge=MB.crew;MR_W.mbarge=1;CLASSES.mbarge.drones=12;OV_G.mine.push('mbarge');
+CREW_HULLS.push('mbarge');DEP.mine.mbarge=MB.crew;MR_W.mbarge=1;CLASSES.mbarge.drones=12;
 
 // ---- the two kinds of drone, each with its faction's model
 for(const t of['m','c']){const D=MB.dr[t],cls=t==='m'?'mdrone':'cdrone',K=ECX.k.mbarge;
@@ -60347,7 +60379,14 @@ function mbMinerPad(e,dt,full,home){const L=e.mbL;if(L){const b=L.e;if(!mbIs(b)|
 function mbAiThink(e,dt){const ai=e.ai,SE=W.stationEnt,b=SE||{x:0,y:0,z:0,r:0};e.mining=null;e.thrusting=false;e.boosting=false;ai.t-=dt;e.life+=dt;if(jamDark(e))return;
   if(W.t-e.lastHit<8||e.job==='guard'||e.job==='idle'){steer(e,b.x,b.y,b.z,dt,true,1.1);faceTo(e,b,dt);if(e.mrKey&&W.t-e.lastHit<8&&e.hull<e.st.hull*.6&&d3(e,b)<(b.r||150)+200)despawn(e);return}
   const s=S.sectors[W.sid],ok=a=>a&&s.ast.includes(a)&&!a.comet&&!a.rift&&oreTotal(a)>0;if(!ok(ai.ast)||(ai.mbN||0)<W.t){ai.mbN=W.t+60;if(!ok(ai.ast)||!s.ast.some(a=>ok(a)&&d3(a,e)<MB.rng*.8)){let q=null,bd=1e12;for(const a of s.ast)if(ok(a)){const d=d3(a,b);if(d<bd){bd=d;q=a}}ai.ast=q}}
-  const a=ai.ast;if(!a){steer(e,b.x,b.y,b.z,dt,true,.7);return}const o=ai.mo||(ai.mo=rdir(.4)),r=astR(a)+MB.park+e.st.radius,x=a.x+o.x*r,y=a.y+o.y*r,z=a.z+o.z*r;if(hyp(x-e.x,y-e.y,z-e.z)>(ai.pk?260:60)){ai.pk=0;steer(e,x,y,z,dt,true);faceTo(e,{x,y,z},dt)}else{ai.pk=1;brake(e,dt)}}
+  const a=ai.ast;if(!a){steer(e,b.x,b.y,b.z,dt,true,.7);return}
+  if(ai.pa!==a||!ai.pp){ai.pa=a;ai.pp=mbParkPt(e,a,s,b);ai.pk=0;ai.pt=0}
+  const p=ai.pp,d=d3(p,e);if(d<=(ai.pk?260:60)){ai.pk=1;ai.pt=0;brake(e,dt);return}
+  // a rock or a ship in the way can hold it off the spot for good: near enough to mine, it stops where it is
+  if(d<900&&(ai.pt=(ai.pt||0)+dt)>MB.settle&&d3(e,b)>(b.r||0)+400){ai.pp={x:e.x,y:e.y,z:e.z};ai.pk=1;ai.pt=0;brake(e,dt);return}
+  ai.pk=0;steer(e,p.x,p.y,p.z,dt,true);faceTo(e,p,dt)}
+// where to stop by rock `a`: of a dozen spots round it, the one with the most room to the other rocks and the base
+function mbParkPt(e,a,s,b){const r=astR(a)+MB.park+e.st.radius;let best=null,bv=-1e9;for(let i=0;i<12;i++){const o=rdir(.4),q={x:a.x+o.x*r,y:a.y+o.y*r,z:a.z+o.z*r};let v=Math.min(400,d3(q,b)-(b.r||0)-300);for(const x of s.ast)if(x!==a)v=Math.min(v,d3(q,x)-astR(x)-e.st.radius);v-=d3(q,e)*.02;if(v>bv){bv=v;best=q}}return best}
 {const o=cclShip;cclShip=function(e){return o.apply(this,arguments)||!!(CCL.on&&e&&e.cls==='mbarge'&&e.npc)}}
 {const o=crewSpawn;crewSpawn=function(R,id,c){const e=o.apply(this,arguments);if(e&&c&&c.cls==='mbarge'){e.mbR={m:4,c:4-mbRunsOf(mbKeyE(e)).length};e.drones=[];for(let i=0;i<4;i++){const d=makeNPC('drone',e.side,'drone',1,{},null);d.fac=e.fac;d.wpn='kinetic';d.mom=e;d.ai.orb=i/4*TAU;const q=rdir();d.x=e.x+q.x*150;d.y=e.y+q.y*150;d.z=e.z+q.z*150;e.drones.push(d);W.ents.push(d)}}return e}}
 {const o=crewHire;crewHire=function(R,P,cls){const n=(R.crew||[]).length,m=o.apply(this,arguments);if(cls==='mbarge'&&(R.crew||[]).length>n)R.crew[R.crew.length-1].job='mine';return m}}
@@ -60493,7 +60532,128 @@ const HIT={ck:15,n:0};
   if(MP.server&&NET.host&&MP.ckT-dt<=0){MP.ckT=HIT.ck+dt;HIT.n++;try{pstRecSync()}catch(e){console.error(e)}}
   return o.apply(this,arguments)}}
 
-//@src persist/2024_hangarbays.js
+//@src persist/2024_onebarge.js
+// ============================================================ One Mining barge per asteroid field (Matt, 22 Dec 2026; persistent galaxy only)
+// Matt, with a screenshot of six Sluices piled up in one field: "LOL no. There's should be like 1 barge for multiple miners in a roid
+// farm." The overseer's "better gear" step moves its weakest miner up to the next hull it can afford, and 2009_mbarge.js had put the
+// barge on the end of that ladder, so every Heavy Miner of a rich company became a barge. See PLANETFALL_DESIGN.md, "One Mining barge per field".
+//  - A base has at most one crew with a Mining barge, whoever hires it.
+//  - The overseer hires one only for a base with OBG.miners other crews mining; with the hangar full of Heavy Miners it swaps one of
+//    them for the barge. No other miner ever moves up to one.
+//  - The Bulk Freighter sat on the end of the haulers' ladder the same way: an overseer now keeps one per base.
+//  - Extra barge crews in a running galaxy keep their pilot and job and go back to Heavy Miners. What the company paid for the barge
+//    over a Heavy Miner comes back from the Freeport Compact, which it was paid to.
+const OBG={miners:2,every:60,back:'dredger'};
+function obgHas(R,cls){return(R&&R.crew||[]).filter(c=>c.cls===cls).length}
+function obgMiners(R){return(R.crew||[]).filter(c=>c.job==='mine'&&c.cls!=='mbarge'&&DEP.mine[c.cls]).length}
+function obgRich(P,cls,k){return(S.econ.treasury[P.co&&P.co.w]||0)>=hullPrice(cls)*k&&hullRatingOK(P,cls)}
+{const o=crewHire;crewHire=function(R,P,cls){if(cls==='mbarge'&&obgHas(R,'mbarge'))return`${R.name} has a Mining barge already: one serves all the miners in its field.`;return o.apply(this,arguments)}}
+{const o=ovHireCls;ovHireCls=function(P,R){let c=o.apply(this,arguments);try{if(c==='mbarge'&&obgMiners(R)<OBG.miners)c=OV_G.mine.slice().reverse().find(k=>hullRatingOK(P,k))||null;
+  if(c==='bulkfr'&&obgHas(R,'bulkfr'))c=['bulker','freighter','courier'].find(k=>hullRatingOK(P,k))||null}catch(e){console.error(e)}return c}}
+// the ladders for this base: the big hull is a rung only while the base has none
+{const o=ovCrewGrow;ovCrewGrow=function(P,R){const m=OV_G.mine,h=OV_G.haul,C=(R.crew||[]).filter(c=>m.includes(c.cls));
+  const barge=!obgHas(R,'mbarge')&&obgMiners(R)>OBG.miners&&C.every(c=>c.cls===OBG.back)&&obgRich(P,'mbarge',MB.ovK);
+  OV_G.mine=barge?[...m,'mbarge']:m;OV_G.haul=obgHas(R,'bulkfr')||!obgRich(P,'bulkfr',BF.ovK)?h.filter(k=>k!=='bulkfr'):h;try{return o.apply(this,arguments)}finally{OV_G.mine=m;OV_G.haul=h}}}
+// ---- a galaxy that has them already
+function obgTidy(){for(const id in S.stations){const R=S.stations[id];if(!R||R.owner!=='player')continue;const L=(R.crew||[]).filter(c=>c.cls==='mbarge');
+  const P=xPilotOfKey(R.pid||'me'),A=P&&P.ov&&P.ov.crew0&&P.ov.crew0[R.sid];if(A){let n=0;for(let i=0;i<A.length;i++)if(A[i]==='mbarge'&&n++)A[i]=OBG.back}
+  if(L.length<2)continue;let cr=0;const each=Math.max(0,hullPrice('mbarge')-Math.max(800,hullPrice(OBG.back)));
+  for(const c of L.slice(1)){for(const k in WORLDS)for(const e of WORLDS[k].ents.slice())if(e.crewId===c.id&&e.alive)inW(WORLDS[k],()=>despawn(e));
+    c.cls=OBG.back;delete c.mb;if(P)cr+=coFunded(P)?transfer('neutral',P.co.w,each):runAs(P===S.player?null:pkeyOf(P),()=>transfer('neutral','player',each))}
+  if(cr)eco(R,'hire',cr,'extra Mining barges handed back');
+  if(P)keyFeed(R.pid||'me',`${R.name}: one Mining barge stays with its miners; ${L.length-1} extra ${L.length>2?'crews go':'crew goes'} back to Heavy Miners. ${fmt(cr)} cr came back.`,'good')}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training&&S.T>=(S.obgT||0)){S.obgT=S.T+OBG.every;obgTidy()}}catch(e){console.error(e)}return r},'2024_onebarge');}
+
+//@src persist/2027_scoutleave.js
+// ==== AI scouts leave a system that has a pilot in it (Matt, 23 Dec 2026: "A lot unclaimed scout beacons"; persistent test copy only)
+// Out of view a scout moves on to a neighbouring system about every 40 seconds. In view it never did: scoutsTick skipped every live
+// scout without a carrier's order. The galaxy server's own pilot sits at Mirrorwater, so that system is always open, and each scout
+// that wandered in stayed for good: in Matt's galaxy all four of the galaxy's AI scouts were there and 32 of 46 beacons stood
+// unclaimed. Now a scout in view, once it has had a minute there and has no beacon to take, picks its next system as it does out of
+// view, flies to that gate and jumps.
+const SLV={stay:60,p:.25,near:700,max:240};
+function slvEnt(t){const w=WORLDS[t.sector];return w?w.ents.find(e=>e.alive&&e.home===`scout:${t.id}:${t.side}`)||null:null}
+// the next system: one step toward an intel goal, else the same odds as out of view (06_events.js scoutsTick)
+function slvNext(t){if(t.goal&&t.goal!==t.sector){const p=trPath(t.sector,t.goal);if(p&&p[1])return p[1]}
+  const cov=covOf(t.side,true);return wpickArr(NEIGH[t.sector].map(n=>{const d=DEF[n],B=S.beacons&&S.beacons[n];let w=1;if(!cov.has(n))w+=2;if(broodNear(n))w+=1.5;if(d.kind==='hive')w*=.25;if(d.kind==='den')w*=.4;
+    if(d.home===t.side&&d.kind==='core')w*=.2;if(S.scouts.some(o=>o!==t&&o.side===t.side&&o.sector===n))w*=.3;if(B&&bcnCan(B,t.side)&&bpkAiMay(B,t.side))w+=1.5;return[n,w]}))}
+function slvTick(){for(const t of S.scouts||[]){if(!t.live||t.ord)continue;const w=WORLDS[t.sector],e=slvEnt(t);if(!w||!e)continue;
+  if(e.slvT==null)e.slvT=S.T;
+  if(!e.slvTo){if(S.T-e.slvT<SLV.stay||inW(w,()=>scoutBeaconGoal(e))||Math.random()>=SLV.p)continue;e.slvTo=slvNext(t);e.slvT=S.T;continue}
+  const g=(GATES[t.sector]||[]).find(x=>x.to===e.slvTo);if(g&&d3(e,g)>SLV.near&&S.T-e.slvT<SLV.max)continue;
+  const to=e.slvTo;inW(w,()=>{fxWarp(e,sideCol(e.side));despawn(e)});t.live=false;t.sector=to;
+  if(t.goal===to){intelRecord(t.side,to);t.goal=null}
+  if(WORLDS[to])inW(WORLDS[to],()=>spawnScout(t,true))}}
+{const o=scoutsTick;scoutsTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl)slvTick()}catch(e){frameErr('scouts leave',e)}return r}}
+// on its way out it makes for the gate; an enemy close by, or a beacon to take, still comes first (the think inside)
+{const o=scoutThink;scoutThink=function(e,dt){if(e.slvTo&&!NET.cl&&!scoutBeaconGoal(e)){const g=(GATES[W.sid]||[]).find(x=>x.to===e.slvTo);
+  if(g&&!W.ents.some(x=>x.type==='ship'&&x.alive&&x!==e&&hostE(e.side,x)&&!(x.isPlayer&&(S.player.docked||W.dead))&&!mHid(x,e)&&d3(x,e)<1400)){
+    e.boosting=false;const p={x:g.x*.93,y:g.y*.93,z:g.z*.93};steer(e,p.x,p.y,p.z,dt,true,1);faceDir(e,p.x-e.x,p.y-e.y,p.z-e.z,dt);return}}
+  return o.apply(this,arguments)}}
+
+// ============================================================ A colony's orders from anywhere: troops out and back, its supply route (Matt, 22 Dec 2026; persistent galaxy only)
+// Matt: "There's a deploy troops to the streets, but no withdraw troops from the streets". The colony card's buttons (the troop
+// bay's, 1802_coltroops.js, and the supply route's, 448_colonies.js) sent 'col' with no colony in it, and the server took the
+// colony from the pilot's landing pad (P.colId), as the world role buttons once did (1175_corole.js). So on the Company screen
+// they did nothing at all, docked at a station they did nothing or reached the colony last landed at, and in flight the server
+// refused them. Now each button on a colony you run carries its colony's id ('colo' '<id>|<order>'), works on the Company
+// screen and in every dock, and says what came of it. A company Officer running the company sends it as the owner
+// (1115_coofficers.js). What each order allows is still coAct's own rule. No good or credit moves here.
+function colOrdMay(c,P){return !!c&&c.owner==='player'&&(crlMine(c,P)||ctrMay(c,P))}
+{const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{if(typeof h==='string'&&colOrdMay(c,P||S.player))
+  h=h.replace(/data-act="col" data-arg="((?:quell|src|hrs):[^"]*|off)"/g,`data-act="colo" data-co="colo" data-arg="${c.id}|$1"`)}catch(e){console.error(e)}return h}}
+DOCK_ACT.on(['colo'],o=>function(act,arg){if(act!=='colo')return o.apply(this,arguments);
+  const P=S.player,s=String(arg||''),i=s.indexOf('|'),c=coById(+s.slice(0,i)),k=s.slice(i+1);
+  if(!c){dockErr='That colony is gone.';return}
+  if(!colOrdMay(c,P)){dockErr=`${c.name} isn't yours to order.`;return}
+  if(!/^(quell:|src:|hrs:|off$)/.test(k))return;
+  // coAct reads the colony from the pilot's landing: this one, for the length of the order
+  const had='colId'in P,was=P.colId;P.colId=c.id;try{coAct(k)}finally{if(had)P.colId=was;else delete P.colId}
+  if(k.startsWith('hrs:')&&!dockErr)dockErr=`✓ ${c.name}: supply route keeps ${k.slice(4)} hours in stock.`},'2021_colorders');
+CO_REMOTE.add('colo');CMO_ACTS.add('colo');CMO_WORD.colo='gave a colony its orders';
+{const o=coClick;coClick=function(act,arg){if(act!=='colo')return o.apply(this,arguments);
+  if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}
+  dockErr='';dockAction(act,arg);coErr=dockErr;renderCompany()}}
+// ---- landed at a colony, a guest sees the colony itself
+// The hotel (607_hotel.js, 3 Dec 2026) gave a guest's dock at a colony nothing but "its own business is run from the host's
+// game. You can take a room here.", since the host ran no action for a guest there. The server does since 1023_surfacts.js, so
+// every pilot now gets the colony's card at its spaceport as a host does (its needs and what it pays, supply route, tax, roles,
+// domes, troops and the troop bay), and at the other pads that pad's note. On foot the administrator's and troop bay desks open
+// the same card.
+{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(!NET.cl||!c||c.kind!=='col'||!c.col||P!==S.player||typeof h!=='string')return h;
+  const C=c.col,pad=c.pad&&c.pad!=='port'?PAD_K.find(x=>x.k===c.pad):null;
+  const t=pad?`<div class="rcard"><div class="rt"><span>${esc(C.name)} · ${esc(pad.n)}</span><span class="rv">${coStage(C)} · ${coPop(C)} people</span></div><div class="note" style="margin:6px 0">${PAD_TXT[c.pad]} The tabs above have what's here.</div><div class="note" style="margin:0">The spaceport has the colony's needs and its orders${colOrdMay(C,P)?'; so does Company → Holdings':''}.</div></div>`:coHtml(C,P);
+  h=h.replace(/<div class="note">[^<]*'s own business is run from the host's game\. You can take a room here\.<\/div>/,()=>t)}catch(e){console.error(e)}return h}}
+
+//@src persist/2030_depotbay2.js
+// ============================================================ A pilot's Depot has two docking bays outside too (Matt, 23 Dec 2026; persistent galaxy only)
+// Matt: "Depots should probably start with two bays." Every player Depot model (six designs, three levels) carried one docking port.
+// Each now has a second on another side of the hull, clear of every module (all at level 3), turret, ring and company sign. Where
+// the hull is wide enough the bay sits on it; the others get a docking arm, a gantry with a walk tube out to a bay house: the standard
+// level 1, the ring design at level 1, the spire, the truss at level 1, the disc (its modules stand all round the rim, so the bay
+// house is beyond them) and the asteroid at level 2. The model pack is not touched: the arm is built as the model is copied (bmPart),
+// and the port is added to the model's list (mdlPorts), so the bay, the dock prompt, the autopilot's way in, launches and traders
+// all follow it (643_bays.js, 646_baydock.js).
+//   name: [degrees round from +x, height, radius of the mouth, and for an arm the hull's radius there]
+const DB2={by_depot1:[90,30,100,29],by_depot2:[270,-22.5,118.4],by_depot3:[270,-22.5,118.4],by_d2_depot1:[199,12,100,20],by_d2_depot2:[270,0,137.8],by_d2_depot3:[270,0,137.8],
+  by_d3_depot1:[142.5,0,100,17],by_d3_depot2:[142.5,0,100,17],by_d3_depot3:[142.5,0,100,17],by_d4_depot1:[160,30,100,24],by_d4_depot2:[180,0,118.6],by_d4_depot3:[180,0,118.6],
+  by_d5_depot1:[240,0,137,86],by_d5_depot2:[187,0,137,86],by_d5_depot3:[187,0,137,86],by_d6_depot1:[134,-25,75.7],by_d6_depot2:[155,-10,137,80],by_d6_depot3:[277.5,30,69]};
+{const o=mdlPorts;mdlPorts=function(name){const P=o.apply(this,arguments),d=DB2[name];if(!d||!P||!P.length||P._db2)return P;
+  const a=d[0]*Math.PI/180,Q=P.map(p=>p.slice());Q.push([Math.cos(a)*d[2],d[1],Math.sin(a)*d[2]]);Q._db2=1;PORTS[name]=Q;return Q}}
+// the docking arm, in the base's own colours: along +z from the hull (z0) to the bay house's face (z1)
+function db2Arm(g,name,fac,yaw,s,ox,oy,oz){const d=DB2[name],C=mdlPal(fac).c,k=s/BM.K.depot,[L,M,D,A]=C,a=Math.PI/2-d[0]*Math.PI/180+yaw,q=qAxis(0,1,0,a,q0()),sn=Math.sin(a),cs=Math.cos(a),z0=d[3]-4,z1=d[2]-1,zh=z1-15;
+  const bx=(x,y,z,w,h,l,c,em)=>g.set(ox+(cs*x+sn*z)*k,oy+(d[1]+y)*k,oz+(-sn*x+cs*z)*k,q).box(w*k,h*k,l*k,c,em||0);
+  // the gantry: a walk tube with lit ports, four longerons and frames
+  const len=zh-z0,zm=(zh+z0)/2,n=Math.max(3,Math.round(len/9));bx(0,0,zm,5,4.6,len,L);bx(0,2.6,zm,2.2,.9,len,M);bx(0,-2.7,zm,3,.9,len,D);
+  for(const x of[-5.4,5.4])for(const y of[-4,4])bx(x,y,zm,.9,.9,len,M);
+  for(let i=0;i<=n;i++){const z=z0+len*i/n;for(const x of[-5.4,5.4])bx(x,0,z,.7,8,.7,D);for(const y of[-4,4])bx(0,y,z,10.8,.7,.7,D);bx(0,0,z,5.7,5.3,1.1,i%3===1?A:M);
+    if(i<n)for(const x of[-2.53,2.53])bx(x,.5,z+len/n/2,.12,.8,len/n*.45,[1,.86,.6],.9)}
+  // the bay house: a stepped block behind the mouth, a control cab over it, light bars and an apron
+  bx(0,0,zh+7,50,25,14,L);bx(0,0,zh-.8,34,18,3,M);for(const x of[-25.6,25.6]){bx(x,0,zh+7,1.6,17,11,M);bx(x*1.045,0,zh+7,.4,1,9,A)}bx(0,13.4,zh+6,24,2,10,M);bx(0,15.8,zh+8,9,3,6,L);bx(0,16.2,zh+11.1,7.6,1,.2,[.7,.92,1],.9);
+  bx(0,-13.2,zh+7.5,40,1.6,13,D);bx(0,18.8,zh+7,.3,4,.3,D);bx(0,21,zh+7,.7,.7,.7,A,.8);g.T=null}
+{const o=bmPart;bmPart=function(g,name,fac,yaw,s,ox,oy,oz){const r=o.apply(this,arguments),d=DB2[name];if(d&&d[3]&&MDL.i[name])try{db2Arm(g,name,fac,yaw,s,ox,oy,oz)}catch(e){if(!DB2.err){DB2.err=1;console.error(e)}}return r}}
+
+//@src persist/2033_hangarbays.js
 // ============================================================ Every pilot has their own hangar bay (Matt, 23 Dec 2026; persistent galaxy only)
 // Matt, with a picture of a corvette sticking out of a hangar wall: "Its about the corvette bleeding through the walls, while its
 // berthed", then: "Also each bay should be unique and able to see from the walk around. Depots should probably start with two
@@ -60605,95 +60765,6 @@ function hbPlace(Pl,room,dx,dz){const q=hbSpot(Pl,room);if(!q)return null;const[
 {const o=lrFieldDraw;lrFieldDraw=function(H,F,rel,t){o.apply(this,arguments);const L=H.Pl&&H.Pl.hb;if(!L||F!==(H.rm&&H.rm.field))return;if(!H.hbF)H.hbF=L.map(b=>b.mw?lrFieldMesh(b.mw,b.mh,-.9,mixC(b.col,[.45,.8,1],.45)):null);
     L.forEach((b,i)=>{const f=H.hbF[i];if(f&&Math.abs(b.cx-H.x)<260)o(H,f,(x,y,z,q,a,c,d)=>rel(x+b.cx,y,z,q,a,c,d),t+(b.i+2)*1.7)})}}
 {const o=lrFreeMeshes;lrFreeMeshes=function(H){if(H&&H.hbF){for(const f of H.hbF)if(f)for(const m of[f.pane,f.rim])try{G.deleteBuffer(m.buf)}catch(e){}H.hbF=null}return o.apply(this,arguments)}}
-
-//@src persist/2027_scoutleave.js
-// ==== AI scouts leave a system that has a pilot in it (Matt, 23 Dec 2026: "A lot unclaimed scout beacons"; persistent test copy only)
-// Out of view a scout moves on to a neighbouring system about every 40 seconds. In view it never did: scoutsTick skipped every live
-// scout without a carrier's order. The galaxy server's own pilot sits at Mirrorwater, so that system is always open, and each scout
-// that wandered in stayed for good: in Matt's galaxy all four of the galaxy's AI scouts were there and 32 of 46 beacons stood
-// unclaimed. Now a scout in view, once it has had a minute there and has no beacon to take, picks its next system as it does out of
-// view, flies to that gate and jumps.
-const SLV={stay:60,p:.25,near:700,max:240};
-function slvEnt(t){const w=WORLDS[t.sector];return w?w.ents.find(e=>e.alive&&e.home===`scout:${t.id}:${t.side}`)||null:null}
-// the next system: one step toward an intel goal, else the same odds as out of view (06_events.js scoutsTick)
-function slvNext(t){if(t.goal&&t.goal!==t.sector){const p=trPath(t.sector,t.goal);if(p&&p[1])return p[1]}
-  const cov=covOf(t.side,true);return wpickArr(NEIGH[t.sector].map(n=>{const d=DEF[n],B=S.beacons&&S.beacons[n];let w=1;if(!cov.has(n))w+=2;if(broodNear(n))w+=1.5;if(d.kind==='hive')w*=.25;if(d.kind==='den')w*=.4;
-    if(d.home===t.side&&d.kind==='core')w*=.2;if(S.scouts.some(o=>o!==t&&o.side===t.side&&o.sector===n))w*=.3;if(B&&bcnCan(B,t.side)&&bpkAiMay(B,t.side))w+=1.5;return[n,w]}))}
-function slvTick(){for(const t of S.scouts||[]){if(!t.live||t.ord)continue;const w=WORLDS[t.sector],e=slvEnt(t);if(!w||!e)continue;
-  if(e.slvT==null)e.slvT=S.T;
-  if(!e.slvTo){if(S.T-e.slvT<SLV.stay||inW(w,()=>scoutBeaconGoal(e))||Math.random()>=SLV.p)continue;e.slvTo=slvNext(t);e.slvT=S.T;continue}
-  const g=(GATES[t.sector]||[]).find(x=>x.to===e.slvTo);if(g&&d3(e,g)>SLV.near&&S.T-e.slvT<SLV.max)continue;
-  const to=e.slvTo;inW(w,()=>{fxWarp(e,sideCol(e.side));despawn(e)});t.live=false;t.sector=to;
-  if(t.goal===to){intelRecord(t.side,to);t.goal=null}
-  if(WORLDS[to])inW(WORLDS[to],()=>spawnScout(t,true))}}
-{const o=scoutsTick;scoutsTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl)slvTick()}catch(e){frameErr('scouts leave',e)}return r}}
-// on its way out it makes for the gate; an enemy close by, or a beacon to take, still comes first (the think inside)
-{const o=scoutThink;scoutThink=function(e,dt){if(e.slvTo&&!NET.cl&&!scoutBeaconGoal(e)){const g=(GATES[W.sid]||[]).find(x=>x.to===e.slvTo);
-  if(g&&!W.ents.some(x=>x.type==='ship'&&x.alive&&x!==e&&hostE(e.side,x)&&!(x.isPlayer&&(S.player.docked||W.dead))&&!mHid(x,e)&&d3(x,e)<1400)){
-    e.boosting=false;const p={x:g.x*.93,y:g.y*.93,z:g.z*.93};steer(e,p.x,p.y,p.z,dt,true,1);faceDir(e,p.x-e.x,p.y-e.y,p.z-e.z,dt);return}}
-  return o.apply(this,arguments)}}
-
-// ============================================================ A colony's orders from anywhere: troops out and back, its supply route (Matt, 22 Dec 2026; persistent galaxy only)
-// Matt: "There's a deploy troops to the streets, but no withdraw troops from the streets". The colony card's buttons (the troop
-// bay's, 1802_coltroops.js, and the supply route's, 448_colonies.js) sent 'col' with no colony in it, and the server took the
-// colony from the pilot's landing pad (P.colId), as the world role buttons once did (1175_corole.js). So on the Company screen
-// they did nothing at all, docked at a station they did nothing or reached the colony last landed at, and in flight the server
-// refused them. Now each button on a colony you run carries its colony's id ('colo' '<id>|<order>'), works on the Company
-// screen and in every dock, and says what came of it. A company Officer running the company sends it as the owner
-// (1115_coofficers.js). What each order allows is still coAct's own rule. No good or credit moves here.
-function colOrdMay(c,P){return !!c&&c.owner==='player'&&(crlMine(c,P)||ctrMay(c,P))}
-{const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{if(typeof h==='string'&&colOrdMay(c,P||S.player))
-  h=h.replace(/data-act="col" data-arg="((?:quell|src|hrs):[^"]*|off)"/g,`data-act="colo" data-co="colo" data-arg="${c.id}|$1"`)}catch(e){console.error(e)}return h}}
-DOCK_ACT.on(['colo'],o=>function(act,arg){if(act!=='colo')return o.apply(this,arguments);
-  const P=S.player,s=String(arg||''),i=s.indexOf('|'),c=coById(+s.slice(0,i)),k=s.slice(i+1);
-  if(!c){dockErr='That colony is gone.';return}
-  if(!colOrdMay(c,P)){dockErr=`${c.name} isn't yours to order.`;return}
-  if(!/^(quell:|src:|hrs:|off$)/.test(k))return;
-  // coAct reads the colony from the pilot's landing: this one, for the length of the order
-  const had='colId'in P,was=P.colId;P.colId=c.id;try{coAct(k)}finally{if(had)P.colId=was;else delete P.colId}
-  if(k.startsWith('hrs:')&&!dockErr)dockErr=`✓ ${c.name}: supply route keeps ${k.slice(4)} hours in stock.`},'2021_colorders');
-CO_REMOTE.add('colo');CMO_ACTS.add('colo');CMO_WORD.colo='gave a colony its orders';
-{const o=coClick;coClick=function(act,arg){if(act!=='colo')return o.apply(this,arguments);
-  if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}
-  dockErr='';dockAction(act,arg);coErr=dockErr;renderCompany()}}
-// ---- landed at a colony, a guest sees the colony itself
-// The hotel (607_hotel.js, 3 Dec 2026) gave a guest's dock at a colony nothing but "its own business is run from the host's
-// game. You can take a room here.", since the host ran no action for a guest there. The server does since 1023_surfacts.js, so
-// every pilot now gets the colony's card at its spaceport as a host does (its needs and what it pays, supply route, tax, roles,
-// domes, troops and the troop bay), and at the other pads that pad's note. On foot the administrator's and troop bay desks open
-// the same card.
-{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(!NET.cl||!c||c.kind!=='col'||!c.col||P!==S.player||typeof h!=='string')return h;
-  const C=c.col,pad=c.pad&&c.pad!=='port'?PAD_K.find(x=>x.k===c.pad):null;
-  const t=pad?`<div class="rcard"><div class="rt"><span>${esc(C.name)} · ${esc(pad.n)}</span><span class="rv">${coStage(C)} · ${coPop(C)} people</span></div><div class="note" style="margin:6px 0">${PAD_TXT[c.pad]} The tabs above have what's here.</div><div class="note" style="margin:0">The spaceport has the colony's needs and its orders${colOrdMay(C,P)?'; so does Company → Holdings':''}.</div></div>`:coHtml(C,P);
-  h=h.replace(/<div class="note">[^<]*'s own business is run from the host's game\. You can take a room here\.<\/div>/,()=>t)}catch(e){console.error(e)}return h}}
-
-//@src persist/2030_depotbay2.js
-// ============================================================ A pilot's Depot has two docking bays outside too (Matt, 23 Dec 2026; persistent galaxy only)
-// Matt: "Depots should probably start with two bays." Every player Depot model (six designs, three levels) carried one docking port.
-// Each now has a second on another side of the hull, clear of every module (all at level 3), turret, ring and company sign. Where
-// the hull is wide enough the bay sits on it; the others get a docking arm, a gantry with a walk tube out to a bay house: the standard
-// level 1, the ring design at level 1, the spire, the truss at level 1, the disc (its modules stand all round the rim, so the bay
-// house is beyond them) and the asteroid at level 2. The model pack is not touched: the arm is built as the model is copied (bmPart),
-// and the port is added to the model's list (mdlPorts), so the bay, the dock prompt, the autopilot's way in, launches and traders
-// all follow it (643_bays.js, 646_baydock.js).
-//   name: [degrees round from +x, height, radius of the mouth, and for an arm the hull's radius there]
-const DB2={by_depot1:[90,30,100,29],by_depot2:[270,-22.5,118.4],by_depot3:[270,-22.5,118.4],by_d2_depot1:[199,12,100,20],by_d2_depot2:[270,0,137.8],by_d2_depot3:[270,0,137.8],
-  by_d3_depot1:[142.5,0,100,17],by_d3_depot2:[142.5,0,100,17],by_d3_depot3:[142.5,0,100,17],by_d4_depot1:[160,30,100,24],by_d4_depot2:[180,0,118.6],by_d4_depot3:[180,0,118.6],
-  by_d5_depot1:[240,0,137,86],by_d5_depot2:[187,0,137,86],by_d5_depot3:[187,0,137,86],by_d6_depot1:[134,-25,75.7],by_d6_depot2:[155,-10,137,80],by_d6_depot3:[277.5,30,69]};
-{const o=mdlPorts;mdlPorts=function(name){const P=o.apply(this,arguments),d=DB2[name];if(!d||!P||!P.length||P._db2)return P;
-  const a=d[0]*Math.PI/180,Q=P.map(p=>p.slice());Q.push([Math.cos(a)*d[2],d[1],Math.sin(a)*d[2]]);Q._db2=1;PORTS[name]=Q;return Q}}
-// the docking arm, in the base's own colours: along +z from the hull (z0) to the bay house's face (z1)
-function db2Arm(g,name,fac,yaw,s,ox,oy,oz){const d=DB2[name],C=mdlPal(fac).c,k=s/BM.K.depot,[L,M,D,A]=C,a=Math.PI/2-d[0]*Math.PI/180+yaw,q=qAxis(0,1,0,a,q0()),sn=Math.sin(a),cs=Math.cos(a),z0=d[3]-4,z1=d[2]-1,zh=z1-15;
-  const bx=(x,y,z,w,h,l,c,em)=>g.set(ox+(cs*x+sn*z)*k,oy+(d[1]+y)*k,oz+(-sn*x+cs*z)*k,q).box(w*k,h*k,l*k,c,em||0);
-  // the gantry: a walk tube with lit ports, four longerons and frames
-  const len=zh-z0,zm=(zh+z0)/2,n=Math.max(3,Math.round(len/9));bx(0,0,zm,5,4.6,len,L);bx(0,2.6,zm,2.2,.9,len,M);bx(0,-2.7,zm,3,.9,len,D);
-  for(const x of[-5.4,5.4])for(const y of[-4,4])bx(x,y,zm,.9,.9,len,M);
-  for(let i=0;i<=n;i++){const z=z0+len*i/n;for(const x of[-5.4,5.4])bx(x,0,z,.7,8,.7,D);for(const y of[-4,4])bx(0,y,z,10.8,.7,.7,D);bx(0,0,z,5.7,5.3,1.1,i%3===1?A:M);
-    if(i<n)for(const x of[-2.53,2.53])bx(x,.5,z+len/n/2,.12,.8,len/n*.45,[1,.86,.6],.9)}
-  // the bay house: a stepped block behind the mouth, a control cab over it, light bars and an apron
-  bx(0,0,zh+7,50,25,14,L);bx(0,0,zh-.8,34,18,3,M);for(const x of[-25.6,25.6]){bx(x,0,zh+7,1.6,17,11,M);bx(x*1.045,0,zh+7,.4,1,9,A)}bx(0,13.4,zh+6,24,2,10,M);bx(0,15.8,zh+8,9,3,6,L);bx(0,16.2,zh+11.1,7.6,1,.2,[.7,.92,1],.9);
-  bx(0,-13.2,zh+7.5,40,1.6,13,D);bx(0,18.8,zh+7,.3,4,.3,D);bx(0,21,zh+7,.7,.7,.7,A,.8);g.T=null}
-{const o=bmPart;bmPart=function(g,name,fac,yaw,s,ox,oy,oz){const r=o.apply(this,arguments),d=DB2[name];if(d&&d[3]&&MDL.i[name])try{db2Arm(g,name,fac,yaw,s,ox,oy,oz)}catch(e){if(!DB2.err){DB2.err=1;console.error(e)}}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop

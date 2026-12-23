@@ -1,4 +1,4 @@
-//@src persist/2024_hangarbays.js
+//@src persist/2033_hangarbays.js
 // ============================================================ Every pilot has their own hangar bay (Matt, 23 Dec 2026; persistent galaxy only)
 // Matt, with a picture of a corvette sticking out of a hangar wall: "Its about the corvette bleeding through the walls, while its
 // berthed", then: "Also each bay should be unique and able to see from the walk around. Depots should probably start with two

@@ -11192,7 +11192,7 @@ Matt: "ok perfect. Merge it all into game. No Ai Pilots yet and no maker parts f
 - **Battle formation:** K opens it in 3 s and closes it in 2 s. Open: x0.76 speed, x1.2 target size, no afterburner; docking, landing
   and jumping close it. The Caltrop's shield recharges half again as fast while open. Closed, the Windlass's, Lariat's and Jackdaw's
   front machine guns and the Huckster's nose lasers fire at half strength; the Caltrop and Thistle have only their point defense.
-- **Heavy cannon:** 150 a hit, every 8 s, 1,150 m, 40 energy, at stations, outposts, works and capitals only. Point defense can't stop it.
+- **Heavy cannon:** 150 a hit, every 8 s, 1,150 m, 40 energy, at stations, outposts, works and capitals only (*superseded 23 Dec 2026: it fires at anything, see "Gunboats: linked guns side by side"*). Point defense can't stop it.
 - **Point defense:** two turrets, open or closed, 600 m, 2 shots a second each, one in four stops a missile, swarm or torpedo.
 - **The Huckster closed** is sent to every other pilot as a Medium Hauler; it turns into the gunboat as it starts to open.
 - **Damage on the server:** its 30 ticks a second hold every ship's machine guns to about 91% and lasers to about 76% of the figures
@@ -11345,6 +11345,18 @@ Matt: "These will be built by AI and utilized by AI as well I hope?" They weren'
 - Independent pilots don't fly these ships, and the Unbound and the Brood have none (by design).
 - Tests: `tools/tests/persist_ecslip.py` (new, gives the powers nothing), `persist_mbarge.py` PART 3 (failed one run in eight: the crew barge had not parked; cause not traced). `persist_overseer.py` had been stopped at the start page by the no-solo rule since 20 Dec; it launches again, and three of its checks are out of date with later rules (brand parts, pressed claims, the flip contract), failing the same without this change; a fourth, the plate order, passes or fails by galaxy.
 
+### Gunboats: linked guns side by side, and a free-firing cannon (Matt, 23 Dec 2026; persistent galaxy only)
+- **Linked guns** (Matt: "some new visuals are needed, dual lasers, quad lasers, twin and quad machine guns close together firing simultaneously"): a twin's or quad's rounds and beams used to be drawn as wide as a single gun's and to meet in one point, so they read as one. Now each barrel has a thinner round or beam of its own, and barrels of one set (within 16 m of each other) fly side by side, about 4 m apart, all the way in; sets on opposite wings close in to a tight formation round the aim point (`gbAim`, `gbLkDraw` in `src/persist/1979_gbguns.js`). Other pilots see the same.
+- **The Huckster has two sets of four that take turns**, every barrel of a set together; it is not eight linked guns (Matt: "Its two four linked so the every other was correct").
+- **Damage is unchanged** and set per ship, not per barrel. One plain gun at grade 1 on a gunboat's hull would do 44/s (machine gun) or 40/s (laser): the Huckster's guns are 3.2 and 2.1 times that, the Caltrop's 2.2 and 2.1, the Windlass's 2.1 and 1.5, the Lariat's 2.2 and 2.5, the Jackdaw's 2.3 and 2.1.
+- **Heavy cannon** (Matt: "should fire even if I don't have a "valid target""): it always fires when open, loaded and with 40 energy. It still leads a hostile station, outpost, works or capital that is targeted, ahead and within 1,150 m; otherwise the shell goes straight ahead and does its 150 to whatever hostile it meets, a fighter included. This replaces "at the same big targets only".
+
+### The gunboats' battle formation sound, second pass: a low servo motor (Matt, 23 Dec 2026; persistent galaxy only)
+Matt: "The sound for the gunboats is close. Make it more" like an X-wing's wings locking (he linked a clip), "but make it a lower tone." The clip itself could not be opened from the build machine, so this follows what is generally known of that sound. The same evening he pointed to a second clip, a B-wing's wings deploying ("More along this sound"); that one is still to be matched. Made from scratch in `src/persist/1976_gbform.js` (`gbsMake`); no film audio is used.
+- **Motor first:** two detuned low motor notes through a filter that opens with the pitch. Opening kicks up to about 118 Hz, holds and runs down to about 58; closing winds up from 46 to about 112 and lets go. The ratchet, which led the first version, is now a trace.
+- **Over and under it:** a soft gear whine six times the motor's note, a breath of hydraulics, and a knock as the wings let go and take up.
+- **The latch** is a deeper knock (44 and 78 Hz) with a short bolt after it. Each ship's own pitch, the volumes and the 1.5 ms a frame are unchanged.
+
 ### A ship's own magazine, and the gunboats' winding sound (Matt, 23 Dec 2026; persistent galaxy only)
 - **"in battle formation my other guns aren't firing just the nose guns" (the Huckster):** machine gun rounds were counted on the
   pilot, so flying a hull with no machine gun (a corvette) set them to 0 and the next ship started empty; only the nose lasers fired.
@@ -11358,7 +11370,7 @@ Matt: "These will be built by AI and utilized by AI as well I hope?" They weren'
 Matt, with a picture of a wall with a corvette through it: "Its about the corvette bleeding through the walls, while its berthed", then "Also each bay should be unique and able to see from the walk around. Depots should probably start with two bays." A first version gave each stored ship a bay; Matt: "I mean each pilot would have their own bay that could be viewed when you walk around not that each berth ship was bayed. I dont need that".
 
 - **The cause:** the Station hangar wing's Second deck (`685_depotroom.js`) was sized by the last two crews' ships. A Mining Barge is 225 m across, so on his Station the deck grew to x 38..273, z -477..-65, over the hangar (x ±82, z -202..0), and its west wall cut through the stored corvette. Reproduced on his save.
-- **Inside** (`src/persist/2024_hangarbays.js`): the hangar is your own bay, with the ship you fly and your stored ships on their cradles as before. Every other pilot docked at the same Depot or Station has a walled bay beside it, with the ship they fly at true size in their colours: the first to the west, the next to the east, and on outward, 6 at most. One bay always stands open for the next pilot, so a Depot starts with two.
+- **Inside** (`src/persist/2033_hangarbays.js`): the hangar is your own bay, with the ship you fly and your stored ships on their cradles as before. Every other pilot docked at the same Depot or Station has a walled bay beside it, with the ship they fly at true size in their colours: the first to the west, the next to the east, and on outward, 6 at most. One bay always stands open for the next pilot, so a Depot starts with two.
 - **Seen from the walk:** the walls between bays have a doorway 7 m wide and windows along the rest. Each bay has its own colour (floor, walls, lights, field), clutter and painted name.
 - **While you walk:** a pilot docking or launching fills or opens their bay at once. The place is laid out again round you and you keep your spot in your room; nobody else's bay moves.
 - **On each screen** the hangar is that pilot's own bay. A walking pilot's place in a bay is sent by whose bay it is, in metres from its ship (`1817_walkpeers.js`), so someone standing by your ship is seen by your ship on every screen.
@@ -11377,6 +11389,14 @@ Matt: "I'm getting some hitching now when playing". Replayed on his save through
 - **Left as is:** the first sight of a new big ship builds its model in one frame (about 15 ms on the test machine, once per ship and colours), the strategic tick's occasional 30 to 60 ms, and the minute save (about 40 ms).
 Test: `tools/tests/persist_hitch.py`.
 
+### One Mining barge per field (Matt, 22 Dec 2026)
+Matt, with six Sluices piled up in one asteroid field: "LOL no. There's should be like 1 barge for multiple miners in a roid farm." The company overseer's "better gear" step moves its weakest miner up to the next hull it can afford, and the barge had been put on the end of that ladder, so every Heavy Miner of a rich company became a barge.
+- **One per base** (`src/persist/2024_onebarge.js`): a second barge crew is refused, whoever hires it. A system has one base, so this is one per field; a pilot's own barge is on top. The overseer hires one only with two other crews mining there; with the hangar full of Heavy Miners it swaps one of them. No other miner moves up to a barge.
+- **Running galaxies:** within a minute extra barge crews go back to Heavy Miners, same pilot, same job. The 63,500 cr between the two hulls comes back for each, from the Freeport Compact, which was paid it. Cargo aboard goes to the base's store.
+- **Bulk Freighters** sat on the end of the haulers' ladder the same way: an overseer now keeps one per base, and only when the treasury holds 4 times its price. Extra ones already hired are left alone.
+- The powers already had one barge per core station.
+- **Parking** (`2009_mbarge.js`, `mbParkPt`): in about one run in five a crew or power barge circled its spot for good with a rock in the way, engines lit, so its drones never mined. It now picks the clearest of a dozen spots round its rock, and after 20 s within 900 m of the spot stops where it is. In 14 systems every barge parked within 31 s and stayed put. (This was the untraced failure in `persist_mbarge.py` PART 3.)
+- Test: `tools/tests/persist_onebarge.py` (six barges become one; the money; 12 hours of a rich overseer).
 ### AI scouts leave a system with a pilot in it (Matt, 23 Dec 2026; persistent test copy only)
 Matt: "A lot unclaimed scout beacons, maybe we need to increase the pay for that?" Pay only reaches pilots; AI scouts aren't paid, so it would not claim these.
 - **Cause:** out of view a scout moves on about every 40 seconds; in view it never left (`scoutsTick` skipped live scouts with no carrier's order). The server's own pilot sits at Mirrorwater, so that system is always open, and every scout that wandered in stayed. In Matt's save of 22 Dec (hour 59) all four AI scouts were there and 32 of 46 beacons stood unclaimed, most for hours. PR 358's measurements missed it: those galaxies had no open system.

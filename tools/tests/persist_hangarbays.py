@@ -1,6 +1,6 @@
 # Two guests through the real galaxy server (pkit.py) and the hangar bays (Matt, 23 Dec 2026: a berthed corvette "bleeding through
 # the walls", "each pilot would have their own bay that could be viewed when you walk around not that each berth ship was bayed",
-# "Depots should probably start with two bays"; src/persist/2024_hangarbays.js, src/persist/2030_depotbay2.js).
+# "Depots should probably start with two bays"; src/persist/2033_hangarbays.js, src/persist/2030_depotbay2.js).
 #  - at a power's station: each pilot's screen has their own ship in the hangar and the other pilot's in a bay beside it, reached
 #    on foot, with windows and a doorway; a pilot standing by a ship is drawn by that same ship on the other's screen
 #  - when the other pilot launches, their bay stands open again and nobody walking is moved
