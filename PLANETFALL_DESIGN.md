@@ -11528,3 +11528,19 @@ nothing, turn after turn. Now it buys at least one share whenever the fund holds
 afford. The Shares screen now says why it bought nothing at its last look (no maker rose over 5% in six hours with a dividend
 last hour, the shares cost more than the fund, the fund is spent) and when it looks next (`src/persist/1961_ovshares.js`,
 `ovshNext`). Test: `tools/tests/persist_ovshares.py` (22 checks, all pass).
+
+### A dock with no yard says why, and a base wears its owner's colour for visitors (Matt, 23 Dec 2026; persistent copy only)
+Matt: "Alex can't purchase hulls at Dusk lanes station - Ship - Hulls nothin shows" and "it shows as Crimson for him rather than
+the color i chose." Reproduced on a copy of the server's galaxy, as Alex, docked at Matt's Dusk Lanes Station.
+- **Hulls: a limit, badly shown.** A visitor at a pilot's Station or Depot has never been sold hulls (`685_depotroom.js`, role
+  guest: `c.hulls=false`), Orbital Shipyard or not; only the owner and Officers have the yard. The Hulls view stayed in the menu
+  with just the repair button in it. It now says why nothing is sold at this dock, the three nearest yards that do sell to this
+  pilot, what they can take there now, and what the next Contractor Rating opens. The same note shows at a power's depot without
+  a hull line, at your own base without a yard, and at a dock that is knocked out. Who may buy where is unchanged.
+- **Crimson: a bug.** The side `'player'` (any pilot's base) was drawn in `PLAYER_COL`, the viewer's own colour, and a pilot with
+  no company has the first tile, Crimson. So the dock's title, the Station's square in Contacts and on the radar, its name in
+  flight and its shield were Crimson for Alex. On a guest's screen `'player'` now reads as the colour of the company holding the
+  system in view (its base, or the colony on that planet). A company member's own marker is the company's colour too (it was
+  Crimson as well). Meshes built for that side are rebuilt when the colour changes. Graphics only.
+- `src/persist/2057_visityard.js`; test `tools/tests/persist_visityard.py` (two guests through the real galaxy server). No storyline
+  step: nothing new for a pilot to do.
