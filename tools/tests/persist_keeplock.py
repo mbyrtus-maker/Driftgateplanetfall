@@ -1,5 +1,5 @@
 # A target stays targeted and locked while you fight it (Matt, 23 Dec 2026: "Targeted a pirate started shooting, got the message he
-# wasn't locked and I couldn't get the machine gun lead indicator or more missiles to fire."; src/persist/2063_keeplock.js).
+# wasn't locked and I couldn't get the machine gun lead indicator or more missiles to fire."; src/persist/2066_keeplock.js).
 # A pirate the guest has locked breaks off (its role changes to 'flee'), then changes class: the guest keeps the same target, the
 # lock and the lead marker, and a missile fired then flies at it. An outlaw under Halcyon's flag gets the lead marker too.
 #   python3 tools/tests/persist_keeplock.py $PWD/test/index.html     (faked link; DG_PERSIST=1 for the real galaxy server)

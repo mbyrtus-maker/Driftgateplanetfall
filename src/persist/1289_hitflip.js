@@ -17,7 +17,7 @@
 // HF.sync ms, so the guest's targeting, lock ring and missiles agree with the server. That also fixes the other aggro sources
 // for guests (running from customs, a refused tribute, a planetfall gate launch).
 // (Matt, 23 Dec 2026: "after firing ola missile or hitting one more than once it should turn hostile no matter who it is") the
-// 2nd hit now, and any missile launched at it (2063_keeplock.js); the 1st is still forgiven
+// 2nd hit now, and any missile launched at it (2066_keeplock.js); the 1st is still forgiven
 const HF={need:2,gap:.75,forget:20,foeT:90,sync:1000};
 let HF_MUTE=0,HF_CUR=null,HF_SKIP=0;
 function hfOn(){return!!S&&!S.unb&&!S.training}

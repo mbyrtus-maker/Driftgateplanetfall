@@ -41,7 +41,7 @@ function klSwap(L,fn,all){const sw=[];try{if(W&&S&&S.player)for(const e of L||W.
 {const o=drawRadar;drawRadar=function(){return klSwap(null,()=>o.apply(this,arguments))}}
 {const o=targetNearest;targetNearest=function(){return klSwap(null,()=>o.apply(this,arguments))}}
 {const o=targetAhead;targetAhead=function(){return klSwap(null,()=>o.apply(this,arguments))}}
-HUD_H.on(null,o=>function(){return klSwap(null,()=>o.apply(this,arguments))},'2063_keeplock');
+HUD_H.on(null,o=>function(){return klSwap(null,()=>o.apply(this,arguments))},'2066_keeplock');
 // flying: only the target, and only while the ship turns to face it (Z leads it) or a new course could take its place
 {const o=playerUpdate;playerUpdate=function(){const T=W&&W.tgt;if(T&&T.kind==='ship'&&T.ref&&(keys.KeyZ||(S.player&&S.player.route!==routeSeen)))return klSwap([T.ref],()=>o.apply(this,arguments));return o.apply(this,arguments)}}
 // the server: a pilot's corvette gunners fire on it too (their rounds already hit it, hostAt)

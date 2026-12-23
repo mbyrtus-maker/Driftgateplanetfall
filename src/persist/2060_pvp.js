@@ -12,7 +12,7 @@
 //     round an AI gunner fired at something else does nothing to a pilot who isn't hostile. A gunner's seat with a pilot in it can;
 //   * no bounty and no standing either way. Docked pilots can't be hit (they aren't in space).
 // A pilot's screen marks a hostile pilot in red (brackets, contacts, target panel) and shows the gun lead on any pilot it may shoot.
-// (Matt, the same day) the 2nd hit now, or any missile launched at the pilot (2063_keeplock.js), as for every other ship
+// (Matt, the same day) the 2nd hit now, or any missile launched at the pilot (2066_keeplock.js), as for every other ship
 const PVP={need:2,gap:.75,forget:20,foeT:90,aff:{},affT:1000};
 let PVP_CUR=null,PVP_SEAT=0;
 function pvpErr(e){if(!PVP.err)PVP.err=console.error(e)||1}
