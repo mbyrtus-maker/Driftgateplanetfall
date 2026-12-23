@@ -3,6 +3,8 @@
 # persist_cvjoincrew.py). The leave-seat key stands them up on the bridge, drawn from the pilot's corvette; they walk; the pilot
 # walks the bridge too and each screen has the other walking. F at the Payload Bay seat sits them there and the pilot's bridge
 # names them at it; the leave-seat key twice stands them up and sits them back in the first free seat. Ledger exact.
+# (Matt, 23 Dec 2026: "Fix the upper walk around on the ladder and the avatar look in the seat") The crew member climbs the
+# ladder to the upper deck and the pilot, climbing too, sees them there; seated, they wear their own Character look.
 #   python3 tools/tests/persist_cvcrewwalk.py     (build test/index.html first; CHROME=/opt/pw-browsers/chromium if needed)
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -46,6 +48,7 @@ async def body(K):
   check('the crew\'s screen is aboard, in that seat, dock closed',g['d']=='turret' and g['gs'] and g['C'] and g['C']['i']==0 and g['C']['lab'].startswith('Weapons') and g['dock'],g)
   def HOLD(code,ms):return f"(()=>{{document.body.dispatchEvent(new KeyboardEvent('keydown',{{code:'{code}',bubbles:true}}));setTimeout(()=>document.body.dispatchEvent(new KeyboardEvent('keyup',{{code:'{code}',bubbles:true}})),{ms});return 1}})()"
   out=os.environ.get('DG_OUT','/tmp')
+  await G2("(()=>{lkSet({g:'f',a:4,h:10,s:'face1',c:'horns'});return 1})()")
   mk=await G2("(()=>{const c=Object.keys(KEY_DEF).find(k=>k==='cvleave');return KEY_DEF.cvleave==='Minus'?'Minus':KEY_DEF.cvleave})()")
   await G2("(()=>{MP.cvcs.t=0;return 1})()")
   await G2(KEY(mk));await K.wait(2500)
@@ -79,6 +82,36 @@ async def body(K):
   await K.C.screenshot(path=os.path.join(out,'cvcrewwalk_pilot.png'))
   # F at the Payload Bay seat sits them there; the pilot's bridge names them at it
   ak=await G2("keyPh('act')")
+  # the ladder: F at its foot climbs to the upper deck; the pilot climbs too and sees them there
+  await G2("(()=>{const B=MP.cvcs.wk;B.x=2.0;B.z=-1.9;B.yaw=Math.PI;return 1})()");await K.wait(600)
+  await G2(KEY(ak))
+  for _ in range(30):
+    await K.wait(1000)
+    u=await G2J("JSON.stringify({lv:MP.cvcs.wk&&(MP.cvcs.wk.lv||0),cy:MP.cvcs.wk&&MP.cvcs.wk.cy,cl:!!(MP.cvcs.wk&&MP.cvcs.wk.climb)})")
+    if u.get('lv')==1 and not u['cl']:break
+  r=await HJ("JSON.stringify(MP.cvwalk&&MP.cvwalk.clipid2?MP.cvwalk.clipid2.lv:null)")
+  check('F at the ladder climbs the crew member to the upper deck',u.get('lv')==1 and r==1,[u,r])
+  await G("(()=>{const B=W.cvBr;B.x=2.0;B.z=-1.9;B.lv=0;B.cy=0;cvUpClimb(1);return 1})()")
+  for _ in range(30):
+    await K.wait(1000)
+    o=await G("JSON.stringify({lv:W.cvBr.lv||0,cl:!!W.cvBr.climb,n:cvcwPeers(1).map(n=>n.pid)})")
+    o=json.loads(o)
+    if o.get('lv')==1 and not o['cl']:break
+  await K.wait(1500)
+  o=json.loads(await G("JSON.stringify({lv:W.cvBr.lv||0,n:cvcwPeers(1).map(n=>n.pid)})"))
+  check('the pilot, upstairs too, sees them on the upper deck',o.get('lv')==1 and 'clipid2' in o['n'],o)
+  await G2("(()=>{const B=MP.cvcs.wk;B.x=-1.2;B.z=-4.6;B.yaw=0;return 1})()")
+  await G("(()=>{const B=W.cvBr;B.x=1.4;B.z=0.6;B.yaw=Math.PI+.35;B.pitch=-.1;return 1})()");await K.wait(3000)
+  await K.C.screenshot(path=os.path.join(out,'cvcrewwalk_upper.png'))
+  # down again: F at the ladder's top
+  await G2("(()=>{const B=MP.cvcs.wk;B.x=2.05;B.z=-2.3;B.yaw=Math.PI;return 1})()");await K.wait(600)
+  await G2(KEY(ak))
+  for _ in range(30):
+    await K.wait(1000)
+    u=await G2J("JSON.stringify({lv:MP.cvcs.wk&&(MP.cvcs.wk.lv||0),cl:!!(MP.cvcs.wk&&MP.cvcs.wk.climb)})")
+    if u.get('lv')==0 and not u['cl']:break
+  check('F at the ladder\'s top climbs them back down to the bridge',u.get('lv')==0 and not u['cl'],u)
+  await G("(()=>{const B=W.cvBr;B.climb=null;B.lv=0;B.cy=0;B.x=1.2;B.z=-2.2;return 1})()")
   await G2("(()=>{const B=MP.cvcs.wk;B.x=2.6;B.z=-1.6;B.yaw=Math.PI/2;return 1})()");await K.wait(600)
   await G2(KEY(ak));await K.wait(2500)
   r=await HJ("JSON.stringify(MP.cvcrew.clipid2.i)");g=await G2J("JSON.stringify({i:MP.cvcs.i,wk:!!MP.cvcs.wk})")
@@ -88,6 +121,8 @@ async def body(K):
   check('the pilot\'s bridge names the crew member at that seat, not "AI gunner"','Clue' in lab and 'AI gunner' not in lab,lab)
   await G("(()=>{const B=W.cvBr;B.x=.6;B.z=-2.6;B.yaw=1.4;B.pitch=-.12;return 1})()");await K.wait(1200)
   await K.C.screenshot(path=os.path.join(out,'cvcrewwalk_pilot_seat.png'))
+  o=json.loads(await G("JSON.stringify({sat:(CVCW.sat||[]).map(x=>[x.pid,x.s.i]),lk:!!cvcwFig('clipid2').F.L.lk,b:cvcwFig('clipid2').b})"))
+  check('seated, the crew member wears their own Character look, not the AI gunner\'s',['clipid2',1] in o['sat'] and o['lk'] and o['b']==1,o)
   # stand up, then the leave-seat key sits them back in the first free seat
   await G2("(()=>{MP.cvcs.t=0;return 1})()")
   for _ in range(4):
