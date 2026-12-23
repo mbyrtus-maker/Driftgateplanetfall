@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'85d01b3069',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'f4e217d143',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -56737,8 +56737,8 @@ function ctrSet(c,on,why){c.quell=on?1:0;c.quellT=S.T;try{cflOwnerMsg(c,on?`${c.
 {const o=cflMood;cflMood=function(c){const M=o.apply(this,arguments);try{M.quell=!!(c&&c.quell);if(M.quell){M.lines.unshift(['#e0b28a',`Troops are in the streets${M.riot||M.breaking?', putting down the riot':''}: order comes back slowly, and it loses ${CTR.pop*100}% of its people an hour while they stay out.`]);M.key+='q'}}catch(e){}return M}}
 // the colony card: the troop bay's orders, for the owner
 {const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{if(!ctrMay(c,P))return h;const n=ctrTroops(c),on=!!c.quell;
-  const t=`<div class="rt" style="margin-top:12px"><span>Troop bay</span><span class="rv">${n} Troops · ${on?'in the streets':'in the bay'}</span></div><div class="note" style="margin:6px 0">${on?`Out on the streets: a riot dies down (loyalty +${CTR.loyUp} an hour, to ${CTR.loyTo}), the breakaway clock stops, and ${CTR.pop*100}% of its people are lost each hour they stay out.`:`Put the troops on the streets to stop a riot: loyalty climbs ${CTR.loyUp} an hour (to ${CTR.loyTo}) and the breakaway clock stops, but it loses ${CTR.pop*100}% of its people an hour while they're out. Needs ${CTR.min} Troops in its store.`}</div>
-  <div class="act">${on?'<button class="btn sm" data-act="col" data-arg="quell:off">Stand the troops down</button>':`<button class="btn sm${loyState(c)>=3?' pri':''}" data-act="col" data-arg="quell:on" ${n>=CTR.min?'':'disabled'}>Deploy troops to the streets</button>`}</div>`;
+  const t=`<div class="rt" style="margin-top:12px"><span>Troop bay</span><span class="rv">${n} Troops · ${on?'in the streets':'standing by'}</span></div><div class="note" style="margin:6px 0">${on?`Out on the streets: a riot dies down (loyalty +${CTR.loyUp} an hour, to ${CTR.loyTo}), the breakaway clock stops, and ${CTR.pop*100}% of its people are lost each hour they stay out.`:`Put the troops on the streets to stop a riot: loyalty climbs ${CTR.loyUp} an hour (to ${CTR.loyTo}) and the breakaway clock stops, but it loses ${CTR.pop*100}% of its people an hour while they're out. Needs ${CTR.min} Troops in its store.`}</div>
+  <div class="act"><button class="btn sm${!on&&loyState(c)>=3?' pri':''}" data-act="col" data-arg="quell:on" ${!on&&n>=CTR.min?'':'disabled'}>Deploy troops to the streets</button><button class="btn sm${on?' pri':''}" data-act="col" data-arg="quell:off" ${on?'':'disabled'}>Withdraw troops from the streets</button></div>`;
   const i=h.indexOf('<div class="tblw">');h=i>0?h.slice(0,i)+t+h.slice(i):h+t}catch(e){console.error(e)}return h}}
 // ---- on foot: the troop bay behind the administrator's offices, two guards at its door; troopers in the streets when deployed
 function ctrDress(H,P){const c=H.c,A=P.rooms&&P.rooms.admin;if(!c||!A||P.rooms.tbay)return;
@@ -56751,7 +56751,7 @@ function ctrDress(H,P){const c=H.c,A=P.rooms&&P.rooms.admin;if(!c||!A||P.rooms.t
   P.prop('crates',x1-2.2,z0+1.8,0,.2,{n:4});P.prop('crates',x1-2.2,z1-1.8,0,.5,{n:3});
   const nb=Math.min(4,Math.max(1,Math.ceil(ctrTroops(c)/6)));for(let i=0;i<nb;i++){const z=z0+3.5+i*((z1-z0-7)/Math.max(1,nb-1)||0);P.prop('bench',(x0+x1)/2-1,z,0,Math.PI/2,{});
     if(!on)for(let k=0;k<2;k++)P.person({x:(x0+x1)/2-.6,z:z+(k?.55:-.55),yaw:Math.PI/2,sit:1,room:'tbay',role:'guard',cfx:1,cfxTint:tint})}
-  const st=P.stn('tdesk',x1-1.6,(z0+z1)/2,0,x1-.4,(z0+z1)/2,'Troop bay desk',on?'the troops are in the streets: stand them down':'deploy troops to stop a riot',{tab:'home',perm:'off'});P.prop('console',x1-.6,(z0+z1)/2,0,-Math.PI/2,{c:[1,.62,.2]});
+  const st=P.stn('tdesk',x1-1.6,(z0+z1)/2,0,x1-.4,(z0+z1)/2,'Troop bay desk',on?'the troops are in the streets: withdraw them':'deploy troops to stop a riot',{tab:'home',perm:'off'});P.prop('console',x1-.6,(z0+z1)/2,0,-Math.PI/2,{c:[1,.62,.2]});
   if(!mine)st.off='The troop bay answers to the colony\'s owner.';
   P.sign((x0+x1)/2,Math.min(A.h-.6,3.4),z1-.2,'TROOP BAY',{t2:`${ctrTroops(c)} Troops · ${on?'deployed':'standing by'}`,room:'tbay'});
   // deployed: troopers patrol the streets in pairs
@@ -60359,6 +60359,40 @@ function ecsWreck(t){const s=S.sectors[t.sector];if(!s||t.queen||t.chrys||WORLDS
 
 // ---- the overseer hires a Salvage ship crew
 {const o=ovHireCls;ovHireCls=function(P,R){try{if((R.crew||[]).length&&!R.crew.some(c=>c.cls==='salvor')&&(S.econ.treasury[P.co&&P.co.w]||0)>=hullPrice('salvor')*ECS.ovK&&hullRatingOK(P,'salvor')&&svrFind(R.pid||'me',R.sid,SVR.crewHops,0))return'salvor'}catch(e){}return o.apply(this,arguments)}}
+
+// ============================================================ A colony's orders from anywhere: troops out and back, its supply route (Matt, 22 Dec 2026; persistent galaxy only)
+// Matt: "There's a deploy troops to the streets, but no withdraw troops from the streets". The colony card's buttons (the troop
+// bay's, 1802_coltroops.js, and the supply route's, 448_colonies.js) sent 'col' with no colony in it, and the server took the
+// colony from the pilot's landing pad (P.colId), as the world role buttons once did (1175_corole.js). So on the Company screen
+// they did nothing at all, docked at a station they did nothing or reached the colony last landed at, and in flight the server
+// refused them. Now each button on a colony you run carries its colony's id ('colo' '<id>|<order>'), works on the Company
+// screen and in every dock, and says what came of it. A company Officer running the company sends it as the owner
+// (1115_coofficers.js). What each order allows is still coAct's own rule. No good or credit moves here.
+function colOrdMay(c,P){return !!c&&c.owner==='player'&&(crlMine(c,P)||ctrMay(c,P))}
+{const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{if(typeof h==='string'&&colOrdMay(c,P||S.player))
+  h=h.replace(/data-act="col" data-arg="((?:quell|src|hrs):[^"]*|off)"/g,`data-act="colo" data-co="colo" data-arg="${c.id}|$1"`)}catch(e){console.error(e)}return h}}
+DOCK_ACT.on(['colo'],o=>function(act,arg){if(act!=='colo')return o.apply(this,arguments);
+  const P=S.player,s=String(arg||''),i=s.indexOf('|'),c=coById(+s.slice(0,i)),k=s.slice(i+1);
+  if(!c){dockErr='That colony is gone.';return}
+  if(!colOrdMay(c,P)){dockErr=`${c.name} isn't yours to order.`;return}
+  if(!/^(quell:|src:|hrs:|off$)/.test(k))return;
+  // coAct reads the colony from the pilot's landing: this one, for the length of the order
+  const had='colId'in P,was=P.colId;P.colId=c.id;try{coAct(k)}finally{if(had)P.colId=was;else delete P.colId}
+  if(k.startsWith('hrs:')&&!dockErr)dockErr=`✓ ${c.name}: supply route keeps ${k.slice(4)} hours in stock.`},'2018_colorders');
+CO_REMOTE.add('colo');CMO_ACTS.add('colo');CMO_WORD.colo='gave a colony its orders';
+{const o=coClick;coClick=function(act,arg){if(act!=='colo')return o.apply(this,arguments);
+  if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}
+  dockErr='';dockAction(act,arg);coErr=dockErr;renderCompany()}}
+// ---- landed at a colony, a guest sees the colony itself
+// The hotel (607_hotel.js, 3 Dec 2026) gave a guest's dock at a colony nothing but "its own business is run from the host's
+// game. You can take a room here.", since the host ran no action for a guest there. The server does since 1023_surfacts.js, so
+// every pilot now gets the colony's card at its spaceport as a host does (its needs and what it pays, supply route, tax, roles,
+// domes, troops and the troop bay), and at the other pads that pad's note. On foot the administrator's and troop bay desks open
+// the same card.
+{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(!NET.cl||!c||c.kind!=='col'||!c.col||P!==S.player||typeof h!=='string')return h;
+  const C=c.col,pad=c.pad&&c.pad!=='port'?PAD_K.find(x=>x.k===c.pad):null;
+  const t=pad?`<div class="rcard"><div class="rt"><span>${esc(C.name)} · ${esc(pad.n)}</span><span class="rv">${coStage(C)} · ${coPop(C)} people</span></div><div class="note" style="margin:6px 0">${PAD_TXT[c.pad]} The tabs above have what's here.</div><div class="note" style="margin:0">The spaceport has the colony's needs and its orders${colOrdMay(C,P)?'; so does Company → Holdings':''}.</div></div>`:coHtml(C,P);
+  h=h.replace(/<div class="note">[^<]*'s own business is run from the host's game\. You can take a room here\.<\/div>/,()=>t)}catch(e){console.error(e)}return h}}
 
 //@src 17_main.js
 // ============================================================ main loop
