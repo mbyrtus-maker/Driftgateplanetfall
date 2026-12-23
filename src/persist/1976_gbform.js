@@ -29,26 +29,33 @@ function gbStep(dt){for(const e of W.ents){if(e.type!=='ship'||!e.alive)continue
     // the server: a Huckster changing between hauler and gunboat is sent whole, at once
     if(e.rp&&!NET.cl&&k==='huckster'){const d=gbHidden(e);if(e._gbHid!==undefined&&e._gbHid!==d)for(const c of readyCl())if(c.known)c.known.delete('p_'+e.rp);e._gbHid=d}}}
 // The servo's sound (Matt, 23 Dec 2026: "the sound effect for battle formation just sounds like a flat ping. Needs to sound like
-// mechanical unwinding or winding if going back"). Opening runs a ratchet down: teeth fast, then slower and lower, over a falling
-// gear whine. Closing winds it back up: slow teeth gathering speed and pitch. Either way it ends in the latch as the parts lock.
+// mechanical unwinding or winding if going back"; then "close. Make it more" like an X-wing's wings locking, "but make it a lower
+// tone"). A heavy servo motor: opening, it kicks up, holds and runs down as the wings come to rest; closing, it winds up. A soft gear
+// whine and hydraulics ride on it, with only a trace of the first version's ratchet. Either way it ends in the latch's deep knock.
 // The three sounds are made once, 1.5 ms a frame, when a gunboat is first in view (so the first K has them ready and no frame stalls).
 const GBS={sr:32000,b:{},g:{},rate:{caltrop:1,lariat:.97,jackdaw:.94,huckster:.92,windlass:.88,thistle:.8}};
 function gbsRnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 // one struck piece of metal added at time t0: partials [Hz, share, decay s], and a grain of noise
 function gbsHit(a,t0,g,L,R,ns,nd){const sr=GBS.sr,i0=Math.floor(t0*sr);for(const[f,k,d]of L){const n=Math.min(a.length-i0,Math.floor(d*6*sr)),w=TAU*f/sr,q=Math.exp(-1/(d*sr));let e=g*k;for(let i=0;i<n;i++){a[i0+i]+=e*Math.sin(w*i)*Math.min(1,i/12);e*=q}}
   if(ns){const n=Math.min(a.length-i0,Math.floor(nd*6*sr)),q=Math.exp(-1/(nd*sr));let e=g*ns,p=0;for(let i=0;i<n;i++){const x=R()*2-1;a[i0+i]+=e*(x-p*.6);p=x;e*=q}}}
-function*gbsMake(w){const sr=GBS.sr,R=gbsRnd(w==='open'?7:w==='close'?19:31),lock=w==='lock',T=lock?.75:w==='open'?GBX.openT/.8+.1:GBX.closeT/.8+.1,D=w==='open'?GBX.openT:GBX.closeT,a=new Float32Array(Math.floor(T*sr));
-  if(lock){// the latch: a heavy knock, the plates ringing, and the bolt a moment later
-    gbsHit(a,0,1,[[58,1,.09],[96,.6,.06],[236,.35,.07],[391,.22,.09],[612,.14,.07],[1130,.1,.03]],R,.5,.012);gbsHit(a,.085,.6,[[142,.8,.03],[517,.4,.035],[983,.3,.02],[1740,.2,.012]],R,.5,.005);gbsHit(a,.17,.22,[[166,.7,.03],[640,.4,.03],[1490,.3,.012]],R,.4,.004)}
-  else{const up=w==='close',at=u=>up?1-u:u,rate=u=>9+31*Math.pow(1-at(u),1.6),pit=u=>.62+.62*(1-at(u));   // teeth a second; pitch
-    // the teeth
-    for(let t=.02,n=0;t<T-.03;n++){const u=Math.min(1,t/D),p=pit(u)*(1+(R()-.5)*.05),g=(n%2?.62:1)*(.8+.3*R())*(.75+.35*at(u));gbsHit(a,t,g*.62,[[188*p,.7,.014],[870*p,.5,.012],[1460*p,.42,.009],[2310*p,.22,.006]],R,.55,.0028);t+=(1+(R()-.5)*.12)/rate(u);if(!(n%6))yield}
-    // the gear train under them: a growl and a whine that follow the same speed, and the grind of metal
-    let h1=0,h2=0,tw=0,l=0,b=0;for(let i=0;i<a.length;i++){const t=i/sr,u=Math.min(1,t/D),r=rate(u),p=pit(u),env=Math.min(1,t/.12)*(t>T-.06?Math.max(0,(T-t)/.06):1);
-      h1+=78*p/sr;h2+=(330*p+4*Math.sin(TAU*5.3*t))/sr;tw+=r/sr;const beat=.55+.45*Math.cos(TAU*tw),s1=(h1%1)*2-1,s2=Math.abs((h2%1)*4-2)-1,x=R()*2-1;l+=(s1-l)*.09;b+=((x-b)*(.05+.1*p));
-      a[i]+=env*(l*.34+s2*.045*(.6+.4*beat)+(b*.75)*beat*.55);if(!(i%3000))yield}
-    // the plates knock as they start to move
-    for(const u of up?[.05,.38,.72]:[.02,.3,.62])gbsHit(a,u*D,.75,[[72,1,.06],[205,.4,.04],[468,.25,.035],[930,.12,.02]],R,.3,.006)}
+function*gbsMake(w){const sr=GBS.sr,R=gbsRnd(w==='open'?7:w==='close'?19:31),lock=w==='lock',T=lock?.9:w==='open'?GBX.openT/.8+.1:GBX.closeT/.8+.1,D=w==='open'?GBX.openT:GBX.closeT,a=new Float32Array(Math.floor(T*sr));
+  if(lock){// the latch: a deep knock, the plates ringing, and the bolt a moment later
+    gbsHit(a,0,1,[[44,1,.12],[78,.7,.08],[176,.35,.08],[287,.2,.09],[455,.12,.07],[840,.07,.03]],R,.4,.014);gbsHit(a,.1,.55,[[104,.8,.04],[372,.36,.04],[715,.22,.022],[1260,.12,.012]],R,.4,.006)}
+  else{const up=w==='close',sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+    // the motor's note (Hz). Opening: kicks up, holds, and runs down as the wings come to rest. Closing: winds up steadily, then lets go
+    const hz=u=>up?46+66*Math.pow(sm(u/.93),.8)-22*sm((u-.93)/.07):44+74*sm(u/.13)-14*sm((u-.13)/.5)-46*sm((u-.6)/.4),load=u=>up?.6+.4*sm(u/.85):1-.35*sm((u-.65)/.35);
+    let p1=0,p2=.31,p3=0,tw=0,y1=0,y2=0,z1=0,z2=0,wob=0;
+    for(let i=0;i<a.length;i++){const t=i/sr,u=Math.min(1,t/D);if(!(i%64))wob+=((R()-.5)*.03-wob)*.06;const f=hz(u)*(1+wob+.006*Math.sin(TAU*6.1*t)),g=load(u)*Math.min(1,t/.07)*(t>T-.08?Math.max(0,(T-t)/.08):1);
+      p1+=f/sr;p2+=f*1.011/sr;p3+=f*6.02/sr;tw+=f/5/sr;
+      // two motors a hair apart, through a resonant low-pass that opens with the pitch
+      const x=((p1%1)*2-1)*.6+((p2%1)*2-1)*.5+(p1%1<.5?.22:-.22),fc=Math.min(.35,2*Math.sin(Math.PI*f*7.5/sr));y2+=fc*y1;y1+=fc*(x-y2-.55*y1);
+      // the gear whine over them, soft, and the hydraulics' breath under them
+      const wh=Math.sin(TAU*p3)+.35*Math.sin(TAU*p3*2.01),ns=R()*2-1,fn=2*Math.sin(Math.PI*f*9/sr);z2+=fn*z1;z1+=fn*(ns-z2-.5*z1);
+      // the teeth, felt as a flutter in all of it
+      const tooth=.76+.24*Math.cos(TAU*tw);a[i]=g*tooth*(y2*.62+wh*.075+z1*.2);if(!(i%3000))yield}
+    // a trace of the ratchet, and the knocks as the wings let go and as they take up
+    for(let t=.05,n=0;t<D;n++){const u=t/D;gbsHit(a,t,.085*(n%2?.6:1),[[130+hz(u),.8,.016],[610,.4,.01],[1180,.2,.006]],R,.35,.003);t+=5/hz(u)*(2+(R()-.5)*.2);if(!(n%6))yield}
+    for(const[u,g]of up?[[.01,.5],[.5,.28]]:[[.005,.7],[.34,.3]])gbsHit(a,u*D,g,[[52,1,.09],[148,.45,.05],[330,.2,.04],[690,.1,.02]],R,.3,.008)}
   let m=0;for(const x of a)m=Math.max(m,Math.abs(x));for(let i=0;i<a.length;i++)a[i]/=m;return a}
 function gbsBuf(w){if(!GBS.b[w]){const a=gbsRun(w,1e9),b=AU.ctx.createBuffer(1,a.length,GBS.sr);b.copyToChannel(a,0);GBS.b[w]=b}return GBS.b[w]}
 // worked on for at most ms of this frame; the samples once they are done, else null
