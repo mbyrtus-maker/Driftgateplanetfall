@@ -1,6 +1,6 @@
 # A guest through the real galaxy server (pkit.py): a colony's troops go out and come back, and its supply route is set, from the
 # Company screen in flight, from a station's dock and landed at the colony (Matt, 22 Dec 2026: "There's a deploy troops to the
-# streets, but no withdraw troops from the streets"; src/persist/2018_colorders.js). Real button clicks on the guest's screen.
+# streets, but no withdraw troops from the streets"; src/persist/2021_colorders.js). Real button clicks on the guest's screen.
 #   python3 tools/tests/persist_colorders.py     (build the persistent copy first; DG_OUT=<folder> keeps screenshots)
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))

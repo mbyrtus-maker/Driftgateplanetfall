@@ -66,6 +66,17 @@ async def body(K):
   st=json.loads(await Hh("(()=>{const s=%s.st;return JSON.stringify([s.maxSpd/s.gb0.v,s.radius/s.gb0.r])})()"%RP));chk('open: x.76 speed, x1.2 size',abs(st[0]-.76)<.01 and abs(st[1]-1.2)<.01,st)
   s=await until(Hh,"stCt(%s,'gbopen')"%HP,lambda v:v>=1,4);chk('the storyline step counts',s>=1,s)
   await openup(False);v=json.loads(await until(G2,pup,lambda v:'"dis":true' in v));chk('closed again, a Medium Hauler again',v and v['cls']=='freighter',v)
+  # ---- rounds: a Huckster taken on after a hull with no machine gun starts full; key 1 swaps its pods and nose guns (2018_magload.js)
+  await Hh("(()=>{const P=%s;runAs('clipid1',()=>{devHull('corvette')});return 1})()"%HP);await K.wait(3000)
+  z=await Hh(HP+".ammo");await Hh("runAs('clipid1',()=>devHull('gbhuckster'))");await K.wait(3000)
+  chk('from a corvette (%s rounds), the Huckster has a full magazine'%z,z==0 and await G("S.player.ammo")==1200,[z,await G("S.player.ammo")])
+  await openup();await G("(()=>{window.__f={};const c=(k,n,a)=>{if(a>n)__f[k+(a-n)]=(__f[k+(a-n)]||0)+1};const o=fire,l=fireLaser;fire=function(e){const n=W.shots.length,r=o.apply(this,arguments);if(e===W.player)c('mg',n,W.shots.length);return r};fireLaser=function(e){const n=W.beams.length,r=l.apply(this,arguments);if(e===W.player)c('las',n,W.beams.length);return r};return 1})()")
+  got=[]
+  for i in range(2):
+    await G("(()=>{__f={};return 1})()");await K.C.bring_to_front();await K.C.keyboard.down('Space');await K.wait(2000);await K.C.keyboard.up('Space');got.append(await G("Object.keys(__f).join()"));await key('Digit1');await K.wait(1500)
+  chk('Space fires the pods and, after 1, the nose lasers',sorted(got)==['las4','mg4'],got)
+  r=json.loads(await Hh("(()=>{const P=%s;P.ammo=700;P.gbTp=2;const r=shipRec(P),Q={cls:'corvette',tiers:{...P.tiers}};shipLoad(Q,r);return JSON.stringify([Q.ammo,Q.gbTp])})()"%HP));chk('a berthed ship keeps its own rounds and torpedoes',r==[700,2],r)
+  await openup(False)
   if '1' in PART:await K.ledger('before the guns')
   # ---- guns, open and closed
   for c in [] if '1' not in PART else os.environ.get('GB','gbcaltrop,gbwindlass,gblariat,gbhuckster,gbjackdaw,gbthistle').split(','):

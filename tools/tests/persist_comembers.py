@@ -85,7 +85,7 @@ async def body(K):
   K.check('the Officer sets the owner\'s market, and the log says so',r['s']==25 and 'changed a market' in r['log'][1],[r,await G2("coErr")])
   await G2("(()=>{netSend({t:'act',act:'cotr',arg:'out:5000',as:'clipid1'});return 1})()");await settle()
   K.check('the treasury stays the owner\'s: an Officer can\'t withdraw through it',await K.Hh("S.econ.treasury[S.pilots.clipid1.co.w]")==t0 and 'owner' in await G2("coErr"),await G2("coErr"))
-  # a colony's orders (2018_colorders.js): the Officer puts the owner's colony's troops out and withdraws them
+  # a colony's orders (2021_colorders.js): the Officer puts the owner's colony's troops out and withdraws them
   cid=await K.Hh("(()=>{let c;devLedger(()=>{c=coMake('player',Object.keys(PLANETS).find(s=>DEF[s]&&!coOf(s)&&pfSolid(s)),40,2,{food:300,trp:12})});c.pid='clipid1';c._own='player';return c.id})()")
   for o,q in(('on',1),('off',0)):
     await G2("(()=>{netSend({t:'act',act:'colo',arg:'%d|quell:%s',as:'clipid1'});return 1})()"%(cid,o));await settle()

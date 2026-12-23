@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'f4e217d143',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'c0c9db4904',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -56713,7 +56713,7 @@ const _cfv={x:0,y:0,z:0},_cfq3={x:0,y:0,z:0,w:1},_cfq4={x:0,y:0,z:0,w:1};
 //    (arrests, people fleeing);
 //  - they stand down by order, or by themselves when the store falls below 5 Troops (shipped out, sent to a war).
 // The powers do the same with their own colonies: troops out when one riots, back in once it is Content again.
-// On foot the troopers patrol the streets in the owner's colour while they are out; the bay is then empty. The colony card says it.
+// On foot the troopers stand and march in every district's streets in the owner's colour while they are out (ctrStreets); the bay is then empty. The colony card says it.
 // Nothing here moves a good or a credit. See "A colony's troop bay" in PLANETFALL_DESIGN.md.
 const CTR={min:5,loyUp:4,loyTo:30,pop:.005};
 function ctrTroops(c){return Math.floor((c&&c.store&&c.store.trp)||0)}
@@ -56753,11 +56753,34 @@ function ctrDress(H,P){const c=H.c,A=P.rooms&&P.rooms.admin;if(!c||!A||P.rooms.t
     if(!on)for(let k=0;k<2;k++)P.person({x:(x0+x1)/2-.6,z:z+(k?.55:-.55),yaw:Math.PI/2,sit:1,room:'tbay',role:'guard',cfx:1,cfxTint:tint})}
   const st=P.stn('tdesk',x1-1.6,(z0+z1)/2,0,x1-.4,(z0+z1)/2,'Troop bay desk',on?'the troops are in the streets: withdraw them':'deploy troops to stop a riot',{tab:'home',perm:'off'});P.prop('console',x1-.6,(z0+z1)/2,0,-Math.PI/2,{c:[1,.62,.2]});
   if(!mine)st.off='The troop bay answers to the colony\'s owner.';
-  P.sign((x0+x1)/2,Math.min(A.h-.6,3.4),z1-.2,'TROOP BAY',{t2:`${ctrTroops(c)} Troops · ${on?'deployed':'standing by'}`,room:'tbay'});
-  // deployed: troopers patrol the streets in pairs
-  if(on){const R=P.rooms.street||P.rooms.yard;if(R){const n=Math.min(8,Math.max(2,Math.floor(ctrTroops(c)/3)));for(let i=0;i<n;i++){const xa=i%2?R.x1-2.2:R.x0+2.2,za=R.z0+3+(i>>1)*3,zb=R.z1-3-(i>>1)*3;
-    for(const o of[-.45,.45])P.person({path:[[xa+o,za],[xa+o,zb]],sp:.7,ph:i*1.7,room:R.id,role:'guard',act:'walk',cfx:1,cfxTint:tint})}}}}
-{const D=CW_SITE.def,o=D.plan;D.plan=function(H){const P=o.apply(this,arguments);try{ctrDress(H,P)}catch(e){lrErr(e)}return P}}
+  P.sign((x0+x1)/2,Math.min(A.h-.6,3.4),z1-.2,'TROOP BAY',{t2:`${ctrTroops(c)} Troops · ${on?'deployed':'standing by'}`,room:'tbay'});}
+// ---- deployed: the troops are on the streets of every district (Matt, 22 Dec 2026: "The troops should actually be in the streets
+// as well"). Before, only the Spaceport district had any, a few pairs along the walls of a 90 m street; the Exchange district
+// and the Heights had none. Now each open-air room has squads marching its length and armed sentries in pairs along it, facing
+// the street, the first ones where you walk in; more of them the more Troops the colony has. They keep clear of stalls, benches,
+// doors, desks, barricades and each other.
+function ctrStreets(H,P){const c=H.c;if(!c||!c.quell)return;const n=ctrTroops(c),q=Math.min(4,Math.ceil(n/6)),tint=(()=>{try{return cfxSideC(c.owner)}catch(e){return[.6,.7,.8]}})(),
+    man=(R,o)=>P.person(Object.assign({y:R.y,room:R.id,role:'guard',cfx:1,ctr:1,cfxTint:tint},o));
+  const RS=Object.values(P.rooms).filter(R=>R.sky&&Math.min(R.x1-R.x0,R.z1-R.z0)>=6),FLAT={outline:1,rug:1,facade:1,alleyfill:1,catwalk:1,lamppost:1};
+  // nothing stands within r of the spot
+  const solid=(x,z,r,R)=>{if(x-r<R.x0||x+r>R.x1||z-r<R.z0||z+r>R.z1)return true;for(const s of P.sol)if(Math.abs((s[4]||0)-R.y)<3&&Math.abs(x-s[0])<s[2]+r&&Math.abs(z-s[1])<s[3]+r)return true;
+    for(const p of P.props){if(FLAT[p.k]||Math.abs(p.y-R.y)>=3)continue;
+      // (a garden bed is its whole rectangle: bushes stand in it)
+      if(p.k==='grass'?Math.abs(x-p.x)<(p.a&&p.a.w||4)/2+r&&Math.abs(z-p.z)<(p.a&&p.a.d||4)/2+r:hyp(x-p.x,z-p.z)<r+.7)return true}for(const S of P.stairs)if(x>S.x0-r&&x<S.x1+r&&z>Math.min(S.zf,S.zt)-r-1&&z<Math.max(S.zf,S.zt)+r+1)return true;
+    for(const k of P.kiosks)if(hyp(x-k[0],z-k[1])<r+.9)return true;for(const m of P.npc)if(!m.path&&Math.abs((m.y||0)-R.y)<3&&hyp(x-m.x,z-m.z)<r+.5)return true;return false};
+  const post=(x,z,R)=>{if(solid(x,z,.35,R))return false;for(const s of P.st)if(Math.abs(s.y-R.y)<3&&hyp(x-s.x,z-s.z)<1.5)return false;for(const D of P.doors)if(hyp(x-D.x,z-D.z)<D.w/2+.8)return false;return true};
+  for(const R of RS){const lz=R.z1-R.z0>=R.x1-R.x0,len=lz?R.z1-R.z0:R.x1-R.x0,wid=lz?R.x1-R.x0:R.z1-R.z0,xm=(R.x0+R.x1)/2,zm=(R.z0+R.z1)/2,A=(u,v)=>lz?[xm+v,R.z0+u]:[R.x0+u,zm+v];
+    // squads: the longest clear lanes along the room, well apart, four troopers two abreast on each
+    // (a lane people already walk along is taken last)
+    const busy=v=>P.npc.some(m=>{if(!m.path||m.ctr||m.room!==R.id)return false;for(let i=1;i<m.path.length;i++){const a=m.path[i-1],b=m.path[i],du=lz?b[1]-a[1]:b[0]-a[0],dv=lz?b[0]-a[0]:b[1]-a[1];if(Math.abs(du)>Math.abs(dv)*3&&Math.abs((lz?(a[0]+b[0])/2-xm:(a[1]+b[1])/2-zm)-v)<1.3)return true}return false});
+    const L=[];for(let v=-wid/2+1.6;v<=wid/2-1.6;v+=.7){let a=1.5,best=null;for(let u=1.5;u<=len-1.4;u+=.5){const p=A(u,v);if(solid(p[0],p[1],.75,R)||u+.5>len-1.4){if(!best||u-a>best[1]-best[0])best=[a,u-.5];a=u+.5}}
+      if(best&&best[1]-best[0]>=7)L.push({v,a:best[0],b:best[1],l:best[1]-best[0]-Math.abs(v)*.4-(busy(v)?12:0)})}
+    L.sort((a,b)=>b.l-a.l);const pick=[],small=wid<9,want=small?1:Math.min(3,1+Math.floor(len/45)+(q>=3?1:0));for(const l of L){if(pick.length>=want)break;if(pick.every(k=>Math.abs(k.v-l.v)>=2.4||l.a>k.b+2||k.a>l.b+2))pick.push(l)}
+    pick.forEach((l,i)=>{const sp=.8;for(let k=0;k<(small?2:4);k++){const o=k%2?.45:-.45,a=A(l.a,l.v+o),b=A(l.b,l.v+o);man(R,{path:[a,b],sp,ph:i*3.1+R.x0-(k>>1)*1.3/7,act:'walk'})}});
+    // sentries: pairs on both sides, from the near end on, looking across the street
+    const gap=Math.max(7,15-q*1.6),e=wid/2-1.9,most=Math.min(4+q*3,Math.round(len*wid/26));let m=0;for(let u=Math.min(5,len*.2);u<len-2;u+=gap)for(const s of[-1,1])for(const d of[0,1.2]){for(const k of[0,.8,1.6,-.8]){const p=A(u+d+(s>0?gap*.4:0),s*(e-k));if(m<most&&post(p[0],p[1],R)){man(R,{x:p[0],z:p[1],yaw:lz?-s*Math.PI/2:s>0?Math.PI:0,act:'still'});m++;break}}}}
+  const R=RS[0];if(R)P.sign((R.x0+R.x1)/2,4.4,R.z0+Math.min(14,(R.z1-R.z0)*.3),'Troops deployed',{t2:`${n} Troops on the streets of ${c.name}`,big:1,far:60,col:'#e0b28a',room:R.id})}
+{const D=CW_SITE.def,o=D.plan;D.plan=function(H){const P=o.apply(this,arguments);try{ctrDress(H,P)}catch(e){lrErr(e)}try{ctrStreets(H,P)}catch(e){lrErr(e)}return P}}
 {const D=CW_SITE.def,o=D.key;D.key=function(H){let k=o.apply(this,arguments);try{if(H.c)k+='|tb'+(H.c.quell?1:0)+Math.min(4,Math.ceil(ctrTroops(H.c)/6))}catch(e){}return k}}
 
 // ============================================================ The AI pilot flies your corvette and your capitals (Matt, 16 Dec 2026)
@@ -59243,11 +59266,40 @@ function gbStep(dt){for(const e of W.ents){if(e.type!=='ship'||!e.alive)continue
     else if(e.rp&&!NET.cl){const u=MP.inp[e.rp];e.gbo=!!(u&&u.gb)&&!e.landed&&!e.inJump}
     const t0=gbK(e),t=e.gbo?Math.min(1,t0+dt/GBX.openT):Math.max(0,t0-dt/GBX.closeT);e.gbk=t;if(!e.gbDis)gbStat(e,k);
     if(e.gbHcd>0)e.gbHcd-=dt;
-    // the servos: heard as it starts, a clunk as it locks
+    // the servos: heard as it starts, a latch as it locks
+    if(!MUTE&&!GBS.b.lock&&auOK())gbsReady();
     if(!MUTE&&e.gbo!==!!e._gbWas){e._gbWas=!!e.gbo;if(t>0&&t<1||e.gbo)gbSnd(e,'go')}if(!MUTE&&t!==t0&&(t===1||t===0))gbSnd(e,'lock');
     // the server: a Huckster changing between hauler and gunboat is sent whole, at once
     if(e.rp&&!NET.cl&&k==='huckster'){const d=gbHidden(e);if(e._gbHid!==undefined&&e._gbHid!==d)for(const c of readyCl())if(c.known)c.known.delete('p_'+e.rp);e._gbHid=d}}}
-function gbSnd(e,w){const v=e===W.player?.8:(typeof vAt==='function'?vAt(e)*.6:.3);if(!(v>.03)||!AU||!AU.ctx)return;try{if(w==='go'){rumble(180,1.6,.07*v,.8,60);thump(90,130,1.2,.05*v,'sawtooth')}else{thump(110,45,.18,.16*v);rumble(600,.09,.08*v,1.2,200)}}catch(err){}}
+// The servo's sound (Matt, 23 Dec 2026: "the sound effect for battle formation just sounds like a flat ping. Needs to sound like
+// mechanical unwinding or winding if going back"). Opening runs a ratchet down: teeth fast, then slower and lower, over a falling
+// gear whine. Closing winds it back up: slow teeth gathering speed and pitch. Either way it ends in the latch as the parts lock.
+// The three sounds are made once, 1.5 ms a frame, when a gunboat is first in view (so the first K has them ready and no frame stalls).
+const GBS={sr:32000,b:{},g:{},rate:{caltrop:1,lariat:.97,jackdaw:.94,huckster:.92,windlass:.88,thistle:.8}};
+function gbsRnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+// one struck piece of metal added at time t0: partials [Hz, share, decay s], and a grain of noise
+function gbsHit(a,t0,g,L,R,ns,nd){const sr=GBS.sr,i0=Math.floor(t0*sr);for(const[f,k,d]of L){const n=Math.min(a.length-i0,Math.floor(d*6*sr)),w=TAU*f/sr,q=Math.exp(-1/(d*sr));let e=g*k;for(let i=0;i<n;i++){a[i0+i]+=e*Math.sin(w*i)*Math.min(1,i/12);e*=q}}
+  if(ns){const n=Math.min(a.length-i0,Math.floor(nd*6*sr)),q=Math.exp(-1/(nd*sr));let e=g*ns,p=0;for(let i=0;i<n;i++){const x=R()*2-1;a[i0+i]+=e*(x-p*.6);p=x;e*=q}}}
+function*gbsMake(w){const sr=GBS.sr,R=gbsRnd(w==='open'?7:w==='close'?19:31),lock=w==='lock',T=lock?.75:w==='open'?GBX.openT/.8+.1:GBX.closeT/.8+.1,D=w==='open'?GBX.openT:GBX.closeT,a=new Float32Array(Math.floor(T*sr));
+  if(lock){// the latch: a heavy knock, the plates ringing, and the bolt a moment later
+    gbsHit(a,0,1,[[58,1,.09],[96,.6,.06],[236,.35,.07],[391,.22,.09],[612,.14,.07],[1130,.1,.03]],R,.5,.012);gbsHit(a,.085,.6,[[142,.8,.03],[517,.4,.035],[983,.3,.02],[1740,.2,.012]],R,.5,.005);gbsHit(a,.17,.22,[[166,.7,.03],[640,.4,.03],[1490,.3,.012]],R,.4,.004)}
+  else{const up=w==='close',at=u=>up?1-u:u,rate=u=>9+31*Math.pow(1-at(u),1.6),pit=u=>.62+.62*(1-at(u));   // teeth a second; pitch
+    // the teeth
+    for(let t=.02,n=0;t<T-.03;n++){const u=Math.min(1,t/D),p=pit(u)*(1+(R()-.5)*.05),g=(n%2?.62:1)*(.8+.3*R())*(.75+.35*at(u));gbsHit(a,t,g*.62,[[188*p,.7,.014],[870*p,.5,.012],[1460*p,.42,.009],[2310*p,.22,.006]],R,.55,.0028);t+=(1+(R()-.5)*.12)/rate(u);if(!(n%6))yield}
+    // the gear train under them: a growl and a whine that follow the same speed, and the grind of metal
+    let h1=0,h2=0,tw=0,l=0,b=0;for(let i=0;i<a.length;i++){const t=i/sr,u=Math.min(1,t/D),r=rate(u),p=pit(u),env=Math.min(1,t/.12)*(t>T-.06?Math.max(0,(T-t)/.06):1);
+      h1+=78*p/sr;h2+=(330*p+4*Math.sin(TAU*5.3*t))/sr;tw+=r/sr;const beat=.55+.45*Math.cos(TAU*tw),s1=(h1%1)*2-1,s2=Math.abs((h2%1)*4-2)-1,x=R()*2-1;l+=(s1-l)*.09;b+=((x-b)*(.05+.1*p));
+      a[i]+=env*(l*.34+s2*.045*(.6+.4*beat)+(b*.75)*beat*.55);if(!(i%3000))yield}
+    // the plates knock as they start to move
+    for(const u of up?[.05,.38,.72]:[.02,.3,.62])gbsHit(a,u*D,.75,[[72,1,.06],[205,.4,.04],[468,.25,.035],[930,.12,.02]],R,.3,.006)}
+  let m=0;for(const x of a)m=Math.max(m,Math.abs(x));for(let i=0;i<a.length;i++)a[i]/=m;return a}
+function gbsBuf(w){if(!GBS.b[w]){const a=gbsRun(w,1e9),b=AU.ctx.createBuffer(1,a.length,GBS.sr);b.copyToChannel(a,0);GBS.b[w]=b}return GBS.b[w]}
+// worked on for at most ms of this frame; the samples once they are done, else null
+function gbsRun(w,ms){const g=GBS.g[w]||(GBS.g[w]=gbsMake(w)),t=performance.now();for(;;){const r=g.next();if(r.done){GBS.g[w]={next:()=>r};return r.value}if(performance.now()-t>ms)return null}}
+function gbsReady(){for(const w of['open','close','lock'])if(!GBS.b[w]){if(gbsRun(w,1.5))gbsBuf(w);return}}
+function gbsStop(e){const n=e._gbAu;if(!n)return;e._gbAu=null;try{const t=AU.ctx.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.v,t);n.g.gain.linearRampToValueAtTime(0,t+.05);n.s.stop(t+.07)}catch(x){}}
+function gbSnd(e,w){gbsStop(e);const v=e===W.player?1:(typeof vAt==='function'?vAt(e)*.75:.3);if(!(v>.03)||!auOK()||!AU.on.sfx)return;try{const c=AU.ctx,t=c.currentTime,k=w==='lock'?'lock':e.gbo?'open':'close',s=c.createBufferSource(),g=c.createGain(),r=GBS.rate[gbOf(e)]||1,done=k==='open'?gbK(e)*GBX.openT:k==='close'?(1-gbK(e))*GBX.closeT:0;
+    s.buffer=gbsBuf(k);s.playbackRate.value=r;const vol=v*(k==='lock'?.3:.2);g.gain.setValueAtTime(vol,t);s.connect(g);g.connect(AU.sfx);s.start(t,Math.min(done*r,s.buffer.duration-.05));if(k!=='lock')e._gbAu={s,g,v:vol}}catch(err){gbErr(err)}}
 {WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(W&&W.ents)gbStep(dt)}catch(err){gbErr(err)}return r},'1976_gbform')}
 // no afterburner while any of it is open
 {const o=playerUpdate;playerUpdate=function(){const p=W&&W.player;if(p&&gbK(p)>0&&gbOf(p)&&(keys.ShiftLeft||keys.ShiftRight||touch.boost)){p.bLock=true;if(p.gbo&&W.t-(p._gbB||-9)>4){p._gbB=W.t;flash(`No afterburner in battle formation. ${kb('stealth')} closes it.`,true)}}return o.apply(this,arguments)}}
@@ -60360,6 +60412,18 @@ function ecsWreck(t){const s=S.sectors[t.sector];if(!s||t.queen||t.chrys||WORLDS
 // ---- the overseer hires a Salvage ship crew
 {const o=ovHireCls;ovHireCls=function(P,R){try{if((R.crew||[]).length&&!R.crew.some(c=>c.cls==='salvor')&&(S.econ.treasury[P.co&&P.co.w]||0)>=hullPrice('salvor')*ECS.ovK&&hullRatingOK(P,'salvor')&&svrFind(R.pid||'me',R.sid,SVR.crewHops,0))return'salvor'}catch(e){}return o.apply(this,arguments)}}
 
+//@src persist/2018_magload.js
+// ============================================================ a ship's own magazine (Matt, 23 Dec 2026; persistent galaxy only)
+// "in battle formation my other guns aren't firing just the nose guns ... The Huckster". Rounds were counted on the pilot, not the
+// ship: flying a hull with no machine gun (a corvette above all) set them to 0, and the next ship started with 0, so the Huckster's
+// pod guns never fired while its lasers did. Mining charges went the same way.
+//  - A ship you change to by any road (bought, a fresh starter, a new hull after a loss) has a full magazine and charge rack.
+//  - A berthed ship keeps the rounds, charges and torpedoes it went in with, so swapping ships refills nothing.
+//  - A pilot already sitting in a gunboat with an empty magazine from this has it filled once.
+{const o=shipRec;shipRec=function(P){const r=o.apply(this,arguments);if(r&&P){if(P.magC===P.cls){r.ammo=P.ammo;r.blN=P.blN}if(P.gbTp!=null&&P.gbTpC===P.cls)r.gbTp=P.gbTp}return r}}
+{const o=shipLoad;shipLoad=function(P,r){const x=o.apply(this,arguments);if(P&&r){P.ammo=r.ammo==null?null:r.ammo;P.blN=r.blN==null?null:r.blN;P.magC=P.cls;if(gbSpec(P.cls)){P.gbTp=r.gbTp==null?null:r.gbTp;P.gbTpC=P.cls}}return x}}
+{const o=magTick;magTick=function(P){if(P&&P.tiers&&P.cls&&P.magC!==P.cls){if(P.magC!==undefined||(gbSpec(P.cls)&&!P.ammo)){P.ammo=null;P.blN=null}P.magC=P.cls}return o.apply(this,arguments)}}
+
 // ============================================================ A colony's orders from anywhere: troops out and back, its supply route (Matt, 22 Dec 2026; persistent galaxy only)
 // Matt: "There's a deploy troops to the streets, but no withdraw troops from the streets". The colony card's buttons (the troop
 // bay's, 1802_coltroops.js, and the supply route's, 448_colonies.js) sent 'col' with no colony in it, and the server took the
@@ -60378,7 +60442,7 @@ DOCK_ACT.on(['colo'],o=>function(act,arg){if(act!=='colo')return o.apply(this,ar
   if(!/^(quell:|src:|hrs:|off$)/.test(k))return;
   // coAct reads the colony from the pilot's landing: this one, for the length of the order
   const had='colId'in P,was=P.colId;P.colId=c.id;try{coAct(k)}finally{if(had)P.colId=was;else delete P.colId}
-  if(k.startsWith('hrs:')&&!dockErr)dockErr=`✓ ${c.name}: supply route keeps ${k.slice(4)} hours in stock.`},'2018_colorders');
+  if(k.startsWith('hrs:')&&!dockErr)dockErr=`✓ ${c.name}: supply route keeps ${k.slice(4)} hours in stock.`},'2021_colorders');
 CO_REMOTE.add('colo');CMO_ACTS.add('colo');CMO_WORD.colo='gave a colony its orders';
 {const o=coClick;coClick=function(act,arg){if(act!=='colo')return o.apply(this,arguments);
   if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}

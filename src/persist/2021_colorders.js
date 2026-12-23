@@ -16,7 +16,7 @@ DOCK_ACT.on(['colo'],o=>function(act,arg){if(act!=='colo')return o.apply(this,ar
   if(!/^(quell:|src:|hrs:|off$)/.test(k))return;
   // coAct reads the colony from the pilot's landing: this one, for the length of the order
   const had='colId'in P,was=P.colId;P.colId=c.id;try{coAct(k)}finally{if(had)P.colId=was;else delete P.colId}
-  if(k.startsWith('hrs:')&&!dockErr)dockErr=`✓ ${c.name}: supply route keeps ${k.slice(4)} hours in stock.`},'2018_colorders');
+  if(k.startsWith('hrs:')&&!dockErr)dockErr=`✓ ${c.name}: supply route keeps ${k.slice(4)} hours in stock.`},'2021_colorders');
 CO_REMOTE.add('colo');CMO_ACTS.add('colo');CMO_WORD.colo='gave a colony its orders';
 {const o=coClick;coClick=function(act,arg){if(act!=='colo')return o.apply(this,arguments);
   if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}

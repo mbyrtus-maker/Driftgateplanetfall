@@ -10717,6 +10717,7 @@ Matt: "Troop bay next to [the] administrator's offices, two guards outside. You 
 - while out: loyalty +4 an hour up to 30 (troops end a riot, they don't make people content), the breakaway clock stands still, and 0.5% of its people are lost each hour they stay out;
 - they stand down by order, or by themselves under 5 Troops; the powers put theirs out when a colony riots and bring them in once it is Content;
 - on foot, troopers in the owner's colour patrol the street in pairs while out, and the bay's benches are empty.
+  *Superseded: see "Deployed troops stand in the streets of every district" (22 Dec 2026).*
 Test: `tools/tests/persist_colfeel.py` (with the raids).
 
 ### The corvette's bridge table: a live sector screen (16 Dec 2026)
@@ -11296,10 +11297,23 @@ Matt: "These will be built by AI and utilized by AI as well I hope?" They weren'
 - Independent pilots don't fly these ships, and the Unbound and the Brood have none (by design).
 - Tests: `tools/tests/persist_ecslip.py` (new, gives the powers nothing), `persist_mbarge.py` PART 3 (failed one run in eight: the crew barge had not parked; cause not traced). `persist_overseer.py` had been stopped at the start page by the no-solo rule since 20 Dec; it launches again, and three of its checks are out of date with later rules (brand parts, pressed claims, the flip contract), failing the same without this change; a fourth, the plate order, passes or fails by galaxy.
 
+### A ship's own magazine, and the gunboats' winding sound (Matt, 23 Dec 2026; persistent galaxy only)
+- **"in battle formation my other guns aren't firing just the nose guns" (the Huckster):** machine gun rounds were counted on the
+  pilot, so flying a hull with no machine gun (a corvette) set them to 0 and the next ship started empty; only the nose lasers fired.
+  `src/persist/2018_magload.js`: a ship you change to starts with a full magazine and charge rack, a berthed ship keeps the rounds,
+  charges and torpedoes it went in with, and a pilot already in a gunboat with an empty magazine is filled once. Applies to every hull.
+- **"just sounds like a flat ping. Needs to sound like mechanical unwinding or winding if going back":** opening now runs a ratchet
+  down over a falling gear whine; closing winds it back up; both end in a latch. Each gunboat has its own pitch. Synthesised in
+  `src/persist/1976_gbform.js` (`GBS`, `gbsMake`), 1.5 ms a frame, before the first K.
+
 ### A colony's orders work from anywhere, and landed pilots see their colony (Matt, 22 Dec 2026; persistent copy only)
 Matt: "There's a deploy troops to the streets, but no withdraw troops from the streets". Found on the server path:
 - The colony card's buttons for the troop bay and the supply route named no colony, and the server took it from the pilot's landing pad. On the Company screen (Holdings) they did nothing at all, so the troops never went out and the card never changed to its other button. The same fault as the world role buttons (`1175_corole.js`).
 - Landed at a colony, a pilot on the server never saw the colony's card, only "its own business is run from the host's game" and the hotel (`607_hotel.js`, from before `1023_surfacts.js` let the server take orders there).
 
-Now (`src/persist/2018_colorders.js`): each button carries its colony's id (action `colo`), works on the Company screen, in every dock and in flight, and says what came of it; a company Officer sends it as the owner. Landed at the spaceport, every pilot gets the colony's full card (needs and selling to it, supply route, tax, roles, domes, troops). The troop bay (`1802_coltroops.js`) always shows both **Deploy troops to the streets** and **Withdraw troops from the streets**, the one that doesn't apply greyed out. No rule or number changed.
+Now (`src/persist/2021_colorders.js`): each button carries its colony's id (action `colo`), works on the Company screen, in every dock and in flight, and says what came of it; a company Officer sends it as the owner. Landed at the spaceport, every pilot gets the colony's full card (needs and selling to it, supply route, tax, roles, domes, troops). The troop bay (`1802_coltroops.js`) always shows both **Deploy troops to the streets** and **Withdraw troops from the streets**, the one that doesn't apply greyed out. No rule or number changed.
 Test: `tools/tests/persist_colorders.py` (real clicks in the four places), an Officer's order in `persist_comembers.py`.
+
+### Deployed troops stand in the streets of every district (Matt, 22 Dec 2026; persistent copy only)
+Matt: "The troops should actually be in the streets as well". Only the Spaceport district had any, up to 8 pairs along the walls of a 90 m street, easily missed; a City's Exchange district and a Metropolis's Heights had none. Now (`ctrStreets` in `src/persist/1802_coltroops.js`) every open-air room of every district has squads of four marching its length (two on a narrow terrace) and armed sentries in pairs along both sides, the first where you walk in, under a "Troops deployed" sign. With 20 Troops: 20 on an Outpost's yard, 48 in the Spaceport district, 24 at the Exchange, 57 on the Heights; fewer with fewer Troops. They keep clear of stalls, benches, garden beds, doors, desks and barricades, and off the lanes people walk where they can. They appear and leave when the order is given. Looks only: no number changed.
+Test: `tools/tests/persist_coltroops.py` (Outpost, Town, Metropolis; `DG_OUT` for pictures).
