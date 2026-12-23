@@ -311,4 +311,5 @@
 2048_torpmake.js
 2051_xpdrintel.js
 2054_ceoships.js
-2057_pvp.js
+2057_outlawgate.js
+2060_pvp.js

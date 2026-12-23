@@ -1,4 +1,4 @@
-# Pilots can shoot each other unless they share a company or faction (2057_pvp.js; Matt, 23 Dec 2026). Two contractor guests on the
+# Pilots can shoot each other unless they share a company or faction (2060_pvp.js; Matt, 23 Dec 2026). Two contractor guests on the
 # real galaxy server, 350 m apart, one facing the other. A's real guns (its fire key, through the link) hit B; hits 1 and 2 are a
 # warning, the 3rd makes the two hostile, and each can then lock the other, T finds them, missiles, swarms and lasers land; AI
 # gunners and guard drones join only then. In one company, one declared faction or one power's service nothing hurts. A pilot shot

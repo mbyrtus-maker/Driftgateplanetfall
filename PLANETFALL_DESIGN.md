@@ -11545,5 +11545,23 @@ Read as: any two pilots can shoot each other **unless** they share a company or 
   the after action report names who did it. Docked pilots can't be hit. Company crews, capitals and stations don't join in.
 - **On screen:** a hostile pilot has red brackets, a red row in Contacts and "hostile pilot" in the target panel; any pilot you may
   shoot shows the gun lead when targeted.
-- `src/persist/2057_pvp.js`; test `tools/tests/persist_pvp.py` (two guests on the galaxy server). No storyline step: it needs a second
+- `src/persist/2060_pvp.js`; test `tools/tests/persist_pvp.py` (two guests on the galaxy server). No storyline step: it needs a second
   pilot, and the story shouldn't send pilots at each other.
+
+### A warrant's target stays gone when it jumps, and fights when you come close (Matt, 23 Dec 2026; persistent copy only)
+Matt: "Alex took a warrant job for Vesna Kroll he appeared to jump systems then teleported back into the system we were in and
+killed Alex." and "Target of warrant keeps running when Alex gets close". Vesna Kroll is a wanted outlaw (a Warlord under Ostrova's
+letter of marque), not a maker's CEO, so PR 378 has no part in it.
+- **The teleport.** An outlaw's place moved only on its spree's timetable (`922_outlaws.js`). When its ship jumped out by itself,
+  the timetable still had it in the system, so within 10 s a new ship appeared there with full hull and a full wing. Reproduced on
+  `main` through the galaxy server with two pilots.
+- **The running.** An outlaw went for a warrant holder only for 300 s after its ship was made. A pilot who came up later, and stood
+  neutral with the flag it flies (Alex with Ostrova), was nobody to it: after 150 s with nobody to shoot it left for a gate, right
+  past the pilot. The teleport then brought it back, over and over. Reproduced the same way.
+- **Now** (`src/persist/2057_outlawgate.js`): the gate its ship leaves by is where it goes. It keeps its damage and losses until it
+  is home, takes the gates on its route, docks at its own station or hulk and sets out from there. Pilots in the system are told
+  where it jumped. It turns on a warrant holder (a Cutthroat or a Duelist: any pilot) within 5 km for as long as they are near, even
+  on its way to a gate, and its timetable waits for the fight.
+- **Who runs.** Losing its wing, or a cautious leader of the power whose flag it flies, no longer sends an outlaw home. Only a Turncoat
+  breaks off, below 60% hull; it runs home gate by gate and can be chased.
+- Test: `tools/tests/persist_outlawgate.py` (two guests through the real galaxy server). No storyline step: nothing new to do.
