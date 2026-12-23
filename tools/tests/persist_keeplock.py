@@ -1,5 +1,5 @@
 # A target stays targeted and locked while you fight it (Matt, 23 Dec 2026: "Targeted a pirate started shooting, got the message he
-# wasn't locked and I couldn't get the machine gun lead indicator or more missiles to fire."; src/persist/2057_keeplock.js).
+# wasn't locked and I couldn't get the machine gun lead indicator or more missiles to fire."; src/persist/2063_keeplock.js).
 # A pirate the guest has locked breaks off (its role changes to 'flee'), then changes class: the guest keeps the same target, the
 # lock and the lead marker, and a missile fired then flies at it. An outlaw under Halcyon's flag gets the lead marker too.
 #   python3 tools/tests/persist_keeplock.py $PWD/test/index.html     (faked link; DG_PERSIST=1 for the real galaxy server)
@@ -64,5 +64,23 @@ async def body(K):
   K.check('Contacts lists it as hostile',c['h'],c)
   g=await HJ("(()=>{const e=MP.rp.clipid1,m=window._kl,w=worldOf(e);return JSON.stringify(inW(w,()=>({o:runAs('clipid1',()=>cvFoe(e,m)),side:runAs('clipid1',()=>hostE('player',{side:'halcyon',type:'ship'}))})))})()")
   K.check('its corvette gunners would fire on the outlaw, not on Halcyon',g['o'] and not g['side'],g)
+  # a missile at a ship that isn't hostile: it locks, says so, and the launch turns it hostile; its owner's flag, crews and mates
+  await K.Hh("(()=>{const m=window._kl;for(const x of(m.grp?m.grp.members:[m]))x.alive=false;window._klC.st='dead';window._kr=Object.keys(NEIGH).find(k=>!S.stations[k]&&k!==S.pilots.clipid1.sector);return 1})()")
+  for kind,mk in (('an independent',"m=makeNPC('patrol','neutral','interceptor',1,{});m.indId=(indAll()[0]||{id:'x'}).id;"),('a Halcyon patrol',"m=makeNPC('patrol','halcyon','interceptor',1,{});"),("another company's crew","S.stations[window._kr]={pid:'otherpid',owner:'player',kind:'depot',crew:[]};m=makeNPC('crew','halcyon','interceptor',1,{});m.side='player';m.crewR=window._kr;")):
+    r=await HJ("(()=>{const P=S.pilots.clipid1,e=MP.rp.clipid1,w=worldOf(e);P.aggro={};P.stand.halcyon=0;P.rack=4;let m;inW(w,()=>{"+mk+SPAWN+"W.ents.push(m)});m.ai.frz=1;return JSON.stringify({nid:m.id})})()")
+    await K.wait(2500);s=await lockon(r['nid'])
+    f=await GJ("(()=>JSON.stringify({foe:hfMineFoe(W.tgt.ref),host:hostile('player',W.tgt.ref.side)}))()")
+    K.check(kind+': a missile locks though it is not hostile, with the gun lead',s['locked'] and s['lead']>0 and not f['foe'] and not f['host'],[s,f])
+    await K.G("(()=>{W.mslCd=0;S.player.rack=4;fireMissile();return 1})()");await K.wait(2500)
+    h=await HJ("(()=>{const P=S.pilots.clipid1;return JSON.stringify({foe:hfFoe(window._kl,'clipid1'),stand:P.stand.halcyon,aggro:hfAggroOf(P)})})()")
+    f=await GJ("(()=>{hudUpdate();return JSON.stringify({foe:!!W.tgt&&(hfMineFoe(W.tgt.ref)||hostile('player',W.tgt.ref.side)),panel:$('hTgt').textContent.slice(0,90)})})()")
+    K.check(kind+': one missile fired and it is hostile, on the server and on screen',h['foe'] and f['foe'] and 'hostile' in f['panel'] and list(h['aggro'])==(['halcyon'] if 'Halcyon' in kind else []),[h,f])
+    await K.Hh("(()=>{window._kl.alive=false;delete S.stations[window._kr];return 1})()")
+  # my own crew: no lock on screen, and the server refuses a launch
+  r=await HJ("(()=>{const P=S.pilots.clipid1,e=MP.rp.clipid1,w=worldOf(e);P.aggro={};P.rack=4;let m;inW(w,()=>{S.stations[window._kr]={pid:'clipid1',owner:'player',kind:'depot',crew:[]};m=makeNPC('crew','halcyon','interceptor',1,{});m.side='player';m.crewR=window._kr;"+SPAWN+"W.ents.push(m)});m.ai.frz=1;return JSON.stringify({nid:m.id})})()")
+  await K.wait(2500);await K.Hh("window._fired=0");g=await GJ(f"(()=>{{const t=W.ents.find(x=>x.id=={json.dumps(r['nid'])});W.tgt=t?{{kind:'ship',ref:t}}:null;const l=!!lockable(W.tgt);netSend({{t:'msl',tg:t&&t.id,k:'m',n:1}});return JSON.stringify({{have:!!t,l}})}})()")
+  await K.wait(1500);h=await HJ("(()=>JSON.stringify({foe:hfFoe(window._kl,'clipid1'),fired:window._fired}))()")
+  K.check('my own crew: no lock, and the server refuses the launch',g['have'] and not g['l'] and not h['foe'] and h['fired']==0,[g,h])
+  await K.Hh("(()=>{delete S.stations[window._kr];return 1})()")
   await K.Hh("(()=>{clearInterval(window._hold);window._kl.alive=false;window._klC.st='dead';S.ledger0=ledger();return 1})()")
 run(body,gcls='interceptor',gfac='varkesh',gport='ew')
