@@ -11304,3 +11304,14 @@ Matt: "These will be built by AI and utilized by AI as well I hope?" They weren'
 - **"just sounds like a flat ping. Needs to sound like mechanical unwinding or winding if going back":** opening now runs a ratchet
   down over a falling gear whine; closing winds it back up; both end in a latch. Each gunboat has its own pitch. Synthesised in
   `src/persist/1976_gbform.js` (`GBS`, `gbsMake`), 1.5 ms a frame, before the first K.
+
+### Every ship has its own hangar bay, and Depots have two (Matt, 23 Dec 2026)
+Matt, with a picture of a wall with a corvette through it: "Its about the corvette bleeding through the walls, while its berthed", then "Also each bay should be unique and able to see from the walk around. Depots should probably start with two bays."
+
+- **The cause:** the Station hangar wing's Second deck (`685_depotroom.js`) was sized by the last two crews' ships. A Mining Barge is 225 m across, so on his Station the deck grew to x 38..273, z -477..-65, over the hangar (x ±82, z -202..0), and its west wall cut through the stored corvette. Reproduced on his save.
+- **Inside** (`src/persist/2021_hangarbays.js`): Bay 1 is the hangar, for the ship you fly. Each stored ship has a walled bay beside it: Bay 2 to the west, Bay 3 to the east, and on outward. A bay is as wide and tall as its ship needs. Bay 2 always stands: empty at your own base when nothing is stored, with a visiting hull at a public station. All stored ships show (it was three at most).
+- **Seen from the walk:** the walls between bays have a doorway 7 m wide and windows along the rest. Each bay has its own colour (floor, walls, lights, field), clutter, number, name and console (Ship, Shipyard).
+- **The Second deck** takes only crews' ships up to 38 m half-width and 35 m half-length, side by side, and never reaches the hangar. Bigger ones are named on its sign as moored outside.
+- **Outside** (`src/persist/2024_depotbay2.js`): all 18 player Depot models (six designs, three levels) had one docking bay; each now has two. Slim models, and those with modules all round, carry the second on a docking arm. Placed clear of the modules at level 3, turrets, rings and company signs. Stations already had two to five.
+- **Not changed:** how many ships you may store (`hgBerths`), the economy, saves and what is sent between pilots. Each screen still lays out its own pilot's ships; walking positions are sent by room (`1817_walkpeers.js`), so they still match.
+- **Test:** `tools/tests/persist_hangarbays.py`, through the real galaxy server: rooms never overlap and hulls stay in their rooms with a Mining Barge in the crews, every bay and console is reached on foot, and docking and launching work at the Depot's second bay.
