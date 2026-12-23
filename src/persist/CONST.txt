@@ -4,3 +4,6 @@
 # Matt, 22 Dec 2026: machine guns 1,200 m (was 1,035; rounds live longer, same speed), lasers 1,000 m (was 820). 1964_gunrange.js
 SHOT_SPD=1150,SHOT_TTL=.9, => SHOT_SPD=1150,SHOT_TTL=1200/1150,
 LASER_RANGE=820; => LASER_RANGE=1000;
+# Matt, 22 Dec 2026: a held beacon drops to neutral 4 hours after its 3-minute lock ends (was 2 minutes); the flip bonus and the pay a
+# minute follow the system's risk, so 1991_bcnpay.js sets those two per system
+const BCN_R=250,BCN_T=10,BCN_FLIP=250,BCN_RES=12,BCN_EVERY=60,BCN_RES_T=600,BCN_LOCK=180,BCN_FADE=120; => let BCN_FLIP=250,BCN_RES=12;const BCN_R=250,BCN_T=10,BCN_EVERY=60,BCN_RES_T=600,BCN_LOCK=180,BCN_FADE=14400;
