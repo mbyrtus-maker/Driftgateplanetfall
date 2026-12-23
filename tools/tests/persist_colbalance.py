@@ -42,11 +42,12 @@ async def body(K):
   chk('and stops when every gas is stocked',r['got2']==0 and 'stores full' in r['full'],r)
   # a base's own miners, out of view
   r=await HJ("""(()=>{const sid=SECTOR_DEFS.map(d=>d.id).find(id=>!S.stations[id]&&!WORLDS[id]&&!OUT_BY_SECTOR[id]&&canBuildIn(id,'player')&&S.sectors[id].ast.reduce((a,x)=>a+oreTotal(x),0)>2000);const P=S.pilots.clipid1;let R;
-    devLedger(()=>{R=depMake(P,sid,{x:0,y:0,z:3000},{frame:2},{plate:120,wire:40});R.pid='clipid1';for(const e of RAWS){R.stock[e]=150;R.sell[e]=150}});mrTick();for(let i=0;i<3;i++){const ro=S.mrs['S.'+sid];if(ro)ro.t=0;mrTick()}
-    const n=()=>RAWS.reduce((a,e)=>a+(R.stock[e]||0),0),out={work:mrWork('S.'+sid),n0:n()};S.ledger0=ledger();for(let i=0;i<60;i++)strategicTickBase();out.n1=n();
-    devLedger(()=>{R.stock.fe=150+500});const n2=n();for(let i=0;i<60;i++)strategicTickBase();out.over=n()-n2;out.m=invMass(R.stock);return JSON.stringify(out)})()""")
-  chk('reserves alone no longer stop the base\'s miners',r['work']>0 and r['n1']>r['n0'],r)
-  chk('400 t above the reserves still does',r['over']<=0,r)
+    devLedger(()=>{R=depMake(P,sid,{x:0,y:0,z:3000},{frame:2},{plate:150,wire:40});R.pid='clipid1';for(const e of RAWS){R.stock[e]=150;R.sell[e]=1e6}});mrTick();for(let i=0;i<3;i++){const ro=S.mrs['S.'+sid];if(ro)ro.t=0;mrTick()}
+    // ore cut from this system's rocks (its store also moves: the base makes goods and feeds its people from it)
+    const out={work:mrWork('S.'+sid)},o=extract;let q=0;extract=function(s){const g=o.apply(this,arguments);if(s===S.sectors[sid]&&arguments.length===2)for(const k in g)q+=g[k];return g};S.ledger0=ledger();
+    try{for(let i=0;i<60;i++)strategicTick();out.mined=q;q=0;for(let i=0;i<60;i++){devLedger(()=>{for(const e of RAWS)R.sell[e]=150;R.stock.fe=150+600});strategicTick()}out.over=q}finally{extract=o}return JSON.stringify(out)})()""")
+  chk('reserves alone no longer stop the base\'s miners',r['work']>0 and r['mined']>50,r)
+  chk('400 t above the reserves still does',r['over']==0,r)
   # the guest's own screen
   t=''
   for _ in range(20):
