@@ -9282,6 +9282,7 @@ be made. Laid-up crews: before ordering Alloy Plate the overseer or stand-in mak
 plate buy order while the store has plate). Choice made here: this runs for every queue whether the pilot is online or not (a
 queued project is the pilot's order to build it); the log line goes to the overseer's or stand-in's report when on duty, else
 to the pilot's feed. The ledger stays exact (recipes keep raw content). Test: `tools/tests/persist_ovfab.py` (galaxy server).
+*Superseded in part (23 Dec 2026): Siege Torpedoes are now made too; see "Siege Torpedoes are made at your own base".*
 
 ### Capital ships list their parts in Build & upgrade (12 Dec 2026)
 Matt: "In the station bulid and upgrade menu it would help if for the capital ships I knew what parts need to be made and whats ready." Persistent test copy only (`src/persist/1280_capparts.js`, checks in `tools/tests/persist_basebuild.py`).
@@ -11449,3 +11450,10 @@ Matt, after crews came in (see "Pilots crew a friend's corvette"): "Joined pilot
 - **How the deck is drawn on the crew's screen:** the server sends the crew the pilot's corvette fit (`cvcfit`: faction, `cvm`, the modules' options and loads). While the crew's screen moves the camera and draws, the corvette stands in for their own ship (`S.player` is a copy of the fit, `W.player` the corvette, `W.cvBr` the crew's walk), so the deck, its seats, crew figures, table and lights are the pilot's own. The crew's own ship stays put away aboard as before. Only the bridge deck: the crew don't climb to the upper deck.
 - **Walking positions** go through the server (`cvcw`, about 8 a second by the clock, not the frame time, so a slow frame rate never lets the others' copy go stale): the pilot sends only while crew are aboard; the server relays each walker to the rest of that corvette's people and forgets anyone silent for 1.5 s. Nothing is saved.
 - Tested with two pilots on the galaxy server: `tools/tests/persist_cvcrewwalk.py` (stand up, walk, each sees the other, F at the Payload Bay seat, the pilot's bridge names them, stand and sit back; ledger exact). The F key sent straight to the window reaches the game's own handler before the walk's, so `actPress` is wrapped too: while you walk it uses a station, never launches you.
+
+### Siege Torpedoes are made at your own base (Matt, 23 Dec 2026; persistent test copy only)
+Matt: "where are these siege torpedoes built?" and, told that no pilot could make or buy one, "Yes fix that". Defence platform level 3 takes 2 and the powers' containment supply jobs ask for 2 to 4, but only the powers, the Brood and the Unbound made any, so neither could be finished: munitions are left out of Fabricate and the markets, freeports stock none, and nobody fills a project's order for them. Now (`src/persist/2045_torpmake.js`), as Seeker Missiles are:
+- **Fabricate** at your own Depot or Station lists the Siege Torpedo under Components: 1 Alloy Plate, 1 Flux Coil and 2 Iridium (the powers' own recipe), into that base's store. Elsewhere the row is locked and says where.
+- **The overseer and the stand-in** make them for a queued project, before its other parts, so a torpedo never takes the Flux Coil just made for the project itself.
+- **Jobs:** load them from Storage (13 t each) and deliver them like any good. No market sells them. Sold as scrap they go a lot at a time at a falling price, as other goods do (munitions had no such limit).
+- Test: `tools/tests/persist_torpmake.py` (galaxy server). No storyline step: a fix to an upgrade and jobs the story already covers.

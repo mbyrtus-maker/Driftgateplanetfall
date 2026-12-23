@@ -307,3 +307,4 @@
 2036_snddef.js
 2039_capfire.js
 2042_cvcrewwalk.js
+2045_torpmake.js
