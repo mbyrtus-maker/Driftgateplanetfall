@@ -10718,6 +10718,7 @@ Matt: "Troop bay next to [the] administrator's offices, two guards outside. You 
 - while out: loyalty +4 an hour up to 30 (troops end a riot, they don't make people content), the breakaway clock stands still, and 0.5% of its people are lost each hour they stay out;
 - they stand down by order, or by themselves under 5 Troops; the powers put theirs out when a colony riots and bring them in once it is Content;
 - on foot, troopers in the owner's colour patrol the street in pairs while out, and the bay's benches are empty.
+  *Superseded: see "Deployed troops stand in the streets of every district" (22 Dec 2026).*
 Test: `tools/tests/persist_colfeel.py` (with the raids).
 
 ### The corvette's bridge table: a live sector screen (16 Dec 2026)
@@ -11373,3 +11374,22 @@ Matt: "I'm getting some hitching now when playing". Replayed on his save through
 - **After, same flight, 50 s:** slow frames in the 3D view (over 12 ms) 23 before, 3 after; the longest 107 ms before, 20 ms after. The server's 55 ms stops every 15 s are gone.
 - **Left as is:** the first sight of a new big ship builds its model in one frame (about 15 ms on the test machine, once per ship and colours), the strategic tick's occasional 30 to 60 ms, and the minute save (about 40 ms).
 Test: `tools/tests/persist_hitch.py`.
+
+### AI scouts leave a system with a pilot in it (Matt, 23 Dec 2026; persistent test copy only)
+Matt: "A lot unclaimed scout beacons, maybe we need to increase the pay for that?" Pay only reaches pilots; AI scouts aren't paid, so it would not claim these.
+- **Cause:** out of view a scout moves on about every 40 seconds; in view it never left (`scoutsTick` skipped live scouts with no carrier's order). The server's own pilot sits at Mirrorwater, so that system is always open, and every scout that wandered in stayed. In Matt's save of 22 Dec (hour 59) all four AI scouts were there and 32 of 46 beacons stood unclaimed, most for hours. PR 358's measurements missed it: those galaxies had no open system.
+- **Fix:** a scout in view, once it has had a minute there and has no beacon to take, picks its next system with the out-of-view odds (or a step toward its intel goal), flies to that gate and jumps; an enemy close by still makes it run first. After 4 minutes it jumps from where it is, as a scout called by a carrier does.
+- **Measured** on Matt's save through the galaxy server, 2 game hours on, Mirrorwater and Ember Wake open: 32 unclaimed to 1 with the fix; to 14 without it, with three or four scouts stuck again (the test's restart had let one or two loose).
+- `src/persist/2027_scoutleave.js`; test `tools/tests/persist_scoutleave.py`. No storyline step: a fix.
+
+### A colony's orders work from anywhere, and landed pilots see their colony (Matt, 22 Dec 2026; persistent copy only)
+Matt: "There's a deploy troops to the streets, but no withdraw troops from the streets". Found on the server path:
+- The colony card's buttons for the troop bay and the supply route named no colony, and the server took it from the pilot's landing pad. On the Company screen (Holdings) they did nothing at all, so the troops never went out and the card never changed to its other button. The same fault as the world role buttons (`1175_corole.js`).
+- Landed at a colony, a pilot on the server never saw the colony's card, only "its own business is run from the host's game" and the hotel (`607_hotel.js`, from before `1023_surfacts.js` let the server take orders there).
+
+Now (`src/persist/2021_colorders.js`): each button carries its colony's id (action `colo`), works on the Company screen, in every dock and in flight, and says what came of it; a company Officer sends it as the owner. Landed at the spaceport, every pilot gets the colony's full card (needs and selling to it, supply route, tax, roles, domes, troops). The troop bay (`1802_coltroops.js`) always shows both **Deploy troops to the streets** and **Withdraw troops from the streets**, the one that doesn't apply greyed out. No rule or number changed.
+Test: `tools/tests/persist_colorders.py` (real clicks in the four places), an Officer's order in `persist_comembers.py`.
+
+### Deployed troops stand in the streets of every district (Matt, 22 Dec 2026; persistent copy only)
+Matt: "The troops should actually be in the streets as well". Only the Spaceport district had any, up to 8 pairs along the walls of a 90 m street, easily missed; a City's Exchange district and a Metropolis's Heights had none. Now (`ctrStreets` in `src/persist/1802_coltroops.js`) every open-air room of every district has squads of four marching its length (two on a narrow terrace) and armed sentries in pairs along both sides, the first where you walk in, under a "Troops deployed" sign. With 20 Troops: 20 on an Outpost's yard, 48 in the Spaceport district, 24 at the Exchange, 57 on the Heights; fewer with fewer Troops. They keep clear of stalls, benches, garden beds, doors, desks and barricades, and off the lanes people walk where they can. They appear and leave when the order is given. Looks only: no number changed.
+Test: `tools/tests/persist_coltroops.py` (Outpost, Town, Metropolis; `DG_OUT` for pictures).
