@@ -19,9 +19,20 @@ async def body(K):
     await K.wait(150)
   r=json.loads(await K.G("JSON.stringify(lkMine())"))
   K.check('the clicks set the look in this browser',r=={'g':'f','a':10,'h':4,'s':'face2','c':'fins'},r)
+  # the mirror: your own walk-around figure drawn in the panel (not the stick figure)
+  mr=None
+  for i in range(40):
+    mr=json.loads(await K.G("(()=>{const cv=$('lkMirror');if(!cv)return JSON.stringify({cv:0,ok:lkMirOK()});const c=cv.getContext('2d'),d=c.getImageData(0,0,cv.width,cv.height).data;let lit=0,n=0;const bg=[d[0],d[1],d[2]];for(let i=0;i<d.length;i+=16){n++;if(Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])>30)lit++}return JSON.stringify({cv:1,w:cv.width,h:cv.height,lit:lit/n,svg:!!document.querySelector('#dBody svg')})})()"))
+    if mr.get('cv') and mr.get('lit',0)>.04:break
+    await K.wait(500)
+  K.check('the look panel is a mirror: your own figure is drawn there',mr.get('cv') and mr.get('lit',0)>.04 and not mr.get('svg'),mr)
   if SHOTS:
     await K.G("(()=>{dockTab='loadout';renderDock();const b=$('dBody');const s=b.querySelector('.h3:last-of-type');[...b.querySelectorAll('.h3')].find(e=>/Character look/.test(e.textContent)).scrollIntoView();return 1})()")
-    await K.wait(400);await K.C.screenshot(path=os.path.join(SHOTS,'1_loadout_character_look.png'))
+    await K.wait(1500);await K.C.screenshot(path=os.path.join(SHOTS,'1_loadout_character_look.png'))
+    await K.G("(()=>{LK.yaw=Math.PI*.75;return 1})()");await K.wait(1500)
+    bb=json.loads(await K.G("(()=>{const r=$('lkMirror').getBoundingClientRect();return JSON.stringify({x:r.x,y:r.y,width:r.width,height:r.height})})()"))
+    await K.C.screenshot(path=os.path.join(SHOTS,'1b_mirror_turned.png'),clip=bb)
+    await K.G("(()=>{LK.yaw=0;return 1})()")
   srv=None
   for i in range(60):
     srv=json.loads(await K.Hh("JSON.stringify((S.pilots.clipid1||{}).look||null)"))
