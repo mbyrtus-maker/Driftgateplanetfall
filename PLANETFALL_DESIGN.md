@@ -4841,6 +4841,7 @@ The user: "On planets. Add a 'Hotel room' choice when docked on a planet dock. I
   Varkesh 20%.
 - Reseed 50/50: half a wreck's raw ore stays where it fell, half heads for the nearest capital (not the hive) and reseeds
   outward. Ore fields: copper 1.5x, iridium, iron and xenocrystal 1.2x (natural rock, applied once).
+- *Superseded for Deep Drills: removed 22 Dec 2026, see "Why Varkesh leads and Ostrova lags".*
 - Economic perks: Varkesh Deep Drills (its mining sites +20%), Ostrova Patient Research (one grade beyond its forges from 90
   min); Halcyon keeps its Trade Charter. Player-faction economic perks agreed (to build): Lean Workshops (all fabrication 10%
   less ore), Salvage Rights, Convoy Guild, Colonial Charter, Market Makers, Shipwright Guild, Gas Harvesters, Crew Academy;
@@ -11224,6 +11225,53 @@ Matt: "Beacons should stay flipped a lot longer on the persistent server the res
 - **Screens:** the map panel shows what a flip pays in each system and times over an hour in hours; the map's marker pulses only in a beacon's last 10 minutes; a risky beacon mission says so on the board.
 - **Measured** (strategic-only galaxies, no pilots): median life of a beacon outside its power's space 20 minutes with the longer life alone, 81 minutes as built (a quarter past 3 h 19 min; 3 galaxies of 8 h). Beacons held 46 of 46 (was 30). Missions posted as often. No war check was run, so the effect on faction balance is not known.
 - `src/persist/1991_bcnpay.js`; tests `tools/tests/persist_bcnpay.py` (through the galaxy server) and `persist_beaconflip.py`. No storyline step: a balance change, not a feature.
+### War check after the economy and beacon changes (22 Dec 2026; persistent test copy only)
+63 galaxies, strategic-only, neutral leaders, the player an idle contractor, each run to its first Ascendancy or 48 h. "Now" is `main` at `36e93ea6` (colony taper, gas rigs, 20 t trader lots, longer beacons); "before" is the build without those (`1985_colbalance.js` and `1988_tradelot.js` left out, before PR 358). No player bases, so the trader lots and the base miners' fix are not tested.
+
+| First to Ascendancy | Before (32) | Now (31) |
+|---|---|---|
+| Varkesh | 5 (16%) | 9 (29%) |
+| Halcyon | 1 (3%) | 5 (16%) |
+| Ostrova | 2 (6%) | 1 (3%) |
+| Brood | 0 | 0 |
+| None by 48 h | 24 (75%) | 16 (52%) |
+
+- **More galaxies reach Ascendancy** (15 of 31 against 8 of 32), which could be chance (p 0.07). First at a median of 28 h now, 31 h before. Second place then held a median of 5 systems in both.
+- **Varkesh lead in both sets** (14 of the 23 Ascendancies): not caused by these changes. *Superseded: traced to Deep Drills, see "Why Varkesh leads and Ostrova lags".*
+- Average systems at hour 24, before and now: Halcyon 8.5, 11.6; Varkesh 14.3, 15.4; Ostrova 11.1, 9.3; Brood 5.6, 4.9.
+- At hour 24 the powers' treasuries average 2.0M cr (3.4M before) and their colonies 933,000 people (737,000). The lowest treasury after hour 24 was 248,000 cr.
+- Nothing was changed on the strength of this.
+
+### Why Varkesh leads and Ostrova lags (22 Dec 2026)
+Matt asked why Varkesh leads and why Ostrova lags. 197 galaxies of 24 h, strategic-only, neutral leaders, the player an idle contractor, no player bases. Average systems held over hours 6 to 24, with the standard error. The first two rows pool `36e93ea6` and `a6b790c7` (economy ships merged; the powers don't build them yet); the rest are `36e93ea6`.
+
+| Build | Galaxies | Halcyon | Varkesh | Ostrova |
+|---|---|---|---|---|
+| As it is | 53 | 10.5 ±0.5 | 14.4 ±0.8 | 10.2 ±0.6 |
+| No Deep Drills (`ECO.drill` 1) | 53 | 10.8 ±0.5 | 11.7 ±0.6 | 12.1 ±0.6 |
+| Deep Drills at 10% | 19 | 10.0 ±0.8 | 14.2 ±1.4 | 11.2 ±0.9 |
+| Varkesh and Ostrova swap home systems | 24 | 9.6 ±0.5 | 15.7 ±0.7 | 9.8 ±0.6 |
+| Varkesh and Ostrova swap war plans (`DOCTRINE`) | 12 | 10.3 ±1.0 | 17.0 ±1.2 | 7.8 ±0.6 |
+| All three on one war plan | 12 | 11.2 ±1.0 | 14.0 ±1.9 | 10.7 ±1.6 |
+| No Patient Research | 19 | 9.3 ±0.9 | 16.8 ±1.0 | 9.3 ±0.9 |
+
+- **Varkesh leads because of Deep Drills** (`613_bal3.js`, 2 Dec 2026: its sites mine 20% faster). Without it the three are level within noise. It led 35 of 53 galaxies with it, 20 of 53 without (Ostrova 21, Halcyon 12). Halving it did not clearly help.
+- **Ostrova lags for the same reason:** what Varkesh gains comes out of Ostrova more than Halcyon. Its own economic perk also runs out: Patient Research puts it at ship tier 3 by hour 2 to 3, but the other two average 2.9 by hour 6 (tier has come from stations held since the forges went), and tier is capped at 3. So Varkesh's perk lasts all game and Ostrova's a few hours.
+- **Not the cause:** the map (Varkesh leads from Ostrova's home too) or the war plans.
+- Deep Drills also sits against the older rule that every power mines at the same rate.
+- An equal-perks run (5 galaxies) was too small to read.
+- **Deep Drills removed** (Matt, same evening, chose "Remove it, give Varkesh a new perk"): `src/persist/2018_evenmines.js` sets `ECO.drill` to 1 and drops the line from Varkesh's description; test `tools/tests/persist_evenmines.py`. Its replacement is the Dominion Arsenal, below.
+
+### Dominion Arsenal: Varkesh's perk for pilots (Matt, 22 Dec 2026)
+Matt picked it on a card, to replace Deep Drills: "Weapons, missiles and torpedoes cost pilots 15% less at Varkesh stations." `src/persist/2021_arsenal.js`.
+- **Who and where:** every pilot, whoever they fly for, at any Varkesh Station or Depot.
+- **What:** weapon parts and weapon systems on the Market (the Parts, Weapons group: `mkGroup` `p_wpn`); rearming's rounds, missiles and torpedoes, a corvette's tube and a gunboat's torpedoes included (a missile 21 cr instead of 25, a torpedo 77 instead of 90; mining charges and drones unchanged); and on foot, a Varkesh gunsmith's weapons (not armour, upgrades or repairs).
+- **Economy:** Varkesh takes less from the buyer; no goods or credits are made. It buys a weapon part back for no more than it sells it for, so there is no loop at one dock. A pilot can still carry them to another power's market for the difference.
+- **War:** it touches only what pilots pay, so the powers' balance without Deep Drills stands; no new war check was run for it.
+- **Shown:** a line over the Market's weapons, on the gunsmith's screen, and in Varkesh's description and Allegiance perks. The Rearm button shows the lowered price.
+- **Story:** Act V, "Buy a weapon or rearm at a Varkesh station" (300 XP), also in the Pilot XP design doc.
+- Test: `tools/tests/persist_arsenal.py` (a guest on the galaxy server: prices, purchase, rearm, gunsmith, ledger exact).
+
 
 ### Economy ships: Bulk Freighter, Salvage ship, Mining barge (Matt, 22 Dec 2026; design and preview models, not built)
 *Superseded: built 23 Dec 2026, see "Economy ships in the game". Matt answered the open questions yes to all three (wrecks last 30 minutes; ancient wrecks in space need a Salvage ship or Salvage Bay; a boarded freighter or barge is kept).*
