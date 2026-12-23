@@ -13,10 +13,14 @@
 //    is put back and it waits a minute before trying again.
 // A real white view (flying into a sun, a lit hull filling the screen) is rarely pure white over a fifth of the frame, and
 // at worst costs one layer until the next login after "Clear" in the console (WGD.clear()). Display only.
-// See "A white-out finds its own cause and turns it off" in PLANETFALL_DESIGN.md.
-const WGD={every:3,frac:.2,clearFrac:.05,last:0,hits:0,state:'watch',i:0,wait:0,until:0,off:{},log:[],checks:0,buf:null,
+// Off since 23 Dec 2026 ("I'm getting some hitching now when playing"): reading the frame back makes the game wait for the
+// graphics card, a dropped frame or more every 3 s, and the white shape's real cause is fixed (1856_fxclamp.js). WGD.watch() in
+// the console turns the check on for the session. A layer it turned off before stays off until WGD.clear().
+// See "A white-out finds its own cause and turns it off" and "Hitching" in PLANETFALL_DESIGN.md.
+const WGD={auto:false,every:3,frac:.2,clearFrac:.05,last:0,hits:0,state:'watch',i:0,wait:0,until:0,off:{},log:[],checks:0,buf:null,
   order:['sky','bloom','globe','fx','ships','boom','gas'],
   names:{sky:'painted sky',bloom:'bloom',globe:'planet globes',fx:'textured effects',ships:'ship plating',boom:'explosion meshes',gas:'gas clouds'},
+  watch(){WGD.auto=true;return 'white-out guard on for this session'},
   clear(){WGD.off={};try{localStorage.removeItem('dgpftest.wguard')}catch(e){}return 'white-out guard cleared'}};
 try{const s=JSON.parse(localStorage.getItem('dgpftest.wguard')||'null');if(s&&s.off)for(const k of Object.keys(s.off))if(WGD.order.includes(k))WGD.off[k]=1}catch(e){}
 function wgdOn(k){return !WGD.off[k]&&!(WGD.state==='probe'&&WGD.order[WGD.i]===k)}
@@ -49,4 +53,4 @@ function wgdTick(){const now=performance.now()/1000;if(now<WGD.until)return;
 // the painted sky's own switch is RPL.skyOff, read inside the frame
 {const o=draw3D;draw3D=function(){const sky=!wgdOn('sky'),s0=RPL.skyOff;if(sky)RPL.skyOff=1;let r;
   try{r=o.apply(this,arguments)}finally{if(sky)RPL.skyOff=s0}
-  try{if(RGX.q!=='low'&&!RGX.srv&&W&&!S.player.docked)wgdTick()}catch(e){WGD.err=String(e&&e.message||e)}return r}}
+  try{if(WGD.auto&&RGX.q!=='low'&&!RGX.srv&&W&&!S.player.docked)wgdTick()}catch(e){WGD.err=String(e&&e.message||e)}return r}}

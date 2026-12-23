@@ -298,3 +298,4 @@
 2018_evenmines.js
 2021_arsenal.js
 2018_magload.js
+2021_hitch.js
