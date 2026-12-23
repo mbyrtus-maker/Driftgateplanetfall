@@ -2874,7 +2874,7 @@ Build: stages 1 to 4 as listed, then the soak (target: AI-only galaxy at 4 h, mo
 - **Every AI ship rolls a trait** when it launches: fighters, scouts, bombers, miners, haulers and capital captains, of the powers, the Unbound, the Compact, your crews and the independents. The Brood are a swarm and have none.
 - **Pilots who come back learn from their death:** aces (who return after a while) and independent pilots (who rebuy a hull). **Losses stay final** for everyone else: a faction's ordinary ships, your depot's crews and capital ships keep the trait they launched with until they are lost.
 - Persistent pilots keep their trait across live and off-screen: aces, independents, your crews, the powers' convoys, scouts and capital ships carry it on their record.
-- **No friendly fire and no collision damage** in the game, so neither is a cause of death.
+- **No friendly fire and no collision damage** in the game, so neither is a cause of death. *Superseded for pilots on the persistent copy (23 Dec 2026): see "Pilots can shoot each other".*
 
 **How a trait is rolled:** from the role's own pool most of the time (about 4 in 5) and the universal pool otherwise, weighted so **Steady** and the milder traits are common and the extreme ones (Coward-like Skittish, Duelist, Lone Wolf, Kamikaze-ish, Glory Seeker) are rare. A squadron should feel mostly competent with a few standout personalities.
 
@@ -11528,6 +11528,25 @@ nothing, turn after turn. Now it buys at least one share whenever the fund holds
 afford. The Shares screen now says why it bought nothing at its last look (no maker rose over 5% in six hours with a dividend
 last hour, the shares cost more than the fund, the fund is spent) and when it looks next (`src/persist/1961_ovshares.js`,
 `ovshNext`). Test: `tools/tests/persist_ovshares.py` (22 checks, all pass).
+
+### Pilots can shoot each other (Matt, 23 Dec 2026; persistent copy only)
+Matt: "Pilots can't shoot each other, until they belong to he same company or faction they should be able to shoot each other."
+Read as: any two pilots can shoot each other **unless** they share a company or a faction.
+- **Why they couldn't:** a round asks whether the two sides are hostile, and every contractor flies the same side (`neutral`). The
+  contractor's right to fire on anyone (`hostAt`) left other pilots out, so rounds passed through them.
+- **Who is safe from whom:** a company's owner and members; a declared faction's founder and members (and their companies'
+  members); pilots sworn to the same power. Between those, guns, missiles and flak do nothing. Mining charges still hurt everyone near.
+- **Three hits, as for every other ship** (`1289_hitflip.js`): hits 1 and 2 do damage but are taken as a mistake, and both pilots are
+  told. The 3rd makes the two hostile to each other until 90 s after the last hit between them, or until one is shot down.
+- **While hostile:** both can lock each other (missiles, swarms, T and Q), and a corvette's AI gunners, a turret nobody mans, point
+  defence and guard drones join in. They never start it: an AI gunner's stray round does nothing to a pilot who isn't hostile. A pilot
+  sitting in a Weapons Bay seat can open fire.
+- **No bounty and no standing** for shooting a pilot; the winner's kill count goes up. The loser's cargo spills as in any death, and
+  the after action report names who did it. Docked pilots can't be hit. Company crews, capitals and stations don't join in.
+- **On screen:** a hostile pilot has red brackets, a red row in Contacts and "hostile pilot" in the target panel; any pilot you may
+  shoot shows the gun lead when targeted.
+- `src/persist/2060_pvp.js`; test `tools/tests/persist_pvp.py` (two guests on the galaxy server). No storyline step: it needs a second
+  pilot, and the story shouldn't send pilots at each other.
 
 ### A warrant's target stays gone when it jumps, and fights when you come close (Matt, 23 Dec 2026; persistent copy only)
 Matt: "Alex took a warrant job for Vesna Kroll he appeared to jump systems then teleported back into the system we were in and
