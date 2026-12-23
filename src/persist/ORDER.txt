@@ -297,3 +297,4 @@
 2015_ecslip.js
 2018_evenmines.js
 2021_arsenal.js
+2018_magload.js

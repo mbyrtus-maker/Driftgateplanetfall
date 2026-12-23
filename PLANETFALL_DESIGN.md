@@ -11343,3 +11343,12 @@ Matt: "These will be built by AI and utilized by AI as well I hope?" They weren'
 - **Balance** (40 galaxies, 12 h, as above; the 80 without the ships in use are the two samples in the section before this): mean peak systems Varkesh 19.2 ± 0.6 (20.9), Halcyon 16.9 ± 0.5 (17.8), Ostrova 16.7 ± 0.7 (16.3), Brood 13.8 ± 0.2 (12.5). The Brood peaks about one system higher; the powers are no further apart. Nothing tuned.
 - Independent pilots don't fly these ships, and the Unbound and the Brood have none (by design).
 - Tests: `tools/tests/persist_ecslip.py` (new, gives the powers nothing), `persist_mbarge.py` PART 3 (failed one run in eight: the crew barge had not parked; cause not traced). `persist_overseer.py` had been stopped at the start page by the no-solo rule since 20 Dec; it launches again, and three of its checks are out of date with later rules (brand parts, pressed claims, the flip contract), failing the same without this change; a fourth, the plate order, passes or fails by galaxy.
+
+### A ship's own magazine, and the gunboats' winding sound (Matt, 23 Dec 2026; persistent galaxy only)
+- **"in battle formation my other guns aren't firing just the nose guns" (the Huckster):** machine gun rounds were counted on the
+  pilot, so flying a hull with no machine gun (a corvette) set them to 0 and the next ship started empty; only the nose lasers fired.
+  `src/persist/2018_magload.js`: a ship you change to starts with a full magazine and charge rack, a berthed ship keeps the rounds,
+  charges and torpedoes it went in with, and a pilot already in a gunboat with an empty magazine is filled once. Applies to every hull.
+- **"just sounds like a flat ping. Needs to sound like mechanical unwinding or winding if going back":** opening now runs a ratchet
+  down over a falling gear whine; closing winds it back up; both end in a latch. Each gunboat has its own pitch. Synthesised in
+  `src/persist/1976_gbform.js` (`GBS`, `gbsMake`), 1.5 ms a frame, before the first K.
