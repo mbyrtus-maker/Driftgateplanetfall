@@ -1,4 +1,4 @@
-//@src persist/2063_hudclean.js
+//@src persist/2066_hudclean.js
 // ============================================================ a cleaner flight HUD (Matt, 23 Dec 2026; persistent galaxy only)
 // "Should clean the hud. Minimize news unless someone clicks on it. Or hits the hotkey. Have story expanded but ability to
 // collapse by hitting the hotkey. Should replace guns and missiles with icons along with energy hull and shields. Less text."
@@ -92,7 +92,7 @@ function hcDraw(){const b=hcEls(),P=S.player,open=hcNewsOpen(),top=hcNewsTop();i
     let k=0,i=0;for(const e of $('hML').children){i++;if(/^Hold \d/.test(e.textContent)){k=i;break}}const ml=$('hML');if(ml.dataset.hold!==String(k))ml.dataset.hold=k}}
 // the target's shield and hull rows: the row is rewritten every frame, so only its class is set
 function hcTgt(){for(const r of document.querySelectorAll('#hTgt .row')){const l=r.firstChild&&r.firstChild.nodeType===3?r.firstChild.nodeValue.trim():'';if(l==='Shield')r.classList.add('hc-s');else if(l==='Hull'||l==='Structure')r.classList.add('hc-h')}}
-HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(hcOn()&&S&&S.player){hcTgt();const n=performance.now()/1000;if(n-HUC.t>HUC.dt){HUC.t=n;hcDraw()}}}catch(e){frameErr&&frameErr('hudclean',e)}return r},'2063_hudclean');
+HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(hcOn()&&S&&S.player){hcTgt();const n=performance.now()/1000;if(n-HUC.t>HUC.dt){HUC.t=n;hcDraw()}}}catch(e){frameErr&&frameErr('hudclean',e)}return r},'2066_hudclean');
 // the story head names its key
 {const o=sttHtml;sttHtml=function(){const h=o.apply(this,arguments);return hcOn()?h.replace(/<\/em>/,()=>` <kbd>${esc(kb('hudstory'))}</kbd></em>`):h}}
 // the link line: the galaxy code is on the Invite button

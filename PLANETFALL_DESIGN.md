@@ -11566,6 +11566,7 @@ letter of marque), not a maker's CEO, so PR 378 has no part in it.
   breaks off, below 60% hull; it runs home gate by gate and can be chased.
 - Test: `tools/tests/persist_outlawgate.py` (two guests through the real galaxy server). No storyline step: nothing new to do.
 
+<<<<<<< HEAD
 ### A cleaner flight HUD (Matt, 23 Dec 2026; persistent copy only)
 Matt: "Should clean the hud. Minimize news unless someone clicks on it. Or hits the hotkey. Have story expanded but ability to
 collapse by hitting the hotkey. Should replace guns and missiles with icons along with energy hull and shields. Less text on the hud."
@@ -11581,6 +11582,29 @@ collapse by hitting the hotkey. Should replace guns and missiles with icons alon
   the same icons, and so do the cockpit view's dash and head-up glass. The manual lists the icons.
 - **Gone from the screen:** the top buttons' words (a resting pointer shows them), "Credits", the hold chip, the galaxy code (Invite
   copies it), the notes under Contacts and Command, and the pilot XP line (its bar and the level badge stay).
-- **How:** `src/persist/2063_hudclean.js` reads the old elements, as the cockpit view does, and hides them by style, so every
+- **How:** `src/persist/2066_hudclean.js` reads the old elements, as the cockpit view does, and hides them by style, so every
   system that writes to them still works. `hcSet(false)` in the console brings the old HUD back.
 - Test: `tools/tests/persist_hudclean.py` (a guest on the galaxy server). No storyline step: nothing new to do.
+=======
+### Stations sell hulls to visitors, and a base wears its owner's colour for them (Matt, 23 Dec 2026; persistent copy only)
+Matt: "Alex can't purchase hulls at Dusk lanes station - Ship - Hulls nothin shows" and "it shows as Crimson for him rather than
+the color i chose." Reproduced on a copy of the server's galaxy, as Alex, docked at Matt's Dusk Lanes Station.
+- **Hulls: a limit nobody was told about.** A visitor at a pilot's Station or Depot had never been sold hulls (`685_depotroom.js`,
+  role guest: `c.hulls=false`), Orbital Shipyard or not, and the Hulls view stayed in the menu with just the repair button in it.
+- **Now a Station with an Orbital Shipyard sells to visitors** (chosen by the project's coordinator from Matt's report that Alex
+  could not buy there; Matt may change it): the usual prices, the visitor's own Contractor Rating and Pilot level, their old
+  ship berthed in their Hangar there. The price goes from the visitor to the owner's company treasury (the owner's credits before
+  it opens), is booked on the Station as "hulls sold", and the owner gets a feed line. The Station never pays out: no trade-in
+  when the berths are full, and it doesn't buy a visitor's ship. The signature hull stays the owner's. The hull and its standard
+  gear come from nothing, under Matt's exception of 12 Dec.
+- **Where no hulls are sold** (a Depot, a Station without the shipyard, a power's depot without a hull line, your own base without a
+  yard, a dock that is knocked out) the view says why, names the three nearest yards that sell to this pilot (players' Stations
+  included), what they can take there now, and what the next Contractor Rating opens.
+- **Crimson: a bug.** The side `'player'` (any pilot's base) was drawn in `PLAYER_COL`, the viewer's own colour, and a pilot with
+  no company has the first tile, Crimson. So the dock's title, the Station's square in Contacts and on the radar, its name in
+  flight and its shield were Crimson for Alex. On a guest's screen `'player'` now reads as the colour of the company holding the
+  system in view (its base, or the colony on that planet). A company member's own marker is the company's colour too (it was
+  Crimson as well). Meshes built for that side are rebuilt when the colour changes. Graphics only.
+- `src/persist/2063_visityard.js`; test `tools/tests/persist_visityard.py` (two guests through the real galaxy server). No storyline
+  step: nothing new for a pilot to do.
+>>>>>>> origin/main

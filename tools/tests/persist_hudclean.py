@@ -1,4 +1,4 @@
-# The cleaner flight HUD on the galaxy server (Matt, 23 Dec 2026; src/persist/2063_hudclean.js), as a guest: news folds and opens
+# The cleaner flight HUD on the galaxy server (Matt, 23 Dec 2026; src/persist/2066_hudclean.js), as a guest: news folds and opens
 # by key and by click and counts what came in, the ship's own messages show for a few seconds, the story box starts open and its
 # key folds it, the ship readout is icons whose numbers match the ship, every hull's row draws, the keys can be moved, and the
 # cockpit view shows icons too.
