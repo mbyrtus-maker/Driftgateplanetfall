@@ -11481,3 +11481,12 @@ Matt: "When a scout chooses a faction to run Intel for his transponder shows him
 - **Display only:** who is hostile to whom, standing, docking rights and the ship's own 3D model are unchanged. The server works it out and sends it with each ship.
 - The Jobs tab's "Intel work for" line says what your transponder shows.
 - Test: `tools/tests/persist_xpdrintel.py` (two guests on the galaxy server). No storyline step: Act I's intel step already has the pilot pick a power there.
+
+### The Character look panel is a mirror (Matt, 23 Dec 2026; persistent test copy only)
+Matt: "in the loadout screen where you're choosing your look rather than a stick figure make it like a mirror where you are
+actually seeing your walk around look." The drawing beside the Character look choices is replaced by your own walk-around
+figure, drawn by the walk's renderer (the same body, suit and gear, helmet, crest and hair other pilots see), standing idle and
+facing you; drag it to turn it. Each 3D frame, while the panel is open, the figure is drawn into a corner of the 3D canvas before
+the frame's own drawing clears it, and the corner is copied into the panel, as the title screen's ship picture is
+(`229_start2.js`); a rebuilt panel shows the last picture at once. If the people pack has not loaded, the old drawing stays.
+`src/persist/1853_charlook.js` (`lkMirrorNow`); checked in `tools/tests/persist_charlook.py`.
