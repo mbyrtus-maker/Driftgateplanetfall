@@ -49,7 +49,8 @@ function ecJoin(buf){const src=new Uint8Array(buf),old=new Uint8Array(MDL.b),out
     const W_=new Uint8Array(n*20);W_.set(new Uint8Array(P.buffer),0);W_.set(C,n*18);add(nm,W_,{...ship,n});
     const seen={};for(const p of X.p){if(p.d){const t=p.n[0];if(seen[t])continue;seen[t]=1;const D=ECM_DR[p.d];add(nm+'~'+t,raw(D.o,D.k),{k:'ship',s:1,e:[[0,0,-.9,.16]],ex:1,g:[[0,0,.95]],ml:[[0,0,.95]],tp:[],top:.5,n:D.k})}
       else add(nm+'~'+p.n,raw(p.o,p.k),{k:'ship',s:1,e:[],ex:1,g:[],tp:[],top:.2,n:p.k})}}
-  const u=new Uint8Array(at);u.set(old,0);for(const[o,I]of out)u.set(I,o);MDL.b=u.buffer;for(const k in MESH)if(/salvor|bulkfr|mbarge/.test(k))delete MESH[k];ECB.ready=true;ECB.bytes=at-base}
+  add('cvp_salvage',raw(ECM_POD.o,ECM_POD.n),{c:ECM_POD.c,h:ECM_POD.h,n:ECM_POD.n,k:'base',s:1,e:[],tp:[],top:ECM_POD.top});
+  const u=new Uint8Array(at);u.set(old,0);for(const[o,I]of out)u.set(I,o);MDL.b=u.buffer;for(const k in MESH)if(/salvor|bulkfr|mbarge|salvage/.test(k))delete MESH[k];ECB.ready=true;ECB.bytes=at-base}
 (async()=>{try{if(typeof DecompressionStream==='undefined'||typeof atob==='undefined'||typeof document==='undefined'||!document.getElementById('mdlbin'))return;
   const bin=atob(ECM_GZ),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   const buf=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();

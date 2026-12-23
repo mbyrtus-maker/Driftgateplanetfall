@@ -7,3 +7,12 @@ LASER_RANGE=820; => LASER_RANGE=1000;
 # Matt, 22 Dec 2026: a held beacon drops to neutral 4 hours after its 3-minute lock ends (was 2 minutes); the flip bonus and the pay a
 # minute follow the system's risk, so 1991_bcnpay.js sets those two per system
 const BCN_R=250,BCN_T=10,BCN_FLIP=250,BCN_RES=12,BCN_EVERY=60,BCN_RES_T=600,BCN_LOCK=180,BCN_FADE=120; => let BCN_FLIP=250,BCN_RES=12;const BCN_R=250,BCN_T=10,BCN_EVERY=60,BCN_RES_T=600,BCN_LOCK=180,BCN_FADE=14400;
+# Matt, 23 Dec 2026: wrecks last 30 minutes (was 5), and salvage takes a Salvage ship or a corvette's Salvage Bay, not a miner. 2000_salvage.js
+const WRECK_LIFE=300, => const WRECK_LIFE=1800,
+<div class="ts">Every charge on the core must be on point, or the whole wreck goes up.</div>`:'<div class="ts">Fire a charge onto its joint (F), back off and press '+kb('det')+', then scoop the chunk.</div>'} => <div class="ts">${svTip()}</div>`:`<div class="ts">${svTip()}</div>`}
+T.push('Blast mining','Salvages wrecks'); => T.push('Blast mining');
+A miner can cut it with a mining laser.`,'good') => ${s.sid?'A miner can cut it with a mining laser.':'A Salvage ship, or a corvette with a Salvage Bay, can cut it.'}`,'good')
+Blast it apart, scoop the chunks and sell => Cut it up with a Salvage ship (or a corvette with a Salvage Bay) and sell
+L.until=S.T+WRECK_LIFE*3;L.name=`the abandoned hulk of ${olwShort(C)}'s gang`;delete L.outl;s.wrecks=s.wrecks||[]; => L.until=S.T+900;L.name=`the abandoned hulk of ${olwShort(C)}'s gang`;delete L.outl;s.wrecks=s.wrecks||[];
+S.sectors[old];L.until=S.T+WRECK_LIFE*3; => S.sectors[old];L.until=S.T+900;
+sc.splice(1,0,[`Mining ${k?ITEMS[k].name:'rock'}${ => sc.splice(1,0,[`${p.mining.wpt||p.mining.scrap?'Salvaging':'Mining'} ${k?ITEMS[k].name:'rock'}${
