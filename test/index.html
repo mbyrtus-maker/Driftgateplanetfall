@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'6d9e9145e1',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'eb9f908d2c',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -60120,12 +60120,12 @@ function bfRoom(f,id,ds,base){try{const h=HOP[id]&&HOP[id][FAC_HOME(f)];return h
 //  - Crews can be hired for one (it works the rocks near its base), your crews' and base miners unload on a company barge that is
 //    nearer than home, the overseer runs them, and a power's core station builds one from its warehouse as one of its miners.
 // All of its drones are drones from its bay (12: 4 guards, 4 mining, 4 cargo), refilled at docks as any drone bay.
-const MB={slow:30,padR:300,padN:2,pct:.8,rng:3000,rate:.1,hop:6,load:40,least:8,wait:90,line:6,xfer:20,hopT:70,park:260,ovK:4,want:200,crew:18,
+const MB={slow:30,settle:20,padR:300,padN:2,pct:.8,rng:3000,rate:.1,hop:6,load:40,least:8,wait:90,line:6,xfer:20,hopT:70,park:260,ovK:4,want:200,crew:18,
   dr:{m:{hull:70,shield:60,spd:140},c:{hull:160,shield:80,spd:150}},pads:new Set(['dredger','freighter'])};
 const MBG={view:null,on:false,tab:'xfer',t:0,err:0,pin:null};
 function mbErr(e){if(MBG.err++<5)console.error(e)}
 const MB_ORE=k=>ORES.includes(k),MB_REF=new Set(['plate','wire']);
-CREW_HULLS.push('mbarge');DEP.mine.mbarge=MB.crew;MR_W.mbarge=1;CLASSES.mbarge.drones=12;OV_G.mine.push('mbarge');
+CREW_HULLS.push('mbarge');DEP.mine.mbarge=MB.crew;MR_W.mbarge=1;CLASSES.mbarge.drones=12;
 
 // ---- the two kinds of drone, each with its faction's model
 for(const t of['m','c']){const D=MB.dr[t],cls=t==='m'?'mdrone':'cdrone',K=ECX.k.mbarge;
@@ -60376,7 +60376,14 @@ function mbMinerPad(e,dt,full,home){const L=e.mbL;if(L){const b=L.e;if(!mbIs(b)|
 function mbAiThink(e,dt){const ai=e.ai,SE=W.stationEnt,b=SE||{x:0,y:0,z:0,r:0};e.mining=null;e.thrusting=false;e.boosting=false;ai.t-=dt;e.life+=dt;if(jamDark(e))return;
   if(W.t-e.lastHit<8||e.job==='guard'||e.job==='idle'){steer(e,b.x,b.y,b.z,dt,true,1.1);faceTo(e,b,dt);if(e.mrKey&&W.t-e.lastHit<8&&e.hull<e.st.hull*.6&&d3(e,b)<(b.r||150)+200)despawn(e);return}
   const s=S.sectors[W.sid],ok=a=>a&&s.ast.includes(a)&&!a.comet&&!a.rift&&oreTotal(a)>0;if(!ok(ai.ast)||(ai.mbN||0)<W.t){ai.mbN=W.t+60;if(!ok(ai.ast)||!s.ast.some(a=>ok(a)&&d3(a,e)<MB.rng*.8)){let q=null,bd=1e12;for(const a of s.ast)if(ok(a)){const d=d3(a,b);if(d<bd){bd=d;q=a}}ai.ast=q}}
-  const a=ai.ast;if(!a){steer(e,b.x,b.y,b.z,dt,true,.7);return}const o=ai.mo||(ai.mo=rdir(.4)),r=astR(a)+MB.park+e.st.radius,x=a.x+o.x*r,y=a.y+o.y*r,z=a.z+o.z*r;if(hyp(x-e.x,y-e.y,z-e.z)>(ai.pk?260:60)){ai.pk=0;steer(e,x,y,z,dt,true);faceTo(e,{x,y,z},dt)}else{ai.pk=1;brake(e,dt)}}
+  const a=ai.ast;if(!a){steer(e,b.x,b.y,b.z,dt,true,.7);return}
+  if(ai.pa!==a||!ai.pp){ai.pa=a;ai.pp=mbParkPt(e,a,s,b);ai.pk=0;ai.pt=0}
+  const p=ai.pp,d=d3(p,e);if(d<=(ai.pk?260:60)){ai.pk=1;ai.pt=0;brake(e,dt);return}
+  // a rock or a ship in the way can hold it off the spot for good: near enough to mine, it stops where it is
+  if(d<900&&(ai.pt=(ai.pt||0)+dt)>MB.settle&&d3(e,b)>(b.r||0)+400){ai.pp={x:e.x,y:e.y,z:e.z};ai.pk=1;ai.pt=0;brake(e,dt);return}
+  ai.pk=0;steer(e,p.x,p.y,p.z,dt,true);faceTo(e,p,dt)}
+// where to stop by rock `a`: of a dozen spots round it, the one with the most room to the other rocks and the base
+function mbParkPt(e,a,s,b){const r=astR(a)+MB.park+e.st.radius;let best=null,bv=-1e9;for(let i=0;i<12;i++){const o=rdir(.4),q={x:a.x+o.x*r,y:a.y+o.y*r,z:a.z+o.z*r};let v=Math.min(400,d3(q,b)-(b.r||0)-300);for(const x of s.ast)if(x!==a)v=Math.min(v,d3(q,x)-astR(x)-e.st.radius);v-=d3(q,e)*.02;if(v>bv){bv=v;best=q}}return best}
 {const o=cclShip;cclShip=function(e){return o.apply(this,arguments)||!!(CCL.on&&e&&e.cls==='mbarge'&&e.npc)}}
 {const o=crewSpawn;crewSpawn=function(R,id,c){const e=o.apply(this,arguments);if(e&&c&&c.cls==='mbarge'){e.mbR={m:4,c:4-mbRunsOf(mbKeyE(e)).length};e.drones=[];for(let i=0;i<4;i++){const d=makeNPC('drone',e.side,'drone',1,{},null);d.fac=e.fac;d.wpn='kinetic';d.mom=e;d.ai.orb=i/4*TAU;const q=rdir();d.x=e.x+q.x*150;d.y=e.y+q.y*150;d.z=e.z+q.z*150;e.drones.push(d);W.ents.push(d)}}return e}}
 {const o=crewHire;crewHire=function(R,P,cls){const n=(R.crew||[]).length,m=o.apply(this,arguments);if(cls==='mbarge'&&(R.crew||[]).length>n)R.crew[R.crew.length-1].job='mine';return m}}
@@ -60521,6 +60528,38 @@ const HIT={ck:15,n:0};
 {const o=netTick;netTick=function(dt){
   if(MP.server&&NET.host&&MP.ckT-dt<=0){MP.ckT=HIT.ck+dt;HIT.n++;try{pstRecSync()}catch(e){console.error(e)}}
   return o.apply(this,arguments)}}
+
+//@src persist/2024_onebarge.js
+// ============================================================ One Mining barge per asteroid field (Matt, 22 Dec 2026; persistent galaxy only)
+// Matt, with a screenshot of six Sluices piled up in one field: "LOL no. There's should be like 1 barge for multiple miners in a roid
+// farm." The overseer's "better gear" step moves its weakest miner up to the next hull it can afford, and 2009_mbarge.js had put the
+// barge on the end of that ladder, so every Heavy Miner of a rich company became a barge. See PLANETFALL_DESIGN.md, "One Mining barge per field".
+//  - A base has at most one crew with a Mining barge, whoever hires it.
+//  - The overseer hires one only for a base with OBG.miners other crews mining; with the hangar full of Heavy Miners it swaps one of
+//    them for the barge. No other miner ever moves up to one.
+//  - The Bulk Freighter sat on the end of the haulers' ladder the same way: an overseer now keeps one per base.
+//  - Extra barge crews in a running galaxy keep their pilot and job and go back to Heavy Miners. What the company paid for the barge
+//    over a Heavy Miner comes back from the Freeport Compact, which it was paid to.
+const OBG={miners:2,every:60,back:'dredger'};
+function obgHas(R,cls){return(R&&R.crew||[]).filter(c=>c.cls===cls).length}
+function obgMiners(R){return(R.crew||[]).filter(c=>c.job==='mine'&&c.cls!=='mbarge'&&DEP.mine[c.cls]).length}
+function obgRich(P,cls,k){return(S.econ.treasury[P.co&&P.co.w]||0)>=hullPrice(cls)*k&&hullRatingOK(P,cls)}
+{const o=crewHire;crewHire=function(R,P,cls){if(cls==='mbarge'&&obgHas(R,'mbarge'))return`${R.name} has a Mining barge already: one serves all the miners in its field.`;return o.apply(this,arguments)}}
+{const o=ovHireCls;ovHireCls=function(P,R){let c=o.apply(this,arguments);try{if(c==='mbarge'&&obgMiners(R)<OBG.miners)c=OV_G.mine.slice().reverse().find(k=>hullRatingOK(P,k))||null;
+  if(c==='bulkfr'&&obgHas(R,'bulkfr'))c=['bulker','freighter','courier'].find(k=>hullRatingOK(P,k))||null}catch(e){console.error(e)}return c}}
+// the ladders for this base: the big hull is a rung only while the base has none
+{const o=ovCrewGrow;ovCrewGrow=function(P,R){const m=OV_G.mine,h=OV_G.haul,C=(R.crew||[]).filter(c=>m.includes(c.cls));
+  const barge=!obgHas(R,'mbarge')&&obgMiners(R)>OBG.miners&&C.every(c=>c.cls===OBG.back)&&obgRich(P,'mbarge',MB.ovK);
+  OV_G.mine=barge?[...m,'mbarge']:m;OV_G.haul=obgHas(R,'bulkfr')||!obgRich(P,'bulkfr',BF.ovK)?h.filter(k=>k!=='bulkfr'):h;try{return o.apply(this,arguments)}finally{OV_G.mine=m;OV_G.haul=h}}}
+// ---- a galaxy that has them already
+function obgTidy(){for(const id in S.stations){const R=S.stations[id];if(!R||R.owner!=='player')continue;const L=(R.crew||[]).filter(c=>c.cls==='mbarge');
+  const P=xPilotOfKey(R.pid||'me'),A=P&&P.ov&&P.ov.crew0&&P.ov.crew0[R.sid];if(A){let n=0;for(let i=0;i<A.length;i++)if(A[i]==='mbarge'&&n++)A[i]=OBG.back}
+  if(L.length<2)continue;let cr=0;const each=Math.max(0,hullPrice('mbarge')-Math.max(800,hullPrice(OBG.back)));
+  for(const c of L.slice(1)){for(const k in WORLDS)for(const e of WORLDS[k].ents.slice())if(e.crewId===c.id&&e.alive)inW(WORLDS[k],()=>despawn(e));
+    c.cls=OBG.back;delete c.mb;if(P)cr+=coFunded(P)?transfer('neutral',P.co.w,each):runAs(P===S.player?null:pkeyOf(P),()=>transfer('neutral','player',each))}
+  if(cr)eco(R,'hire',cr,'extra Mining barges handed back');
+  if(P)keyFeed(R.pid||'me',`${R.name}: one Mining barge stays with its miners; ${L.length-1} extra ${L.length>2?'crews go':'crew goes'} back to Heavy Miners. ${fmt(cr)} cr came back.`,'good')}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training&&S.T>=(S.obgT||0)){S.obgT=S.T+OBG.every;obgTidy()}}catch(e){console.error(e)}return r},'2024_onebarge');}
 
 //@src persist/2027_scoutleave.js
 // ==== AI scouts leave a system that has a pilot in it (Matt, 23 Dec 2026: "A lot unclaimed scout beacons"; persistent test copy only)

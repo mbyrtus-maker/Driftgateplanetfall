@@ -11375,6 +11375,14 @@ Matt: "I'm getting some hitching now when playing". Replayed on his save through
 - **Left as is:** the first sight of a new big ship builds its model in one frame (about 15 ms on the test machine, once per ship and colours), the strategic tick's occasional 30 to 60 ms, and the minute save (about 40 ms).
 Test: `tools/tests/persist_hitch.py`.
 
+### One Mining barge per field (Matt, 22 Dec 2026)
+Matt, with six Sluices piled up in one asteroid field: "LOL no. There's should be like 1 barge for multiple miners in a roid farm." The company overseer's "better gear" step moves its weakest miner up to the next hull it can afford, and the barge had been put on the end of that ladder, so every Heavy Miner of a rich company became a barge.
+- **One per base** (`src/persist/2024_onebarge.js`): a second barge crew is refused, whoever hires it. A system has one base, so this is one per field; a pilot's own barge is on top. The overseer hires one only with two other crews mining there; with the hangar full of Heavy Miners it swaps one of them. No other miner moves up to a barge.
+- **Running galaxies:** within a minute extra barge crews go back to Heavy Miners, same pilot, same job. The 63,500 cr between the two hulls comes back for each, from the Freeport Compact, which was paid it. Cargo aboard goes to the base's store.
+- **Bulk Freighters** sat on the end of the haulers' ladder the same way: an overseer now keeps one per base, and only when the treasury holds 4 times its price. Extra ones already hired are left alone.
+- The powers already had one barge per core station.
+- **Parking** (`2009_mbarge.js`, `mbParkPt`): in about one run in five a crew or power barge circled its spot for good with a rock in the way, engines lit, so its drones never mined. It now picks the clearest of a dozen spots round its rock, and after 20 s within 900 m of the spot stops where it is. In 14 systems every barge parked within 31 s and stayed put. (This was the untraced failure in `persist_mbarge.py` PART 3.)
+- Test: `tools/tests/persist_onebarge.py` (six barges become one; the money; 12 hours of a rich overseer).
 ### AI scouts leave a system with a pilot in it (Matt, 23 Dec 2026; persistent test copy only)
 Matt: "A lot unclaimed scout beacons, maybe we need to increase the pay for that?" Pay only reaches pilots; AI scouts aren't paid, so it would not claim these.
 - **Cause:** out of view a scout moves on about every 40 seconds; in view it never left (`scoutsTick` skipped live scouts with no carrier's order). The server's own pilot sits at Mirrorwater, so that system is always open, and every scout that wandered in stayed. In Matt's save of 22 Dec (hour 59) all four AI scouts were there and 32 of 46 beacons stood unclaimed, most for hours. PR 358's measurements missed it: those galaxies had no open system.

@@ -16,12 +16,12 @@
 //  - Crews can be hired for one (it works the rocks near its base), your crews' and base miners unload on a company barge that is
 //    nearer than home, the overseer runs them, and a power's core station builds one from its warehouse as one of its miners.
 // All of its drones are drones from its bay (12: 4 guards, 4 mining, 4 cargo), refilled at docks as any drone bay.
-const MB={slow:30,padR:300,padN:2,pct:.8,rng:3000,rate:.1,hop:6,load:40,least:8,wait:90,line:6,xfer:20,hopT:70,park:260,ovK:4,want:200,crew:18,
+const MB={slow:30,settle:20,padR:300,padN:2,pct:.8,rng:3000,rate:.1,hop:6,load:40,least:8,wait:90,line:6,xfer:20,hopT:70,park:260,ovK:4,want:200,crew:18,
   dr:{m:{hull:70,shield:60,spd:140},c:{hull:160,shield:80,spd:150}},pads:new Set(['dredger','freighter'])};
 const MBG={view:null,on:false,tab:'xfer',t:0,err:0,pin:null};
 function mbErr(e){if(MBG.err++<5)console.error(e)}
 const MB_ORE=k=>ORES.includes(k),MB_REF=new Set(['plate','wire']);
-CREW_HULLS.push('mbarge');DEP.mine.mbarge=MB.crew;MR_W.mbarge=1;CLASSES.mbarge.drones=12;OV_G.mine.push('mbarge');
+CREW_HULLS.push('mbarge');DEP.mine.mbarge=MB.crew;MR_W.mbarge=1;CLASSES.mbarge.drones=12;
 
 // ---- the two kinds of drone, each with its faction's model
 for(const t of['m','c']){const D=MB.dr[t],cls=t==='m'?'mdrone':'cdrone',K=ECX.k.mbarge;
@@ -272,7 +272,14 @@ function mbMinerPad(e,dt,full,home){const L=e.mbL;if(L){const b=L.e;if(!mbIs(b)|
 function mbAiThink(e,dt){const ai=e.ai,SE=W.stationEnt,b=SE||{x:0,y:0,z:0,r:0};e.mining=null;e.thrusting=false;e.boosting=false;ai.t-=dt;e.life+=dt;if(jamDark(e))return;
   if(W.t-e.lastHit<8||e.job==='guard'||e.job==='idle'){steer(e,b.x,b.y,b.z,dt,true,1.1);faceTo(e,b,dt);if(e.mrKey&&W.t-e.lastHit<8&&e.hull<e.st.hull*.6&&d3(e,b)<(b.r||150)+200)despawn(e);return}
   const s=S.sectors[W.sid],ok=a=>a&&s.ast.includes(a)&&!a.comet&&!a.rift&&oreTotal(a)>0;if(!ok(ai.ast)||(ai.mbN||0)<W.t){ai.mbN=W.t+60;if(!ok(ai.ast)||!s.ast.some(a=>ok(a)&&d3(a,e)<MB.rng*.8)){let q=null,bd=1e12;for(const a of s.ast)if(ok(a)){const d=d3(a,b);if(d<bd){bd=d;q=a}}ai.ast=q}}
-  const a=ai.ast;if(!a){steer(e,b.x,b.y,b.z,dt,true,.7);return}const o=ai.mo||(ai.mo=rdir(.4)),r=astR(a)+MB.park+e.st.radius,x=a.x+o.x*r,y=a.y+o.y*r,z=a.z+o.z*r;if(hyp(x-e.x,y-e.y,z-e.z)>(ai.pk?260:60)){ai.pk=0;steer(e,x,y,z,dt,true);faceTo(e,{x,y,z},dt)}else{ai.pk=1;brake(e,dt)}}
+  const a=ai.ast;if(!a){steer(e,b.x,b.y,b.z,dt,true,.7);return}
+  if(ai.pa!==a||!ai.pp){ai.pa=a;ai.pp=mbParkPt(e,a,s,b);ai.pk=0;ai.pt=0}
+  const p=ai.pp,d=d3(p,e);if(d<=(ai.pk?260:60)){ai.pk=1;ai.pt=0;brake(e,dt);return}
+  // a rock or a ship in the way can hold it off the spot for good: near enough to mine, it stops where it is
+  if(d<900&&(ai.pt=(ai.pt||0)+dt)>MB.settle&&d3(e,b)>(b.r||0)+400){ai.pp={x:e.x,y:e.y,z:e.z};ai.pk=1;ai.pt=0;brake(e,dt);return}
+  ai.pk=0;steer(e,p.x,p.y,p.z,dt,true);faceTo(e,p,dt)}
+// where to stop by rock `a`: of a dozen spots round it, the one with the most room to the other rocks and the base
+function mbParkPt(e,a,s,b){const r=astR(a)+MB.park+e.st.radius;let best=null,bv=-1e9;for(let i=0;i<12;i++){const o=rdir(.4),q={x:a.x+o.x*r,y:a.y+o.y*r,z:a.z+o.z*r};let v=Math.min(400,d3(q,b)-(b.r||0)-300);for(const x of s.ast)if(x!==a)v=Math.min(v,d3(q,x)-astR(x)-e.st.radius);v-=d3(q,e)*.02;if(v>bv){bv=v;best=q}}return best}
 {const o=cclShip;cclShip=function(e){return o.apply(this,arguments)||!!(CCL.on&&e&&e.cls==='mbarge'&&e.npc)}}
 {const o=crewSpawn;crewSpawn=function(R,id,c){const e=o.apply(this,arguments);if(e&&c&&c.cls==='mbarge'){e.mbR={m:4,c:4-mbRunsOf(mbKeyE(e)).length};e.drones=[];for(let i=0;i<4;i++){const d=makeNPC('drone',e.side,'drone',1,{},null);d.fac=e.fac;d.wpn='kinetic';d.mom=e;d.ai.orb=i/4*TAU;const q=rdir();d.x=e.x+q.x*150;d.y=e.y+q.y*150;d.z=e.z+q.z*150;e.drones.push(d);W.ents.push(d)}}return e}}
 {const o=crewHire;crewHire=function(R,P,cls){const n=(R.crew||[]).length,m=o.apply(this,arguments);if(cls==='mbarge'&&(R.crew||[]).length>n)R.crew[R.crew.length-1].job='mine';return m}}
