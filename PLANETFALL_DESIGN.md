@@ -11566,6 +11566,25 @@ letter of marque), not a maker's CEO, so PR 378 has no part in it.
   breaks off, below 60% hull; it runs home gate by gate and can be chased.
 - Test: `tools/tests/persist_outlawgate.py` (two guests through the real galaxy server). No storyline step: nothing new to do.
 
+### A cleaner flight HUD (Matt, 23 Dec 2026; persistent copy only)
+Matt: "Should clean the hud. Minimize news unless someone clicks on it. Or hits the hotkey. Have story expanded but ability to
+collapse by hitting the hotkey. Should replace guns and missiles with icons along with energy hull and shields. Less text on the hud."
+- **News** is one small tab with its key and the number of stories since you last looked. `]` or a click opens it, with Recent under
+  it (Recent is a text feed too, so it folds with News); the choice is kept in the browser. An opened box is never empty: with nothing
+  fresh it shows the last three stories. While folded, the ship's own new messages show under the tab for 9 s, three at most; the
+  freeports' goods requests wait in the opened box. The Journal's Log keeps everything, as before.
+- **Story** starts open; `[` folds and opens it (a click on its head still does). A fold made before this change is forgotten once.
+- Both keys can be moved in the manual (H, Screens). They work in flight, on a capital's bridge and in a gunner's seat.
+- **The ship readout** is icons: shield, hull and energy bars, then one row: speed, gun (rounds left, or the laser), launchers, flares,
+  drones, mining tool, hold. A launcher shows a bar and seconds only while it reloads; an empty one, or under 60 rounds, is red; the
+  launcher picked on 2 is boxed. "Assist off" and the distress call show only when they matter. The target box's shield and hull use
+  the same icons, and so do the cockpit view's dash and head-up glass. The manual lists the icons.
+- **Gone from the screen:** the top buttons' words (a resting pointer shows them), "Credits", the hold chip, the galaxy code (Invite
+  copies it), the notes under Contacts and Command, and the pilot XP line (its bar and the level badge stay).
+- **How:** `src/persist/2066_hudclean.js` reads the old elements, as the cockpit view does, and hides them by style, so every
+  system that writes to them still works. `hcSet(false)` in the console brings the old HUD back.
+- Test: `tools/tests/persist_hudclean.py` (a guest on the galaxy server). No storyline step: nothing new to do.
+
 ### Stations sell hulls to visitors, and a base wears its owner's colour for them (Matt, 23 Dec 2026; persistent copy only)
 Matt: "Alex can't purchase hulls at Dusk lanes station - Ship - Hulls nothin shows" and "it shows as Crimson for him rather than
 the color i chose." Reproduced on a copy of the server's galaxy, as Alex, docked at Matt's Dusk Lanes Station.

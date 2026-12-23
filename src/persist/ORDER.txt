@@ -314,3 +314,4 @@
 2057_outlawgate.js
 2060_pvp.js
 2063_visityard.js
+2066_hudclean.js
