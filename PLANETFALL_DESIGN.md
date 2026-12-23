@@ -11363,6 +11363,13 @@ Matt: "I'm getting some hitching now when playing". Replayed on his save through
 - **Left as is:** the first sight of a new big ship builds its model in one frame (about 15 ms on the test machine, once per ship and colours), the strategic tick's occasional 30 to 60 ms, and the minute save (about 40 ms).
 Test: `tools/tests/persist_hitch.py`.
 
+### AI scouts leave a system with a pilot in it (Matt, 23 Dec 2026; persistent test copy only)
+Matt: "A lot unclaimed scout beacons, maybe we need to increase the pay for that?" Pay only reaches pilots; AI scouts aren't paid, so it would not claim these.
+- **Cause:** out of view a scout moves on about every 40 seconds; in view it never left (`scoutsTick` skipped live scouts with no carrier's order). The server's own pilot sits at Mirrorwater, so that system is always open, and every scout that wandered in stayed. In Matt's save of 22 Dec (hour 59) all four AI scouts were there and 32 of 46 beacons stood unclaimed, most for hours. PR 358's measurements missed it: those galaxies had no open system.
+- **Fix:** a scout in view, once it has had a minute there and has no beacon to take, picks its next system with the out-of-view odds (or a step toward its intel goal), flies to that gate and jumps; an enemy close by still makes it run first. After 4 minutes it jumps from where it is, as a scout called by a carrier does.
+- **Measured** on Matt's save through the galaxy server, 2 game hours on, Mirrorwater and Ember Wake open: 32 unclaimed to 1 with the fix; to 14 without it, with three or four scouts stuck again (the test's restart had let one or two loose).
+- `src/persist/2027_scoutleave.js`; test `tools/tests/persist_scoutleave.py`. No storyline step: a fix.
+
 ### A colony's orders work from anywhere, and landed pilots see their colony (Matt, 22 Dec 2026; persistent copy only)
 Matt: "There's a deploy troops to the streets, but no withdraw troops from the streets". Found on the server path:
 - The colony card's buttons for the troop bay and the supply route named no colony, and the server took it from the pilot's landing pad. On the Company screen (Holdings) they did nothing at all, so the troops never went out and the card never changed to its other button. The same fault as the world role buttons (`1175_corole.js`).
