@@ -11529,14 +11529,20 @@ afford. The Shares screen now says why it bought nothing at its last look (no ma
 last hour, the shares cost more than the fund, the fund is spent) and when it looks next (`src/persist/1961_ovshares.js`,
 `ovshNext`). Test: `tools/tests/persist_ovshares.py` (22 checks, all pass).
 
-### A dock with no yard says why, and a base wears its owner's colour for visitors (Matt, 23 Dec 2026; persistent copy only)
+### Stations sell hulls to visitors, and a base wears its owner's colour for them (Matt, 23 Dec 2026; persistent copy only)
 Matt: "Alex can't purchase hulls at Dusk lanes station - Ship - Hulls nothin shows" and "it shows as Crimson for him rather than
 the color i chose." Reproduced on a copy of the server's galaxy, as Alex, docked at Matt's Dusk Lanes Station.
-- **Hulls: a limit, badly shown.** A visitor at a pilot's Station or Depot has never been sold hulls (`685_depotroom.js`, role
-  guest: `c.hulls=false`), Orbital Shipyard or not; only the owner and Officers have the yard. The Hulls view stayed in the menu
-  with just the repair button in it. It now says why nothing is sold at this dock, the three nearest yards that do sell to this
-  pilot, what they can take there now, and what the next Contractor Rating opens. The same note shows at a power's depot without
-  a hull line, at your own base without a yard, and at a dock that is knocked out. Who may buy where is unchanged.
+- **Hulls: a limit nobody was told about.** A visitor at a pilot's Station or Depot had never been sold hulls (`685_depotroom.js`,
+  role guest: `c.hulls=false`), Orbital Shipyard or not, and the Hulls view stayed in the menu with just the repair button in it.
+- **Now a Station with an Orbital Shipyard sells to visitors** (chosen by the project's coordinator from Matt's report that Alex
+  could not buy there; Matt may change it): the usual prices, the visitor's own Contractor Rating and Pilot level, their old
+  ship berthed in their Hangar there. The price goes from the visitor to the owner's company treasury (the owner's credits before
+  it opens), is booked on the Station as "hulls sold", and the owner gets a feed line. The Station never pays out: no trade-in
+  when the berths are full, and it doesn't buy a visitor's ship. The signature hull stays the owner's. The hull and its standard
+  gear come from nothing, under Matt's exception of 12 Dec.
+- **Where no hulls are sold** (a Depot, a Station without the shipyard, a power's depot without a hull line, your own base without a
+  yard, a dock that is knocked out) the view says why, names the three nearest yards that sell to this pilot (players' Stations
+  included), what they can take there now, and what the next Contractor Rating opens.
 - **Crimson: a bug.** The side `'player'` (any pilot's base) was drawn in `PLAYER_COL`, the viewer's own colour, and a pilot with
   no company has the first tile, Crimson. So the dock's title, the Station's square in Contacts and on the radar, its name in
   flight and its shield were Crimson for Alex. On a guest's screen `'player'` now reads as the colour of the company holding the
