@@ -16,7 +16,9 @@
 // The server sends each guest its aggro (seconds left per power) and the ids of the ships hostile to it, when they change and every
 // HF.sync ms, so the guest's targeting, lock ring and missiles agree with the server. That also fixes the other aggro sources
 // for guests (running from customs, a refused tribute, a planetfall gate launch).
-const HF={need:3,gap:.75,forget:20,foeT:90,sync:1000};
+// (Matt, 23 Dec 2026: "after firing ola missile or hitting one more than once it should turn hostile no matter who it is") the
+// 2nd hit now, and any missile launched at it (2069_keeplock.js); the 1st is still forgiven
+const HF={need:2,gap:.75,forget:20,foeT:90,sync:1000};
 let HF_MUTE=0,HF_CUR=null,HF_SKIP=0;
 function hfOn(){return!!S&&!S.unb&&!S.training}
 function hfKey(k){return!k||isMe(k)?'me':k}
@@ -27,7 +29,7 @@ function hfCrewOwner(e){try{if(!e||e.side!=='player')return null;if(e.crewR!=nul
   if(e.crRun!=null){const r=crRunOf(e.crRun);return r?hfKey(r.pid||'me'):null}}catch(err){}return null}
 // what kind of ship the counting covers: 'pow' (a power's or the Compact's), 'ind' (an independent pilot), 'co' (another company's crew)
 function hfKind(e,k){if(!e||e.type!=='ship'||e.isPlayer||e.rp||e.role==='drone'||e.outId||e.outW)return null;if(e.indId)return'ind';
-  if(STAND_POW.includes(e.side))return'pow';const o=hfCrewOwner(e);return o&&o!==hfKey(k)?'co':null}
+  if(STAND_POW.includes(e.side))return'pow';const o=hfCrewOwner(e);return o&&o!==hfKey(k)&&!pvpMates(o==='me'?NET.me||'me':o,isMe(k)?NET.me||'me':k)?'co':null}
 function hfSay(k,P,t){try{if(P===S.player||isMe(k))flash(t,true);else if(NET.host)netMsg(k,'flash',t,true)}catch(e){}}
 function hfShipName(e,kind){try{if(kind==='ind')return`independent pilot${e.pname?' ('+e.pname+')':''}`;if(kind==='co')return`company crew ship${e.pname?' ('+e.pname+')':''}`;
   return`${FACTIONS[e.side]?FACTIONS[e.side].short:sideName(e.side)} ${killNoun(e)}`}catch(err){return'ship'}}
@@ -39,7 +41,7 @@ function hfFoe(e,k){const F=e&&e.hfFoe;if(!F||!k)return false;const t=F[hfKey(k)
   let k=null,P=null,kind=null;try{if(hfOn()&&!NET.cl&&d>0&&e){k=at&&at.gk?at.gk:at&&at.src&&at.src.rp?at.src.rp:src==='player'?'me':null;P=k?xPilotOfKey(k):null;kind=P?hfKind(e,k):null;
     if(kind==='pow'&&(P.sworn||pilotHostile(P,e.side)))kind=null}}catch(err){kind=null}
   if(!kind)return o.apply(this,arguments);
-  const K=hfKey(k),M=e.hfN||(e.hfN={});let R=M[K];if(R&&S.T-R.t>HF.forget)R=null;if(!R)R=M[K]={n:0,t:-99,dmg:0,on:0};
+  const K=hfKey(k),M=e.hfN||(e.hfN={});let R=M[K];if(R&&S.T-R.t>HF.forget)R=null;if(!R)R=M[K]={n:0,t:-99,dmg:0,on:hfFoe(e,k)?1:0};
   if(R.on){R.t=S.T;(e.hfFoe||(e.hfFoe={}))[K]=S.T+HF.foeT;const r=o.apply(this,arguments);hfPush(k,P);return r}
   if(S.T-R.t>=HF.gap){R.n++;R.t=S.T}
   let r;HF_MUTE++;try{r=o.apply(this,arguments)}finally{HF_MUTE--}R.dmg+=d;
@@ -47,7 +49,7 @@ function hfFoe(e,k){const F=e&&e.hfFoe;if(!F||!k)return false;const t=F[hfKey(k)
     if(kind==='pow')standHit(P,e.side,pend,e.role==='trader'||e.role==='hauler'?'convoy':'ship');
     if(e.alive&&e.hull>0)hfSay(k,P,kind==='pow'?`⚠ You attacked a ${hfShipName(e,kind)}: ${FACTIONS[e.side]?FACTIONS[e.side].short:sideName(e.side)}'s ships fight back, and it costs standing.`:`⚠ You attacked an ${hfShipName(e,kind)}: it fights back.`.replace('an company','a company'));
     hfPush(k,P,true)}
-  else hfSay(k,P,`Careful: you hit ${kind==='pow'?'a ':kind==='ind'?'an ':'a '}${hfShipName(e,kind)} (${R.n} of ${HF.need}). ${R.n>=HF.need-1?'One more hit':'A third hit'} and it turns hostile.`);
+  else hfSay(k,P,`Careful: you hit ${kind==='pow'?'a ':kind==='ind'?'an ':'a '}${hfShipName(e,kind)} (${R.n} of ${HF.need}). ${R.n>=HF.need-1?'One more hit':`${HF.need-R.n} more hits`} and it turns hostile.`);
   return r}}
 // a contractor's (or any pilot's) guns hit another company's crew ships; never your own
 {const o=hostAt;hostAt=function(side,src,e){try{if(hfOn()&&src&&e&&e.type==='ship'){const sk=hfPilotKey(src);

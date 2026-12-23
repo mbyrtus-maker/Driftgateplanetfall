@@ -12,7 +12,8 @@
 //     round an AI gunner fired at something else does nothing to a pilot who isn't hostile. A gunner's seat with a pilot in it can;
 //   * no bounty and no standing either way. Docked pilots can't be hit (they aren't in space).
 // A pilot's screen marks a hostile pilot in red (brackets, contacts, target panel) and shows the gun lead on any pilot it may shoot.
-const PVP={need:3,gap:.75,forget:20,foeT:90,aff:{},affT:1000};
+// (Matt, the same day) the 2nd hit now, or any missile launched at the pilot (2069_keeplock.js), as for every other ship
+const PVP={need:2,gap:.75,forget:20,foeT:90,aff:{},affT:1000};
 let PVP_CUR=null,PVP_SEAT=0;
 function pvpErr(e){if(!PVP.err)PVP.err=console.error(e)||1}
 // the pilot key of a pilot's own ship, or null
@@ -39,7 +40,7 @@ function pvpDrones(e,k){for(const d of e.drones||[])if(d.alive&&d.role==='drone'
 function pvpHit(s,e,a,b){const f=pvpMap(),p=pvpPair(a,b);
   if(f[p]>S.T){f[p]=S.T+PVP.foeT;pvpDrones(s,b);pvpDrones(e,a);return}
   const N=e.pvN||(e.pvN={});let R=N[a];if(R&&S.T-R.t>PVP.forget)R=null;if(!R)R=N[a]={n:0,t:-99};if(S.T-R.t<PVP.gap)return;R.n++;R.t=S.T;
-  if(R.n<PVP.need){pvpTell(a,`Careful: you hit ${pvpName(b)}, another pilot (${R.n} of ${PVP.need}). ${R.n>=PVP.need-1?'One more hit':'A third hit'} and you are hostile to each other.`);
+  if(R.n<PVP.need){pvpTell(a,`Careful: you hit ${pvpName(b)}, another pilot (${R.n} of ${PVP.need}). ${R.n>=PVP.need-1?'One more hit':`${PVP.need-R.n} more hits`} and you are hostile to each other.`);
     if(R.n===1)pvpTell(b,`⚠ ${pvpName(a)} hit your ship.`);return}
   delete N[a];if(s.pvN)delete s.pvN[b];f[p]=S.T+PVP.foeT;pvpDrones(s,b);pvpDrones(e,a);
   pvpTell(a,`⚠ You attacked ${pvpName(b)}: you are hostile to each other now.`);pvpTell(b,`⚠ ${pvpName(a)} is attacking you. You can lock and fire back (${kb('tgtH')} targets them).`);
@@ -106,4 +107,4 @@ HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!W||!S||!hfOn
   if(C)for(const b of C.querySelectorAll('.ct[data-cid]')){if(b.classList.contains('h'))continue;const e=W.ents.find(x=>String(x.id)===b.dataset.cid);if(e&&e.rp&&hfMineFoe(e)){b.classList.add('h');n++}}
   if(n){const h=C.querySelector('.ctt'),B=h&&h.querySelector('b'),L=h&&h.querySelectorAll('span');if(B)B.textContent=`${(parseInt(B.textContent)||0)+n} hostile`;else if(L&&L[1])L[1].outerHTML=`<b>${n} hostile</b>`}
   const T=W.tgt&&W.tgt.kind==='ship'&&validTgt(W.tgt)?W.tgt.ref:null,el=$('hTgt');if(T&&T.rp&&el){const t=el.querySelector('.ts'),x=t&&t.firstChild;
-    if(x&&x.nodeType===3&&/friendly\s*$/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/friendly\s*$/,hfMineFoe(T)?'hostile pilot':pvpOpen(T)?'not in your company or faction: your guns can hit them':'same company or faction')}}catch(err){pvpErr(err)}return r},'2060_pvp');
+    if(x&&x.nodeType===3&&(hfMineFoe(T)?/(friendly|hostile)\s*$/:/friendly\s*$/).test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/(friendly|hostile)\s*$/,hfMineFoe(T)?'hostile pilot':pvpOpen(T)?'not in your company or faction: your guns can hit them':'same company or faction')}}catch(err){pvpErr(err)}return r},'2060_pvp');

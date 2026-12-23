@@ -1,6 +1,6 @@
 # Pilots can shoot each other unless they share a company or faction (2060_pvp.js; Matt, 23 Dec 2026). Two contractor guests on the
-# real galaxy server, 350 m apart, one facing the other. A's real guns (its fire key, through the link) hit B; hits 1 and 2 are a
-# warning, the 3rd makes the two hostile, and each can then lock the other, T finds them, missiles, swarms and lasers land; AI
+# real galaxy server, 350 m apart, one facing the other. A's real guns (its fire key, through the link) hit B; hit 1 is a
+# warning, the 2nd makes the two hostile, and each can then lock the other, T finds them, missiles, swarms and lasers land; AI
 # gunners and guard drones join only then. In one company, one declared faction or one power's service nothing hurts. A pilot shot
 # down wakes docked, the fight is over, and the winner is told.
 #   python3 tools/tests/persist_pvp.py     (build the test copy first: python3 tools/build.py --persist)
@@ -23,7 +23,7 @@ async def body(K):
   st="""(()=>{const a=MP.rp.clipid1,b=MP.rp.clipid2;return JSON.stringify({b:b&&b.hull+b.shield,a:a&&a.hull+a.shield,feud:pvpFeud('clipid1','clipid2'),d:a&&b&&Math.round(d3(a,b)),n:b&&b.pvN&&b.pvN.clipid1&&b.pvN.clipid1.n||0,docked:S.pilots.clipid2.docked,sides:[a&&a.side,b&&b.side]})})()"""
   async def full():await K.Hh("(()=>{for(const k in MP.rp){const e=MP.rp[k];e.hull=e.st.hull;e.shield=e.st.sCap;e.lastHit=W?W.t:0}return 1})()")
   async def calm():await K.Hh("(()=>{PVP.f={};PVP.aff={};for(const k in MP.rp)MP.rp[k].pvN={};return 1})()")
-  look="(()=>{const e=W.ents.find(x=>x.rp===%s&&x.alive);if(!e)return JSON.stringify({none:1});W.tgt={kind:'ship',ref:e};hudUpdate();drawOverlay();return JSON.stringify({lock:!!lockable(W.tgt),inQ:hostileList().includes(e),foe:hfMineFoe(e),open:pvpOpen(e),ts:$('hTgt').querySelector('.ts').textContent,ct:[...$('contacts').querySelectorAll('.ct.h')].map(x=>x.dataset.cid),msg:window._msg.slice(-6)})})()"
+  look="(()=>{const e=W.ents.find(x=>x.rp===%s&&x.alive);if(!e)return JSON.stringify({none:1});W.tgt={kind:'ship',ref:e};hudUpdate();drawOverlay();return JSON.stringify({lock:hfMineFoe(e)&&!!lockable(W.tgt),inQ:hostileList().includes(e),foe:hfMineFoe(e),open:pvpOpen(e),ts:$('hTgt').querySelector('.ts').textContent,ct:[...$('contacts').querySelectorAll('.ct.h')].map(x=>x.dataset.cid),msg:window._msg.slice(-6)})})()"
   await full();r0=await HJ(st);print('start',r0,flush=True)
   K.check('two contractors on the same side, 350 m apart',r0['sides']==['neutral','neutral'] and abs(r0['d']-350)<20,r0)
   g=await GJ(look%"'clipid2'");K.check('before: not hostile, and the panel says the guns can hit them',not g['lock'] and not g['inQ'] and g['open'] and 'can hit' in g['ts'],g)
@@ -39,14 +39,14 @@ async def body(K):
   await K.wait(2500);await calm();await full()
   # the count, one hit at a time
   hit="""(()=>{S.T+=1;const a=MP.rp[%s],b=MP.rp[%s];inW(worldOf(b),()=>damageShip(b,4,a.side,{src:a,x:b.x,y:b.y,z:b.z},'kinetic'));return JSON.stringify({f:pvpFeud('clipid1','clipid2'),n:(b.pvN||{})[%s]})})()"""%tuple(map(json.dumps,(A,B,A)))
-  h1=await HJ(hit);h2=await HJ(hit);await K.wait(1500);m1=await GJ(look%"'clipid2'");m2=await G2J(look%"'clipid1'")
-  K.check('hits 1 and 2: not hostile yet, both told',not h1['f'] and not h2['f'] and h2['n']['n']==2 and not m1['lock'] and any('2 of 3' in x for x in m1['msg']) and any('hit your ship' in x for x in m2['msg']),[h1,h2,m1,m2])
+  h1=await HJ(hit);h2=h1;await K.wait(1500);m1=await GJ(look%"'clipid2'");m2=await G2J(look%"'clipid1'")
+  K.check('hit 1: not hostile yet, both told',not h1['f'] and not h2['f'] and h2['n']['n']==1 and not m1['lock'] and any('1 of 2' in x for x in m1['msg']) and any('hit your ship' in x for x in m2['msg']),[h1,h2,m1,m2])
   # AI gunners and drones stay out of it until then
   auto="""(()=>{const a=MP.rp.clipid1,b=MP.rp.clipid2,w=worldOf(a);return inW(w,()=>{const s=a.hull+a.shield,b0=b.hull+b.shield;damageShip(b,5,a.side,{src:a,tur:1,x:b.x,y:b.y,z:b.z},'kinetic');const T=turretOf(a);T.ai={t:0,tgt:null};turretAI(a,T,.01);
     return JSON.stringify({stray:b0-(b.hull+b.shield),cv:cvFoe(a,b),tur:T.ai.tgt===b,flak:cvgnFlakFoe({side:a.side,src:a},b),flakSeat:cvgnFlakFoe({side:a.side,src:a,pvS:1},b)})})})()"""
   q=await HJ(auto);K.check("AI gunners never start it: a stray round does nothing, no gunner, turret or flak aims at B; a pilot's flak can",q['stray']==0 and not q['cv'] and not q['tur'] and not q['flak'] and q['flakSeat'],q)
   h3=await HJ(hit);await K.wait(2500);m1=await GJ(look%"'clipid2'");m2=await G2J(look%"'clipid1'")
-  K.check('hit 3: hostile to each other',h3['f'],h3)
+  K.check('hit 2: hostile to each other',h3['f'],h3)
   K.check('A can lock B; lists and panel say hostile',m1['lock'] and m1['inQ'] and 'hostile pilot' in m1['ts'] and 'p_clipid2' in m1['ct'],m1)
   K.check('B can lock A too, and is told',m2['lock'] and m2['inQ'] and any('attacking you' in x for x in m2['msg']),m2)
   if os.environ.get('DG_OUT'):
@@ -79,7 +79,7 @@ async def body(K):
   r=await HJ(safe);K.check('with nothing shared they can be shot again',r['lost']>0 and r['at'] and r['back'],r)
   # guard drones: B's drone goes for A once hostile
   await calm();r=await HJ("""(()=>{const a=MP.rp.clipid1,b=MP.rp.clipid2,w=worldOf(b);return inW(w,()=>{const d=makeNPC('drone',b.side,'interceptor',1,{});d.mom=b;d.x=b.x+60;d.y=b.y;d.z=b.z;(b.drones=b.drones||[]).push(d);W.ents.push(d);window._dr=d;const f0=hfFoe(d,'clipid1');
-    for(let i=0;i<3;i++){S.T+=1;damageShip(b,2,a.side,{src:a,x:b.x,y:b.y,z:b.z},'kinetic')}npcThink(d,.05);return JSON.stringify({f0,f:hfFoe(d,'clipid1'),tgt:d.ai.tgt===a})})})()""")
+    for(let i=0;i<2;i++){S.T+=1;damageShip(b,2,a.side,{src:a,x:b.x,y:b.y,z:b.z},'kinetic')}npcThink(d,.05);return JSON.stringify({f0,f:hfFoe(d,'clipid1'),tgt:d.ai.tgt===a})})})()""")
   K.check("B's guard drone goes for A once they are hostile",not r['f0'] and r['f'] and r['tgt'],r)
   # shot down
   r=await HJ("""(()=>{const a=MP.rp.clipid1,b=MP.rp.clipid2,k=S.pilots.clipid1.kills||0,c=S.pilots.clipid1.credits,st=JSON.stringify(S.pilots.clipid1.stand);inW(worldOf(b),()=>damageShip(b,99999,a.side,{src:a,x:b.x,y:b.y,z:b.z},'kinetic'));const P=S.pilots.clipid1,Q=S.pilots.clipid2;

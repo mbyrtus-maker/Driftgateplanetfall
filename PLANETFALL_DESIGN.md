@@ -9292,6 +9292,7 @@ Matt: "In the station bulid and upgrade menu it would help if for the capital sh
 - **Fixed along the way:** at your own base the dock's Manage tab read an empty store (store 0 t, Upgrade to a Station and the building buttons greyed out), because `1184_ownyard.js` draws every dock screen there with the Depot store lent to the Hangar. Manage is now drawn without that swap.
 
 ### A ship turns hostile on your third hit, and you can lock it (Matt, 12 Dec 2026)
+*Superseded: since 23 Dec 2026 it is the second hit, or any missile launch; see "A target stays targeted and locked while you fight it".*
 Matt: "If I fire on an hit a ship like 3 times it should turn hostile. I need to be able to lock those targets. 1 or 2 hits could be a mistake." Persistent test copy only (`src/persist/1289_hitflip.js`, test `tools/tests/persist_hitflip.py`, passes over the faked link and on the real galaxy server with `DG_PERSIST=1`).
 
 **Why he couldn't lock.** A contractor's guns already hit any power's ship, and the first hit cost standing and set a minute of aggro with that power (`standHit`). On the galaxy server that aggro lived only on the server: the server's ships fought back, but the guest's own screen never heard of it, so `lockable()` refused the target ("Target a hostile first").
@@ -11536,6 +11537,7 @@ Read as: any two pilots can shoot each other **unless** they share a company or 
   contractor's right to fire on anyone (`hostAt`) left other pilots out, so rounds passed through them.
 - **Who is safe from whom:** a company's owner and members; a declared faction's founder and members (and their companies'
   members); pilots sworn to the same power. Between those, guns, missiles and flak do nothing. Mining charges still hurt everyone near.
+- *Superseded the same day: two hits or one missile; see "A target stays targeted and locked while you fight it".*
 - **Three hits, as for every other ship** (`1289_hitflip.js`): hits 1 and 2 do damage but are taken as a mistake, and both pilots are
   told. The 3rd makes the two hostile to each other until 90 s after the last hit between them, or until one is shot down.
 - **While hostile:** both can lock each other (missiles, swarms, T and Q), and a corvette's AI gunners, a turret nobody mans, point
@@ -11606,3 +11608,20 @@ the color i chose." Reproduced on a copy of the server's galaxy, as Alex, docked
   Crimson as well). Meshes built for that side are rebuilt when the colour changes. Graphics only.
 - `src/persist/2063_visityard.js`; test `tools/tests/persist_visityard.py` (two guests through the real galaxy server). No storyline
   step: nothing new for a pilot to do.
+
+### A target stays targeted and locked while you fight it (Matt, 23 Dec 2026; persistent test copy only)
+Matt: "Targeted a pirate started shooting, got the message he wasn't locked and I couldn't get the machine gun lead indicator or more missiles to fire. Serious issues with targeting and enemies still." `src/persist/2069_keeplock.js`, test `tools/tests/persist_keeplock.py` (faked link, and the real galaxy server with `DG_PERSIST=1`).
+
+**Why the lock went.** The server sends each ship whole every 2 s. If its class, side or role had changed, the guest's `applySnap` threw the ship's object away and made a new one; the target still pointed at the old one, so it was dropped, and the missile lock and lead marker with it. A role changes in the middle of a fight: a pirate wing that has lost most of its ships turns to `flee`, an outlaw or a contract's raider to `leave`, an escort whose freighter died to `patrol`. The host's own screen never does this, so it was only ever seen on the server. `1976_gbform.js` had met the same fault for gunboats alone.
+
+- A change of role alone now keeps the ship's object. A ship that must be rebuilt (a new class or side) hands on the target, the lock with its progress, and the friendly target.
+- **Hostile ships under a friendly flag.** `1289_hitflip.js` and `1346_atklock.js` let missiles lock an outlaw flying a power's flag, a ship that fired on you, or one you hit three times, but everything else asked only about its side: no lead marker, a green bracket and "friendly" in the panel, not hostile in Contacts, Q and swarms passed it over, Z didn't lead it, and a corvette's gunners held their fire. All of these now treat it as hostile. The power whose flag it flies stays as it was.
+- How: while those draw or choose, such a ship flies a stand-in side (`fc:~<side>:<colour>`, `1349_shipcol.js`'s form) that `hostile` reads as your enemy and names and colours read as the real side; it is put back straight after.
+- A rebuilt ship is still a new object: new code that keeps a pointer to a guest's ship (`W.pup`) across updates should look it up by id.
+
+**Two hits or one missile, whoever it is (Matt, the same day: "Targeted a criminal not a pirate" / "But regardless after firing ola missile or hitting one more than once it should turn hostile no matter who it is.").** One rule for every ship, other pilots included:
+- The **second** hit turns a ship hostile to you (it was the third: `HF.need` in `1289_hitflip.js`, `PVP.need` in `2060_pvp.js`). A burst inside 0.75 s is one hit. The first may still be a mistake.
+- **A missile, torpedo or swarm launched at a ship turns it hostile at once**, before it lands, with the same standing cost and aggro as an attack.
+- So that a missile can be fired, missiles and swarms lock any ship your guns can hit, hostile or not. The lock then says it isn't hostile and that firing makes it so. The lead marker shows on it too, amber until it is hostile.
+- Never: your own ships, crews and hired ships, and the pilots and crews of your company or faction. The server checks each launch and refuses those (the round isn't spent). Another company's capital ships can still not be attacked, as before.
+- A ship you made hostile stays so for its 90 s: hits after a 20 s lull no longer start a new count.
