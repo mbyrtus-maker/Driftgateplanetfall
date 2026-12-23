@@ -12,9 +12,11 @@ async def main():
     b=await p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);pg=await b.new_page(viewport={'width':1000,'height':600});errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     await pg.goto(GAME+'?name=Tester',wait_until='domcontentloaded');await pg.wait_for_function('window.__dg&&__dg.ev("MDL.ready")',timeout=90000)
+    # a solo game, which the test page refuses without a galaxy code since 1820_nosolo.js
+    await pg.evaluate("__dg.ev('nsBlock=function(){return false}')")
     await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(2000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
-    await ev("(()=>{rgxSetQ('medium');undock();return 1})()");await pg.wait_for_timeout(2500)
+    await ev("(()=>{rgxSetQ('medium');SKG.watch();undock();return 1})()");await pg.wait_for_timeout(2500)
     # the real sky, in several systems and both sizes: no near-white texels
     real=json.loads(await ev("""(()=>{const out=[];const sid0=SCN.sid;for(const q of['medium','high'])for(const s of Object.keys(PLANETS).slice(0,6)){RGX.q=q;SCN.sid=s;RSK.key=null;rskyEnsure();out.push([s,q,skgCount()])}SCN.sid=sid0;RGX.q='medium';RSK.key=null;rskyEnsure();return JSON.stringify(out)})()"""))
     print('  white texels per real sky',real)
