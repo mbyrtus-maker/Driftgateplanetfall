@@ -34,7 +34,8 @@ function cblTax(pop){let t=0,lo=0;for(const[hi,r]of CBL.tax){if(pop<=lo)break;t+
 let CBL_M=null;
 function cblSpare(R){const st=R.stock||{},sell=R.sell||{};let m=0;for(const e of RAWS)m+=Math.max(0,(st[e]||0)-(sell[e]||0))*mass(e);return m}
 {const o=invMass;invMass=function(x){if(CBL_M&&CBL_M.has(x))return CBL_M.get(x);return o.apply(this,arguments)}}
-{const o=strategicTickBase;strategicTickBase=function(){if(S.glen!=='persist')return o.apply(this,arguments);
+// (TICK_H keeps the base tick it was made with, so its base is what is wrapped: reassigning strategicTickBase changes nothing)
+{const o=TICK_H.base;TICK_H.base=function(){if(S.glen!=='persist')return o.apply(this,arguments);
   CBL_M=new Map();try{for(const sid in S.stations){const R=S.stations[sid];if(R&&R.owner==='player'&&R.stock)CBL_M.set(R.stock,cblSpare(R))}return o.apply(this,arguments)}finally{CBL_M=null}}}
 // ---- the owner sees why a bigger colony pays less a head
 {const o=trCard;trCard=function(c){const h=o.apply(this,arguments);if(S.glen!=='persist')return h;
