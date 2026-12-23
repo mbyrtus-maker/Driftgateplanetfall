@@ -63,7 +63,7 @@ for(const cls in ECX.k){const D=ECX.k[cls];
   FH.mdl[cls]='dz_'+D.mdl.freehold;PIRATE.hulls[cls]=D.names.freehold;FAC_MDL.pirate[cls]='dz_'+D.mdl.freehold;CZ_CLS.add(cls);
   // the pieces drawn on their own, under the class's name with a ~
   for(const f in D.mdl){const X=ECM_IDX[D.mdl[f]],T=new Set(['b']);for(const p of X.p)T.add(p.d?p.n[0]:p.n);for(const t of T){const k=cls+'~'+t;FAC_MDL[f][k]='dz_'+D.mdl[f]+'~'+t;if(f==='freehold')FAC_MDL.pirate[k]=FAC_MDL[f][k];CZ_CLS.add(k)}}
-  HULL_COST[cls]=cls==='salvor'?{plate:26,wire:14,coil:6,lattice:1}:cls==='bulkfr'?{plate:120,wire:46,coil:20,lattice:4}:{plate:100,wire:44,coil:24,lattice:4};
+  HULL_COST[cls]=cls==='salvor'?{plate:26,wire:14,coil:6,lattice:1}:cls==='bulkfr'?{plate:120,wire:46,coil:20,lattice:4,drone:4}:{plate:100,wire:44,coil:24,lattice:4};
   HULL_SLOTS[cls]={w:D.w.slice(),u:D.u.slice()};CLS_POW[cls]=D.big?1.2:.8;PX_BIG.add(cls);
   CK_CLS[cls]={...CK_CLS[cls==='salvor'?'dredger':'bulker']};if(cls==='salvor'){CK_CLS[cls].panels=['drones','vitals','speed','cargo'];CK_CLS[cls].ops='SALVAGE'}
   HULL_PRICE_SET[cls]=D.price/HULL_K;HULL_RATING[cls]=D.rating||1;YARD_IDS.push(cls)}

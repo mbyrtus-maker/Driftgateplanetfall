@@ -37,7 +37,7 @@ function svrTick(){const T=S.T;
       r.home=home;svrGo(r,F)}}
   for(const r of svRuns().slice()){if(r.live){if(svrEnt(r))continue;r.live=false;
       // a galaxy loaded with the ship out: its hull went into the hold with the rest, so take it back out
-      if(!r.crew&&!Object.keys(r.kit||{}).length&&haveIn(HULL_COST.salvor,[r.load])){takeFrom(HULL_COST.salvor,[r.load]);r.kit={...HULL_COST.salvor}}
+      if(!r.crew&&!Object.keys(r.kit||{}).length&&haveIn(HULL_COST[r.cls],[r.load])){takeFrom(HULL_COST[r.cls],[r.load]);r.kit={...HULL_COST[r.cls]}}
       if(r.state!=='dock'&&WORLDS[r.sector]){svrSpawnAt(r,false);continue}}
     if(r.crew){const R=S.stations[r.depot];if(!R||!(R.crew||[]).some(c=>c.id===r.crew)){svrLost(r);continue}}
     if(r.state==='dock'){if(r.crew||!S.stations[r.home]||S.stations[r.home].owner!==r.f)svrLost(r);continue}
@@ -56,8 +56,8 @@ function svrTick(){const T=S.T;
 {const o=crewHire;crewHire=function(R,P,cls){const n=(R.crew||[]).length,m=o.apply(this,arguments);if(cls==='salvor'&&(R.crew||[]).length>n)R.crew[R.crew.length-1].job='haul';return m}}
 
 // ---- in an open system: the ship itself
-function svrSpawn(r,arrive){if(r.live||!W)return;const O=r.crew?lairOwner({pid:r.pid||'me'})||S.player:null,f=O?O.faction||'halcyon':r.f,e=makeNPC('hauler',f,'salvor',1,r.kit||{},`svr:${r.id}`);if(O){e.side='player';e.pname=r.name}
-  e.svRun=r.id;e.cargo=r.load||{};r.kit={};r.load={};r.live=true;const gs=GATES[W.sid]||[],prev=r.path[r.leg-1],gin=gs.find(g=>g.to===prev),SE=W.stationEnt,w=r.state==='work'?svWreck(r):null;
+function svrSpawn(r,arrive){if(r.live||!W)return;const O=r.crew||r.prize?lairOwner({pid:r.pid||'me'})||S.player:null,f=O?O.faction||'halcyon':r.f,e=makeNPC('hauler',f,r.cls,1,r.kit||{},`svr:${r.id}`);if(O){e.side='player';e.pname=r.name}
+  e.svRun=r.id;e.cargo=r.load||{};if(r.hull>0)e.hull=Math.min(e.st.hull,r.hull);r.kit={};r.load={};r.live=true;const gs=GATES[W.sid]||[],prev=r.path[r.leg-1],gin=gs.find(g=>g.to===prev),SE=W.stationEnt,w=r.state==='work'?svWreck(r):null;
   if(w){const o=rdir(.5);e.x=w.x+o.x*(w.R+220);e.y=w.y+o.y*(w.R+220);e.z=w.z+o.z*(w.R+220)}
   else if(arrive&&gin){e.x=gin.x*.93;e.y=gin.y*.93;e.z=gin.z*.93;fxWarp(e,O?PLAYER_COL:sideCol(f))}
   else if(SE&&r.leg===0){const o=rdir(1),k=(SE.r||150)+260;e.x=SE.x+o.x*k;e.y=SE.y+o.y*k*.4;e.z=SE.z+o.z*k}else{const g=pick(gs);if(g){e.x=g.x*.9;e.y=g.y*.9;e.z=g.z*.9}}
@@ -69,7 +69,7 @@ function svrThink(e,r,dt){const s=S.sectors[W.sid];e.ai.t-=dt;e.life+=dt;e.minin
     const d=d3(p,e);if(d>w.R*.5+230){steer(e,p.x,p.y,p.z,dt,true,1);faceTo(e,p,dt);return}brake(e,dt);if(faceTo(e,p,dt)<.4){const t=w.svT;svCut(e,e,p,dt,s);w.svT=t}return}
   const SE=W.stationEnt;if(SE&&W.sid===r.home){const d=steer(e,SE.x,SE.y,SE.z,dt,true,.9);faceTo(e,SE,dt);if(d<(SE.r||150)+140){r.arrived=true;despawn(e)}return}r.arrived=true;despawn(e)}
 {const o=npcThink;npcThink=function(e,dt){if(e&&e.svRun&&!NET.cl){const r=svRunOf(e.svRun);if(!r){e.svRun=null;e.role='leave';return o.apply(this,arguments)}svrThink(e,r,dt);return}return o.apply(this,arguments)}}
-{const o=returnHome;returnHome=function(e){const r=e&&e.svRun?svRunOf(e.svRun):null;if(!r)return o.apply(this,arguments);r.kit=r.crew?{}:e.load;r.load=r.load||{};if(r.crew)inv.addAll(r.load,e.load);inv.addAll(r.load,e.cargo);e.load={};e.cargo={};r.live=false;e.svRun=null;
+{const o=returnHome;returnHome=function(e){const r=e&&e.svRun?svRunOf(e.svRun):null;if(!r)return o.apply(this,arguments);r.kit=r.crew?{}:e.load;r.load=r.load||{};if(r.crew)inv.addAll(r.load,e.load);inv.addAll(r.load,e.cargo);e.load={};e.cargo={};r.live=false;e.svRun=null;if(r.prize)r.hull=e.hull;
   if(r.arrived){r.arrived=false;const left=svWreck(r);svrDock(r);if(left&&!r.crew&&left.until-S.T>120)svrGo(r,{w:left,sid:r.wsid})}
   else if(e.gj&&r.leg<r.path.length-1){r.leg++;r.sector=r.path[r.leg];r.next=S.T+SVR.hop;svrSpawnAt(r,true)}}}
 {const o=killShip;killShip=function(e){const r=e&&e.svRun?svRunOf(e.svRun):null,x=o.apply(this,arguments);if(r&&!e.alive){svrDrop(r);if(r.crew){const R=S.stations[r.depot],c=R&&(R.crew||[]).find(y=>y.id===r.crew);if(c)R.crew=R.crew.filter(y=>y!==c);keyFeed(r.pid,`✕ ${r.name}'s Salvage ship was shot down in ${DEF[W.sid].name}: the crew is lost.`,'bad')}}return x}}

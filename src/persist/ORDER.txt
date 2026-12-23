@@ -291,3 +291,4 @@
 1997_ecships.js
 2000_salvage.js
 2003_salvruns.js
+2006_bulkfr.js

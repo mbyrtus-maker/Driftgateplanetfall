@@ -1541,7 +1541,7 @@ function jamHit(e,b){e.lastHit=W.t;e.lastHitBy=b.side;if(e.shield>0){if(b.dmg>0&
     else if(b.src&&b.src.isPlayer&&W===LW){const cg=typeof hookSrc==='function'?hookSrc(e):e.cargo,has=cg&&invMass(cg)>0;flash(`☠ ${shipLabel(e)} is jammed dark for ${jamWin(e)} s. ${has?`Fly within ${typeof hookReach==='function'?hookReach(e):JAM.hookR} m and hold ${kb('act')} to hook its hold.`:'Its hold is empty: nothing to hook.'}`,true);SFX.turretJam&&SFX.turretJam()}}}
 function jamDrain(e,dt){if(!(e.jam>0)||jamDark(e))return;const d=e.st.jamDelay||JAM.drainD,r=e.st.jamRate||JAM.drainR;if(W.t-(e.jamT||0)>d)e.jam=Math.max(0,e.jam-jamCap(e)*r*dt)}
 // a pirate beside a disabled ship hooks its hold (a Sealed hold gives up half)
-function jamTake(e,t,dt){const d=d3(e,t);if(d>(t.teth&&t.teth.until>W.t&&t.teth.by===e?400:JAM.hookR)*.8){steer(e,t.x,t.y,t.z,dt,true,1);faceTo(e,t,dt);return}brake(e,dt);faceTo(e,t,dt);
+function jamTake(e,t,dt){const d=d3(e,t);if(d>((t.teth&&t.teth.until>W.t&&t.teth.by===e?400:JAM.hookR)+(ecBig(t.cls)?t.st.radius:0))*.8){steer(e,t.x,t.y,t.z,dt,true,1);faceTo(e,t,dt);return}brake(e,dt);faceTo(e,t,dt);
   const cg=t.isPlayer?S.player.cargo:t.rp?((S.pilots||{})[t.rp]||{}).cargo:t.cargo;if(!cg)return;if(t.takeCap==null){t.takeCap=t.st.sealed?Math.floor(invMass(cg)/2):1e9;t.taken=0}
   e.hookAcc=(e.hookAcc||0)+JAM.hookRate*dt;let moved=0;
   while(e.hookAcc>=1&&t.taken<t.takeCap){const ks=Object.keys(cg).filter(k=>cg[k]>0&&mass(k)>0).sort((a,b)=>baseValue(b)/mass(b)-baseValue(a)/mass(a));const k=ks[0];if(!k)break;const m=mass(k);
@@ -2134,7 +2134,7 @@ function storeOf(R){return isDepotF(R)||isFreeF(R)?dStore(R):R.owner==='player'?
 function haulBusy(key){return(S.traders||[]).some(t=>t.kind==='haul'&&t.key===key)}
 function rawMass(o){let m=0;for(const k of RAWS)m+=o[k]||0;return m}
 function haulSend(f,fromSid,toSid,load,key,why,car){const path=trPath(fromSid,toSid),mainK=Object.keys(load).sort((a,b)=>load[b]-load[a])[0];if(!mainK)return null;
-  const t={id:S.nextId++,side:f,kind:'haul',key,why,car,item:mainK,n:load[mainK],from:fromSid,to:toSid,path,leg:0,sector:fromSid,next:S.T+TRADER_HOP*.5,load,cls:invMass(load)>60?'bulker':'freighter',T0:S.T};
+  const t={id:S.nextId++,side:f,kind:'haul',key,why,car,item:mainK,n:load[mainK],from:fromSid,to:toSid,path,leg:0,sector:fromSid,next:S.T+TRADER_HOP*.5,load,cls:String(key).startsWith('out:')&&invMass(load)>120?'bulkfr':invMass(load)>60?'bulker':'freighter',T0:S.T};
   (S.traders=S.traders||[]).push(t);if(WORLDS[t.sector])inW(WORLDS[t.sector],()=>spawnTrader(t,false));return t}
 // what a convoy is carrying, for feeds and the raid board
 function haulWhat(t){const ks=Object.keys(t.load||{}).filter(k=>t.load[k]>0);return ks.slice(0,3).map(k=>`${t.load[k]} ${ITEMS[k].name}`).join(', ')+(ks.length>3?'…':'')}
@@ -2155,7 +2155,7 @@ function haulLost(t,sid,by){cvEnd(t,false,sid);shipLostFeed(t,sid);const s=S.sec
 // the per-tick logistics: depot industry, surplus ore home, and life support from the depot's own store
 function logiTick(){for(const id in S.stations){const R=S.stations[id];if(!isDepotF(R))continue;const f=R.owner,ds=dStore(R);
     if((devOf(R).prod||0)>=1&&!starving(R)){craftDown(ds,'plate',{fe:20},10*(devOf(R).prod||1));craftDown(ds,'wire',{cu:20},10*(devOf(R).prod||1));craftAbstract(ds,'coil',1,12)}
-    if(rawMass(ds)>LOGI.shipRaw&&!haulBusy('out:'+id)&&FAC_HOME(f)!==id){const load={};let room=LOGI.haulMax*BAL.aiEff;for(const k of['nu','au','xc','ir','cu','fe']){if(room<=0)break;const keep=k==='fe'||k==='cu'?40:0,n=Math.min(Math.max(0,(ds[k]||0)-keep),Math.floor(room/mass(k)));if(n>0){load[k]=inv.take(ds,k,n);room-=n*mass(k)}}
+    if(rawMass(ds)>LOGI.shipRaw&&!haulBusy('out:'+id)&&FAC_HOME(f)!==id){const load={};let room=bfRoom(f,id,ds,LOGI.haulMax*BAL.aiEff);for(const k of['nu','au','xc','ir','cu','fe']){if(room<=0)break;const keep=k==='fe'||k==='cu'?40:0,n=Math.min(Math.max(0,(ds[k]||0)-keep),Math.floor(room/mass(k)));if(n>0){load[k]=inv.take(ds,k,n);room-=n*mass(k)}}
       if(Object.keys(load).length)haulSend(f,id,FAC_HOME(f),load,'out:'+id,'ore')}}}
 // a depot that needs materials asks the warehouse; it ships what it can spare (keeping half the next capital kit back)
 function depotAsk(R,need){const f=R.owner,key='in:'+R.sid;if(haulBusy(key))return false;const st=S.econ.stock[f];if(!st)return false;const capR=capNeed(f)||{},load={};
@@ -16424,9 +16424,9 @@ function kitTick(){if(NET.cl||!S||!S.econ||S.training||S.unb)return;S.kitShelf=S
 let KIT_NOHOLD=false;
 {const o=holdFree;holdFree=function(){return KIT_NOHOLD?0:o.apply(this,arguments)}}
 {DOCK_ACT.on(null,o=>function(act,arg){const k=typeof arg==='string'?arg.split(':')[0]:'';
-  if(isKit(k)&&!NET.cl&&S.player.cls!==KIT_HULL){
-    if(act==='buy'){KIT_NOHOLD=true;try{o.apply(this,arguments)}finally{KIT_NOHOLD=false}if(dockErr&&dockErr.startsWith('✓'))dockErr+=` A ${ITEMS[k].name} rides only in a Heavy Hauler's hold.`;return}
-    if(act==='mv'&&arg.split(':')[1]!=='in'){dockErr=`A ${ITEMS[k].name} (${mass(k)} t) rides only in a Heavy Hauler's hold.`;return}}
+  if(isKit(k)&&!NET.cl&&!kitHull(S.player.cls)){
+    if(act==='buy'){KIT_NOHOLD=true;try{o.apply(this,arguments)}finally{KIT_NOHOLD=false}if(dockErr&&dockErr.startsWith('✓'))dockErr+=` A ${ITEMS[k].name} rides only in a Heavy Hauler's or a Bulk Freighter's hold.`;return}
+    if(act==='mv'&&arg.split(':')[1]!=='in'){dockErr=`A ${ITEMS[k].name} (${mass(k)} t) rides only in a Heavy Hauler's or a Bulk Freighter's hold.`;return}}
   return o.apply(this,arguments)},'358_kits');}
 // ---- deploying: the kit stands in for the loose materials
 {const o=lairSpot;lairSpot=function(P){const r=o.apply(this,arguments);if(P&&r&&r.a&&r.why&&r.why.startsWith('You need')&&(P.cargo.kit_lair||0)>0)return{a:r.a};return r}}
@@ -17956,7 +17956,7 @@ function gdPath(c,P){const G=P.guide,me=pkeyOf(P),R=[],r=ratingOf(P),hh=CLASSES[
   R.push({n:'A company',done:coFunded(P),need:'A profile (Company → Profile): a name, a logo, a base design, a colour and your fees',cost:`${fmt(COP.deposit)} cr, which opens its treasury (it stays yours: deposit and withdraw by hand)`,open:'Depot and Station Kits are sold to companies only; its treasury pays your bases, crews and posted jobs'});
   R.push({n:'A Lair',done:lairs>0,need:`A Lair Kit (${gdRecipe(ITEMS.kit_lair.recipe)}; ${KIT_T.kit_lair} t) in your hold, beside a large rock in a system with no station: ${kb('op')} in flight, Build a Lair here. No company needed`,cost:gdKitCost(c,'kit_lair'),
     open:`A hidden base of your own: a ${LAIR_B.stash[1]} t stash, repairs and rearming (up to ${LAIR_B.max} Lairs)`,
-    rule:`Every kit rides only in a ${esc(hh)}'s hold (${fmt(hullPrice(KIT_HULL))} cr, Contractor Rating ${HULL_RATING[KIT_HULL]}). Bought in any other hull it waits in that dock's hangar.`});
+    rule:`Every kit rides only in a ${esc(hh)}'s hold, or a Bulk Freighter's (${fmt(hullPrice(KIT_HULL))} cr, Contractor Rating ${HULL_RATING[KIT_HULL]}). Bought in any other hull it waits in that dock's hangar.`});
   R.push({n:'A Depot',done:deps.length>0,need:`A company, and a Depot Kit (${gdRecipe(ITEMS.kit_depot.recipe)}; ${KIT_T.kit_depot} t) carried in a ${esc(hh)} to a system with no station, outside the powers' home space; or the same kit used on your Lair`,cost:gdKitCost(c,'kit_depot'),
     open:`A market of your own, hired crews (${fmt(DEP.wage)} cr an hour each) and posted jobs. A Depot does not hold its system`});
   R.push({n:'A Station',done:stas.length>0,need:`Your own Depot, and a Station Kit (${gdRecipe(ITEMS.kit_station.recipe)}; ${KIT_T.kit_station} t) carried to it in a ${esc(hh)}`,cost:gdKitCost(c,'kit_station'),
@@ -30848,7 +30848,7 @@ function bdBoardEnter(st,snap){const e=bdTgtEnt(st),p=W.player;if(!e||!p||LR)ret
   if(m!==''||!LR){W.bdOn=null;return false}return true}
 function bdPush(e){const p=W&&W.player;if(!p||!e)return;let dx=p.x-e.x,dy=p.y-e.y,dz=p.z-e.z;const d=Math.hypot(dx,dy,dz)||1;p.vx=(e.vx||0)+dx/d*45;p.vy=(e.vy||0)+dy/d*45;p.vz=(e.vz||0)+dz/d*45;cam.snap=true}
 // ---- how it comes out
-function bdBoardDone(o){const X=W&&W.bdOn;if(!X||X.fin)return;X.fin=1;const P=S.player,e=X.e,st=X.st,name=e.tok?e.tok.name:e.rec?e.rec.name:'the escort',side=bdTgtSide(e);delete P.bdSave;let A=o.A,G=o.G;const co=n=>`${n} compan${n===1?'y':'ies'}`;
+function bdBoardDone(o){const X=W&&W.bdOn;if(!X||X.fin)return;X.fin=1;const P=S.player,e=X.e,st=X.st,name=bfIs(e)?bfName(e):e.tok?e.tok.name:e.rec?e.rec.name:'the escort',side=bdTgtSide(e);delete P.bdSave;let A=o.A,G=o.G;const co=n=>`${n} compan${n===1?'y':'ies'}`;
   if(o.res==='win'){if(st.sid){bdBaseWin(X,Math.max(0,Math.floor(A)),'',!!o.keep);return}bdPrize(X,Math.max(0,Math.floor(A)),o.keep?'keep':'scuttle','');return}
   if(o.res==='down'){
     // your companies fight on without you: today's exchange, with what each side has left
@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'299d963d7c',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'5e2b9d29fd',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -44252,7 +44252,7 @@ function ovDefend(P){const A=P.ov;
 // a hire that can't be made (no recruits, the hangar full) is reported once a base until it next succeeds
 function ovWhy(P,R,m){const A=P.ov,w=(A.why=A.why||{});if(w[R.sid]===m)return;w[R.sid]=m;ovLog(P,`${R.name}: couldn't hire. ${String(m)}`,'warn')}
 function ovHireCls(P,R){const rock=S.sectors[R.sid]&&S.sectors[R.sid].ast.some(a=>!a.rift&&!a.comet&&oreTotal(a)>0);
-  const L=rock?['dredger','prospector','skiff']:['bulker','freighter','courier'];return L.find(c=>CLASSES[c]&&hullRatingOK(P,c))||null}
+  const L=rock?['dredger','prospector','skiff']:[...((S.econ.treasury[P.co&&P.co.w]||0)>=hullPrice('bulkfr')*BF.ovK?['bulkfr']:[]),'bulker','freighter','courier'];return L.find(c=>CLASSES[c]&&hullRatingOK(P,c))||null}
 function ovEcon(P){if(S.T>=(P.ov.growT||0)){P.ov.growT=S.T+(ovHas(P,'Restless')?OV_G.every/2:OV_G.every);try{ovGrow(P)}catch(e){console.error(e)}}const A=P.ov,order=['hangar','defence','storage','forge','market','yard'].filter(k=>STA.B[k]),grow=ovHas(P,'Expansionist')||rgHas(P,'Industrious');
   for(const R of ovBases(P)){R.buy=R.buy||{};R.sell=R.sell||{};R.stock=R.stock||{};
     // laid-up crews: a standing order for Alloy Plate, and a supply job if no trader has brought it in 10 minutes
@@ -44362,7 +44362,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 //     is replaced by the next hull up;
 //   - only while the treasury holds the reserve plus 12 hours of wages plus the project's worth (Penny-pincher x2, Cautious x1.5,
 //     Expansionist x0.6). Every credit and good moves through the game's own actions, so the ledger stays exact.
-const OV_G={every:600,wageH:12,colHrs:6,colLow:2,colJobH:4,mine:['skiff','prospector','dredger'],haul:['courier','freighter','bulker'],
+const OV_G={every:600,wageH:12,colHrs:6,colLow:2,colJobH:4,mine:['skiff','prospector','dredger'],haul:['courier','freighter','bulker','bulkfr'],
   devOrder:['life','def','store','hangar','armor','prod'],kit:'kit_station'};
 // the overseer builds from the base's store only, never from the (offline) pilot's own hold
 function ovNoHold(P,fn){const c=P.cargo;P.cargo={};try{return fn()}finally{P.cargo=c}}
@@ -59618,7 +59618,7 @@ for(const cls in ECX.k){const D=ECX.k[cls];
   FH.mdl[cls]='dz_'+D.mdl.freehold;PIRATE.hulls[cls]=D.names.freehold;FAC_MDL.pirate[cls]='dz_'+D.mdl.freehold;CZ_CLS.add(cls);
   // the pieces drawn on their own, under the class's name with a ~
   for(const f in D.mdl){const X=ECM_IDX[D.mdl[f]],T=new Set(['b']);for(const p of X.p)T.add(p.d?p.n[0]:p.n);for(const t of T){const k=cls+'~'+t;FAC_MDL[f][k]='dz_'+D.mdl[f]+'~'+t;if(f==='freehold')FAC_MDL.pirate[k]=FAC_MDL[f][k];CZ_CLS.add(k)}}
-  HULL_COST[cls]=cls==='salvor'?{plate:26,wire:14,coil:6,lattice:1}:cls==='bulkfr'?{plate:120,wire:46,coil:20,lattice:4}:{plate:100,wire:44,coil:24,lattice:4};
+  HULL_COST[cls]=cls==='salvor'?{plate:26,wire:14,coil:6,lattice:1}:cls==='bulkfr'?{plate:120,wire:46,coil:20,lattice:4,drone:4}:{plate:100,wire:44,coil:24,lattice:4};
   HULL_SLOTS[cls]={w:D.w.slice(),u:D.u.slice()};CLS_POW[cls]=D.big?1.2:.8;PX_BIG.add(cls);
   CK_CLS[cls]={...CK_CLS[cls==='salvor'?'dredger':'bulker']};if(cls==='salvor'){CK_CLS[cls].panels=['drones','vitals','speed','cargo'];CK_CLS[cls].ops='SALVAGE'}
   HULL_PRICE_SET[cls]=D.price/HULL_K;HULL_RATING[cls]=D.rating||1;YARD_IDS.push(cls)}
@@ -59840,7 +59840,7 @@ function svrTick(){const T=S.T;
       r.home=home;svrGo(r,F)}}
   for(const r of svRuns().slice()){if(r.live){if(svrEnt(r))continue;r.live=false;
       // a galaxy loaded with the ship out: its hull went into the hold with the rest, so take it back out
-      if(!r.crew&&!Object.keys(r.kit||{}).length&&haveIn(HULL_COST.salvor,[r.load])){takeFrom(HULL_COST.salvor,[r.load]);r.kit={...HULL_COST.salvor}}
+      if(!r.crew&&!Object.keys(r.kit||{}).length&&haveIn(HULL_COST[r.cls],[r.load])){takeFrom(HULL_COST[r.cls],[r.load]);r.kit={...HULL_COST[r.cls]}}
       if(r.state!=='dock'&&WORLDS[r.sector]){svrSpawnAt(r,false);continue}}
     if(r.crew){const R=S.stations[r.depot];if(!R||!(R.crew||[]).some(c=>c.id===r.crew)){svrLost(r);continue}}
     if(r.state==='dock'){if(r.crew||!S.stations[r.home]||S.stations[r.home].owner!==r.f)svrLost(r);continue}
@@ -59859,8 +59859,8 @@ function svrTick(){const T=S.T;
 {const o=crewHire;crewHire=function(R,P,cls){const n=(R.crew||[]).length,m=o.apply(this,arguments);if(cls==='salvor'&&(R.crew||[]).length>n)R.crew[R.crew.length-1].job='haul';return m}}
 
 // ---- in an open system: the ship itself
-function svrSpawn(r,arrive){if(r.live||!W)return;const O=r.crew?lairOwner({pid:r.pid||'me'})||S.player:null,f=O?O.faction||'halcyon':r.f,e=makeNPC('hauler',f,'salvor',1,r.kit||{},`svr:${r.id}`);if(O){e.side='player';e.pname=r.name}
-  e.svRun=r.id;e.cargo=r.load||{};r.kit={};r.load={};r.live=true;const gs=GATES[W.sid]||[],prev=r.path[r.leg-1],gin=gs.find(g=>g.to===prev),SE=W.stationEnt,w=r.state==='work'?svWreck(r):null;
+function svrSpawn(r,arrive){if(r.live||!W)return;const O=r.crew||r.prize?lairOwner({pid:r.pid||'me'})||S.player:null,f=O?O.faction||'halcyon':r.f,e=makeNPC('hauler',f,r.cls,1,r.kit||{},`svr:${r.id}`);if(O){e.side='player';e.pname=r.name}
+  e.svRun=r.id;e.cargo=r.load||{};if(r.hull>0)e.hull=Math.min(e.st.hull,r.hull);r.kit={};r.load={};r.live=true;const gs=GATES[W.sid]||[],prev=r.path[r.leg-1],gin=gs.find(g=>g.to===prev),SE=W.stationEnt,w=r.state==='work'?svWreck(r):null;
   if(w){const o=rdir(.5);e.x=w.x+o.x*(w.R+220);e.y=w.y+o.y*(w.R+220);e.z=w.z+o.z*(w.R+220)}
   else if(arrive&&gin){e.x=gin.x*.93;e.y=gin.y*.93;e.z=gin.z*.93;fxWarp(e,O?PLAYER_COL:sideCol(f))}
   else if(SE&&r.leg===0){const o=rdir(1),k=(SE.r||150)+260;e.x=SE.x+o.x*k;e.y=SE.y+o.y*k*.4;e.z=SE.z+o.z*k}else{const g=pick(gs);if(g){e.x=g.x*.9;e.y=g.y*.9;e.z=g.z*.9}}
@@ -59872,7 +59872,7 @@ function svrThink(e,r,dt){const s=S.sectors[W.sid];e.ai.t-=dt;e.life+=dt;e.minin
     const d=d3(p,e);if(d>w.R*.5+230){steer(e,p.x,p.y,p.z,dt,true,1);faceTo(e,p,dt);return}brake(e,dt);if(faceTo(e,p,dt)<.4){const t=w.svT;svCut(e,e,p,dt,s);w.svT=t}return}
   const SE=W.stationEnt;if(SE&&W.sid===r.home){const d=steer(e,SE.x,SE.y,SE.z,dt,true,.9);faceTo(e,SE,dt);if(d<(SE.r||150)+140){r.arrived=true;despawn(e)}return}r.arrived=true;despawn(e)}
 {const o=npcThink;npcThink=function(e,dt){if(e&&e.svRun&&!NET.cl){const r=svRunOf(e.svRun);if(!r){e.svRun=null;e.role='leave';return o.apply(this,arguments)}svrThink(e,r,dt);return}return o.apply(this,arguments)}}
-{const o=returnHome;returnHome=function(e){const r=e&&e.svRun?svRunOf(e.svRun):null;if(!r)return o.apply(this,arguments);r.kit=r.crew?{}:e.load;r.load=r.load||{};if(r.crew)inv.addAll(r.load,e.load);inv.addAll(r.load,e.cargo);e.load={};e.cargo={};r.live=false;e.svRun=null;
+{const o=returnHome;returnHome=function(e){const r=e&&e.svRun?svRunOf(e.svRun):null;if(!r)return o.apply(this,arguments);r.kit=r.crew?{}:e.load;r.load=r.load||{};if(r.crew)inv.addAll(r.load,e.load);inv.addAll(r.load,e.cargo);e.load={};e.cargo={};r.live=false;e.svRun=null;if(r.prize)r.hull=e.hull;
   if(r.arrived){r.arrived=false;const left=svWreck(r);svrDock(r);if(left&&!r.crew&&left.until-S.T>120)svrGo(r,{w:left,sid:r.wsid})}
   else if(e.gj&&r.leg<r.path.length-1){r.leg++;r.sector=r.path[r.leg];r.next=S.T+SVR.hop;svrSpawnAt(r,true)}}}
 {const o=killShip;killShip=function(e){const r=e&&e.svRun?svRunOf(e.svRun):null,x=o.apply(this,arguments);if(r&&!e.alive){svrDrop(r);if(r.crew){const R=S.stations[r.depot],c=R&&(R.crew||[]).find(y=>y.id===r.crew);if(c)R.crew=R.crew.filter(y=>y!==c);keyFeed(r.pid,`✕ ${r.name}'s Salvage ship was shot down in ${DEF[W.sid].name}: the crew is lost.`,'bad')}}return x}}
@@ -59882,6 +59882,136 @@ function svrThink(e,r,dt){const s=S.sectors[W.sid];e.ai.t-=dt;e.life+=dt;e.minin
 // ---- the Company screen's words for such a crew
 {const o=renderCompany;renderCompany=function(){const r=o.apply(this,arguments);try{for(const b of document.querySelectorAll('#coBody [data-co="crewjob"]')){const[sid,id,j]=(b.dataset.arg||'').split(':');if(j!=='haul')continue;const R=S.stations[sid],c=R&&(R.crew||[]).find(x=>String(x.id)===id);if(c&&c.cls==='salvor')b.textContent='Salvage'}
   for(const b of document.querySelectorAll('#coBody [data-co="crewhire"]'))if(/:salvor$/.test(b.dataset.arg||'')){const m=b.parentElement&&b.parentElement.querySelector('.mass');if(m)m.textContent=m.textContent.replace('hauls','salvages wrecks')}}catch(e){}return r}}
+
+//@src persist/2006_bulkfr.js
+// ============================================================ the Bulk Freighter at work, and boarding the big economy ships (Matt, 23 Dec 2026; persistent galaxy only)
+// Matt: "It can be boarded with troops and raided for goods / salvage. The unbound can jam it and steal from it with their hooks.
+// And although slow it carries far and away the most materials." / "A pilot can keep a freighter or barge they board." ("Ah ok. yes")
+// The agreed numbers are in PLANETFALL_DESIGN.md, "Economy ships in the game: the Bulk Freighter".
+//  - It is a hauler everywhere: market fees, supply runs, convoys, kits (up to 5 Depot Kits), your crews' hauling, the overseer.
+//  - Jam it and it is dark 20 s. Any pilot with a jammer and a cargo hook takes 8 t a second from its hold, on the server too.
+//  - A Bulk Freighter or Mining barge (ecBig) with its shields down and its hull under half can be boarded, a pilot's as well as
+//    an AI's: 3 companies defend it, and it is held dark while they fight. The winner keeps ship and cargo (a prize crew flies it
+//    to your nearest base, or your home station, where it is berthed), takes what cargo fits their own hold, or scuttles it.
+//  - Destroyed, it leaves a wreck as a capital ship does, with its cargo and its hull in it.
+//  - The powers build theirs from their own warehouse (HULL_COST) and send them for ore at far depots that have plenty waiting.
+const BF={mk:.09,crew:300,gar:3,dark:20,free:300,ai:{n:2,min:180,room:300,hops:2,keep:3},ovK:4};
+const BFC={cap:null};   // the capture of a pilot's ship, while playerDeath runs
+function bfErr(e){console.error(e)}
+{const o=isHaulCls;isHaulCls=function(c){return c==='bulkfr'||o.apply(this,arguments)}}
+HAUL_MK.bulkfr=BF.mk;HEAVY_CLS.add('bulkfr');HEAVY_CLS.add('mbarge');CREW_HULLS.push('bulkfr');DEP.haul.bulkfr=BF.crew;
+{const o=jamWin;jamWin=function(e){return e&&ecBig(e.cls)?BF.dark:o.apply(this,arguments)}}
+// the hulls that carry a base kit
+function kitHull(cls){return cls===KIT_HULL||cls==='bulkfr'}
+
+// ---- which ships can be boarded, and by whom
+function bfKeyOf(e){if(!e)return null;if(e.isPlayer)return NET.on?NET.me:'me';if(e.rp)return e.rp;if(e.crewR!=null){const R=S.stations[e.crewR];return R?R.pid||'me':null}
+  if(e.crRun!=null){const r=crRunOf(e.crRun);return r?r.pid||'me':null}if(e.svRun!=null){const r=svRunOf(e.svRun);return r?r.pid||null:null}return null}
+function bfFoe(e){const p=W.player;if(!e||e===p||e.isPlayer)return false;if(!NET.cl){const k=bfKeyOf(e),me=NET.on?curPid():'me';if(k&&(k===me||isMe(k)&&isMe(me)))return false}
+  try{if(hostile('player',e.side)||hostE('player',e))return true;if(NET.cl?hfMineFoe(e):hfFoe(e,curPid()||'me'))return true;return!!e.rp&&hostAt(p.side,p,e)}catch(err){return false}}
+function bfOpen(e){return!!e&&e.type==='ship'&&e.alive!==false&&ecBig(e.cls)&&!e.inJump&&!((e.bfFree||0)>S.T)&&(e.shield||0)<=(e.st.sCap||1)*.05&&e.hull<e.st.hull*.5&&bfFoe(e)}
+function bfTok(e){return'ec:'+cvgnId(e)}
+function bfByTok(k){if(typeof k!=='string'||!k.startsWith('ec:')||!W)return null;const id=k.slice(3);return W.ents.find(e=>e.alive&&e.type==='ship'&&ecBig(e.cls)&&String(cvgnId(e))===id)||W.pup&&W.pup[id]||null}
+function bfIs(e){return!!e&&e.type==='ship'&&!e.tok&&ecBig(e.cls)}
+function bfName(e){const D=ecSpec(e.cls);let nm='';try{nm=e.pname||e.name||(e.rp&&S.pilots&&S.pilots[e.rp]&&S.pilots[e.rp].name)||''}catch(x){}
+  const f=ecLineOf(e);return`the ${D.names[f]||D.name}${nm?' ('+nm+')':FACTIONS[e.side]?' of '+FACTIONS[e.side].short:''}`}
+{const o=asbTargets;asbTargets=function(){const L=o.apply(this,arguments);try{const p=W&&W.player;if(p&&!pfIn(p)){const seen=new Set();for(const e of W.ents.concat(NET.cl?Object.values(W.pup||{}):[])){if(seen.has(e)||!bfOpen(e))continue;seen.add(e);if(NET.cl)e.tokId=bfTok(e);L.push({k:'ec',e,name:bfName(e),r:e.st.radius*1.3})}}}catch(e){bfErr(e)}return L}}
+{const o=asbGarOf;asbGarOf=function(t){return t&&t.k==='ec'?BF.gar:o.apply(this,arguments)}}
+{const o=bdCanWalk;bdCanWalk=function(t){if(t&&t.k==='ec')return!NET.cl&&!S.training&&!!t.e;return o.apply(this,arguments)}}
+{const o=bdTgtEnt;bdTgtEnt=function(st){return st&&typeof st.tok==='string'&&st.tok.startsWith('ec:')?bfByTok(st.tok):o.apply(this,arguments)}}
+{const o=bdcTgtLocal;bdcTgtLocal=function(on){return on&&typeof on.tok==='string'&&on.tok.startsWith('ec:')?bfByTok(on.tok):o.apply(this,arguments)}}
+{const o=bdTgtName;bdTgtName=function(e){return bfIs(e)?bfName(e):o.apply(this,arguments)}}
+{const o=bdTgtSide;bdTgtSide=function(e){return bfIs(e)?FACTIONS[e.side]?e.side:ecLineOf(e):o.apply(this,arguments)}}
+{const o=srvBdT;srvBdT=function(e){return bfIs(e)?{k:'ec',e,name:bfName(e),r:e.st.radius*1.3}:o.apply(this,arguments)}}
+{const o=srvBdReach;srvBdReach=function(t,cv){if(t&&t.k==='ec'&&cv)return cvBoardable(W.player,t.e);return o.apply(this,arguments)}}
+// a corvette's Troop Bay: from its hatch, within the bay's range, and never by itself (a capital ship is what it lands on alone)
+{const o=cvBoardable;cvBoardable=function(e,t){return bfIs(t)?bfOpen(t)&&d3(t,e)<CVI.tro.R:o.apply(this,arguments)}}
+{const o=cvTroops;cvTroops=function(e){const T=W&&W.tgt&&W.tgt.kind==='ship'?W.tgt.ref:null;if(bfIs(T))return;return o.apply(this,arguments)}}
+{const o=cvTroopTarget;cvTroopTarget=function(){const r=o.apply(this,arguments);if(r&&bfIs(r.e)){if(NET.cl)r.e.tokId=bfTok(r.e);return{k:'ec',e:r.e,cv:1}}
+  if(!r){const p=W&&W.player,b=p&&asbTargets().filter(t=>t.k==='ec'&&cvBoardable(p,t.e))[0];if(b)return{k:'ec',e:b.e,cv:1}}return r}}
+{const o=bdAskTgt;bdAskTgt=function(A){if(A&&A.cv&&bfIs(A.e))return W.player&&cvBoardable(W.player,A.e)?{k:'ec',e:A.e}:null;return o.apply(this,arguments)}}
+{const o=bdBoardGo;bdBoardGo=function(t){if(!t||t.k!=='ec')return o.apply(this,arguments);const P=S.player,e=t.e,n0=P.troops;if(!(n0>0)||!e||!e.alive)return false;
+  const st={tok:bfTok(e),ec:1,n:n0,A:n0,G:BF.gar*(.4+e.hull/e.st.hull),kind:'escort'};P.troops=0;bfWarn(e);if(bdBoardEnter(st,null))return true;P.troops=n0;return false}}
+function bfWarn(e){const k=e.rp?e.rp:e.isPlayer?null:bfKeyOf(e),m=`⚠ ${S.player.name||'A pilot'} is boarding ${bfName(e)}: 3 companies of its crew are fighting them.`;if(e.rp)netMsg(e.rp,'flash','⚠ Boarders on your hull: every system is held while your crew fights them.',true);if(k)keyFeed(k,m,'bad')}
+// while they fight the ship is dark and lies still
+function bfHeld(e){if(W.asb&&W.asb.t&&W.asb.t.e===e||W.bdOn&&!W.bdOn.fin&&!W.bdOn.coop&&W.bdOn.e===e)return true;for(const k in SRUN){const X=SRUN[k].bdOn;if(X&&X.e===e&&!X.fin&&!SRUN[k].fin)return true}for(const k in SASB)if(SASB[k].t&&SASB[k].t.e===e)return true;return false}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(!NET.cl&&W&&W.ents)for(const e of W.ents)if(bfIs(e)&&e.alive&&bfHeld(e)){e.vx=e.vy=e.vz=0;e.jamOff=Math.max(e.jamOff||0,W.t+1);e.thrusting=e.boosting=false}}catch(err){bfErr(err)}return r},'2006_bulkfr')}
+
+// ---- the prize: keep it, take cargo, or scuttle it
+function bfHold(e){return e.rp?((S.pilots||{})[e.rp]||{}).cargo||{}:e.cargo}
+{const o=bdKeepOK;bdKeepOK=function(A,tok){const X=W&&W.bdOn;if(tok===undefined&&X&&bfIs(X.e))return Math.floor(A)<BRD.keepCrew?{ok:false,why:'She needs a company to crew her: you have too few left.'}:{ok:true,why:'One company stays aboard as her prize crew'};return o.apply(this,arguments)}}
+{const o=bdPrizeHtml;bdPrizeHtml=function(H){const X=W&&W.bdOn,e=X&&X.e;if(!bfIs(e))return o.apply(this,arguments);const B=H.bd,K=bdKeepOK(B.A),left=Math.max(0,Math.floor(B.A)),P=S.player,t=invMass(bfHold(e)),free=Math.max(0,(W.player.st.cargo||0)-invMass(P.cargo)),D=ecSpec(e.cls),dst=bfHome(P);
+  return`<div class="c-title" style="font-size:19px">${esc(D.name)} taken</div><div class="c-sub" style="margin:4px 0 12px">The bridge of ${esc(H.mis.name)} is yours with ${left} of ${H.mis.st.n} compan${H.mis.st.n===1?'y':'ies'} left. ${fmt(t)} t in her hold. What becomes of her?</div>
+<div class="act" style="justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn pri" type="button" data-lr="pz" data-arg="keep"${K.ok?'':' disabled'}>Keep her and her cargo</button><button class="btn" type="button" data-lr="pz" data-arg="strip">Take cargo · ${fmt(Math.min(free,t))} t fits</button><button class="btn" type="button" data-lr="pz" data-arg="scuttle">Scuttle her</button></div>
+<div class="note" style="margin:10px 0 0">Keep: ${esc(K.why)} and flies her to ${esc(dst?S.stations[dst].name:'your home station')}, where she is berthed for you.<br>Take cargo: the most valuable goes into your hold and she is let go.<br>Scuttle: she breaks up into a wreck with her cargo and hull in it.</div>`}}
+for(const D of[BD_SHIP.def]){const o=D.panelAct;D.panelAct=function(H,a,arg){if(a==='pz'&&H&&H.bd)H.bd.bfStrip=arg==='strip';return o.apply(this,arguments)}}
+// where a prize goes: your nearest base, else the station you call home
+function bfHome(P){const k=pkeyOf(P);let b=null,bh=99;for(const id in S.stations){const R=S.stations[id];if(!R||R.owner!=='player'||(R.pid||'me')!==k||R.hull<=0)continue;const h=HOP[W.sid]&&HOP[W.sid][id];if(h!=null&&h<bh){bh=h;b=id}}
+  if(b)return b;const h=pilotHome(P);return S.stations[h]?h:null}
+{const o=bdBoardDone;bdBoardDone=function(r){const X=W&&W.bdOn;if(X&&bfIs(X.e)&&LR&&LR.bd&&LR.bd.bfStrip)X.strip=1;return o.apply(this,arguments)}}
+{const o=bdEnd;bdEnd=function(H){try{const X=W&&W.bdOn;if(X&&H&&H.bd&&H.bd.bfStrip)X.strip=1}catch(e){}return o.apply(this,arguments)}}
+{const o=bdPrize;bdPrize=function(X,left,how,pre){if(!X||!bfIs(X.e))return o.apply(this,arguments);W.bdOn=null;bfWon(X.e,left,X.strip?'strip':how,pre)}}
+// the companies sent on their own: they keep her, with one of them as her crew (if one is left)
+{const o=asbTick;asbTick=function(){const B=W&&W.asb;if(!B||!B.t||B.t.k!=='ec')return o.apply(this,arguments);const e=B.t.e,P=S.player;if(!e.alive||!W.ents.includes(e)){W.asb=null;P.troops=Math.min(pwCap()||B.n,B.n);return}
+  if(!B.warn){B.warn=1;bfWarn(e)}if(W.t-B.t0<ASB.fight)return;W.asb=null;let A=B.n,G=BF.gar*(.4+e.hull/e.st.hull);for(let i=0;i<40&&A>0&&G>0;i++){const a=A,g=G;A-=g*.3*(.6+Math.random()*.8);G-=a*.3*(.6+Math.random()*.8)}
+  if(G>0){feed(`✕ The boarding of ${B.t.name} failed: your ${B.n} compan${B.n===1?'y':'ies'} were lost.`,'bad');return}bfWon(e,Math.max(0,Math.floor(A)),A>=BRD.keepCrew?'keep':'strip','')}}
+function bfWon(e,left,how,pre){const P=S.player,name=bfName(e),k=pkeyOf(P),f=FAC_IDS.includes(e.side)?e.side:null,cap=n=>Math.min(Math.max(pwCap(),cvTroopMax(P)||0),n),loser=e.rp||bfKeyOf(e);bdPush(e);pre=pre||'';if(how==='keep'&&left<BRD.keepCrew)how='strip';
+  if(f)try{standHit(P,f,60,'convoy')}catch(x){}
+  if(how==='keep'){const home=bfHome(P),at={x:e.x,y:e.y,z:e.z,q:qCopy(q0(),e.q),hull:e.hull},T=bfSeize(e);const r={id:S.nextId++,own:k,f:'player',pid:k,prize:1,name:'Prize crew',cls:e.cls,home:home||W.sid,kit:T.kit,load:T.load,hull:at.hull,state:'back',sector:W.sid,path:[W.sid],leg:0,next:0};
+    svRuns().push(r);svrBack(r);const ne=svrSpawn(r,false);if(ne){ne.x=at.x;ne.y=at.y;ne.z=at.z;qCopy(ne.q,at.q);ne.vx=ne.vy=ne.vz=0;ne.hull=Math.min(ne.st.hull,at.hull);ne.shield=0}
+    P.troops=cap(left-BRD.keepCrew);feed(`✓ ${pre}${name[0].toUpperCase()+name.slice(1)} is yours, with ${fmt(invMass(T.load))} t aboard. A prize crew is flying her to ${home?S.stations[home].name:'your home station'}: see her in safely.`,'good');if(loser&&loser!==k)keyFeed(loser,`✕ ${P.name||'Another pilot'} boarded ${name} and took her with her cargo.`,'bad');return}
+  P.troops=cap(left);
+  if(how==='strip'){const cg=bfHold(e);let room=(W.player.st.cargo||0)-invMass(P.cargo),t=0;for(const id of Object.keys(cg).filter(q=>cg[q]>0&&mass(q)>0&&ITEMS[q]&&!ITEMS[q].kit).sort((a,b)=>baseValue(b)/mass(b)-baseValue(a)/mass(a))){const n=Math.min(cg[id],Math.floor(room/mass(id)));if(n<=0)continue;inv.take(cg,id,n);inv.add(P.cargo,id,n);if(f)stolAdd(P,id,f,n);room-=n*mass(id);t+=n*mass(id)}
+    e.bfFree=S.T+BF.free;feed(`✓ ${pre}Your companies took ${fmt(t)} t from ${name} and let her go.`,'good');if(loser&&loser!==k)keyFeed(loser,`✕ ${P.name||'Another pilot'} boarded ${name} and took ${fmt(t)} t of her cargo.`,'bad');return}
+  try{damageShip(e,e.hull+e.shield+1e5,'player',{x:e.x,y:e.y,z:e.z,src:W.player,side:W.player.side,dmg:0},'kinetic')}catch(err){bfErr(err)}feed(`✓ ${pre}Your companies scuttled ${name}: her wreck holds her cargo.`,'good')}
+// take a ship out of its owner's hands: its hull, its cargo, and the end of whatever it was doing
+function bfHullKit(o,cls){const c=HULL_COST[cls],kit={};for(const k in c){const n=Math.min(o[k]||0,c[k]);if(n>0){kit[k]=n;inv.take(o,k,n)}}return kit}
+function bfTradeHull(e){const t=e.tradeT,H=t&&S.trHull&&S.trHull[t.id];if(!H)return{};delete S.trHull[t.id];return H.kit||{}}
+function bfSeize(e){if(e.rp||e.isPlayer){const c={};BFC.cap=c;try{e.alive=false;if(e.rp)rpDeath(e);else playerDeath()}finally{BFC.cap=null}const L=c.inv||{};return{kit:bfHullKit(L,e.cls),load:L}}
+  const kit=bfTradeHull(e),load={};inv.addAll(load,e.load||{});inv.addAll(load,e.cargo||{});e.load={};e.cargo={};
+  if(e.tradeT){const t=e.tradeT;inv.addAll(load,t.load||{});t.load={};try{cvEnd(t,false,W.sid)}catch(x){}S.traders=S.traders.filter(x=>x!==t);if(FAC_IDS.includes(e.side))feed(`A ${fShort(e.side)} Bulk Freighter was boarded and taken in ${DEF[W.sid].name}.`,friendSide(e.side)?'bad':'news')}
+  if(e.crRun!=null){const r=crRunOf(e.crRun);if(r){const R=S.stations[r.depot];if(R)R.crew=(R.crew||[]).filter(c=>c.id!==r.crew);const i=crRuns().indexOf(r);if(i>=0)crRuns().splice(i,1)}e.crRun=null}
+  else if(e.crewId!=null&&e.crewR!=null){const R=S.stations[e.crewR];if(R)R.crew=(R.crew||[]).filter(c=>c.id!==e.crewId);e.crewId=null}
+  if(e.svRun!=null){const r=svRunOf(e.svRun);if(r)svrDrop(r);e.svRun=null}
+  if(!Object.keys(kit).length)Object.assign(kit,bfHullKit(load,e.cls));
+  for(const d of e.drones||[])if(d.alive){d.role='leave';d.mom=null}e.alive=false;e.killed=true;const i=W.ents.indexOf(e);if(i>=0)W.ents.splice(i,1);if(W.tgt&&W.tgt.ref===e)W.tgt=null;return{kit,load}}
+// the prize comes in: cargo to the store, the ship to a berth with standard gear
+function bfDeliver(r){const P=xPilotOfKey(r.pid),R=S.stations[r.home];if(!P){svrLost(r);return}
+  if(!R||R.hull<=0||R.owner!=='player'&&pilotHostile(P,R.owner)||R.owner==='player'&&(R.pid||'me')!==r.pid){const h=pilotHome(P);if(S.stations[h]&&h!==r.home){r.sector=r.home;r.home=h;svrBack(r);return}}
+  const t=invMass(r.load),own=R&&R.owner==='player';if(own)inv.addAll(R.stock,r.load);else if(P.vaultAt===r.home||!P.vaultAt&&(P.vaultAt=r.home))inv.addAll(P.vault,r.load);else{P.vaults=P.vaults||{};inv.addAll(P.vaults[r.home]=P.vaults[r.home]||{},r.load)}r.load={};
+  const D=slotsOf(r.cls,designOf(P.faction,r.cls)?P.faction:null),F=fitBlank(r.cls,P.faction);let rec=null;devLedger(()=>{for(const g of['w','u'])(D[g]||[]).forEach((k,i)=>{if(k&&PART[k])F[g][i]=k});
+    rec={cls:r.cls,tiers:baseTiers(),tune:{},bay:{},rack:0,swarm:0,hullInv:{},stored:S.T,at:r.home,fit:F};P.ships=P.ships||[];P.ships.push(rec)});rec.hullInv=r.kit||{};r.kit={};svrDrop(r);
+  keyFeed(r.pid,`✓ Your prize is in: the ${CLASSES[r.cls].name} is berthed at ${R?R.name:'your home station'} and ${fmt(t)} t went into ${own?'its store':'your hangar there'}.`,'good')}
+{const o=svrDock;svrDock=function(r){if(r&&r.prize){bfDeliver(r);return}return o.apply(this,arguments)}}
+{const o=shipLabel;shipLabel=function(e){if(e&&e.svRun&&e.side==='player'&&ecBig(e.cls))return`${e.pname||'Prize crew'} · ${CLASSES[e.cls].name}`;return o.apply(this,arguments)}}
+
+// ---- destroyed: a wreck as a capital ship leaves, with the cargo and the hull in it (a pilot's ship too)
+function bfWreckName(e){const D=ecSpec(e.cls);return D.names[ecLineOf(e)]||D.name}
+function bfWreck(e,inv0){const n={side:e.side,cls:e.cls,st:e.st,q:e.q,x:e.x,y:e.y,z:e.z,fac:e.fac,load:inv0,cargo:{},tok:{name:bfWreckName(e)},drones:[]};const w=makeWreck(n);if(w)w.mf=meshFac(e)||w.mf;return w}
+{const o=playerDeath;playerDeath=function(p0){const P=S.player,e=p0||W&&W.player,s=W&&S.sectors[W.sid],big=!NET.cl&&P&&ecBig(P.cls)&&e&&s,snap=big?{...e,cls:P.cls,q:qCopy(q0(),e.q)}:null,mf=big?meshFac(e):null,was=big?new Set(s.crates):null;const r=o.apply(this,arguments);
+  if(big)try{const C=s.crates.find(c=>!was.has(c)&&Math.abs(c.x-snap.x)<3&&Math.abs(c.z-snap.z)<3);if(C){s.crates.splice(s.crates.indexOf(C),1);if(BFC.cap)BFC.cap.inv=C.inv;else{const w=bfWreck({...snap,side:P.faction,fac:P.faction},C.inv);if(w)w.mf=mf||w.mf;else s.crates.push(C)}}}catch(err){bfErr(err)}return r}}
+{const o=killShip;killShip=function(e){try{if(!NET.cl&&bfIs(e)&&e.alive&&!e.rp&&!e.isPlayer&&!e.train){const L={};inv.addAll(L,bfTradeHull(e));inv.addAll(L,e.load||{});inv.addAll(L,e.cargo||{});e.load={};e.cargo={};if(Object.keys(L).length&&!bfWreck(e,L))e.load=L}}catch(err){bfErr(err)}return o.apply(this,arguments)}}
+// the hull card's look at a wreck of one is the ship itself
+// ---- a pilot's cargo hook on the galaxy server (it worked only for the host's own pilot)
+{const o=hookReach;hookReach=function(T){return o.apply(this,arguments)+(T&&ecBig(T.cls)?T.st.radius:0)}}
+{const o=pgHookTarget;pgHookTarget=function(){const r=o.apply(this,arguments);if(r)return r;const T=W&&W.tgt&&W.tgt.kind==='ship'&&W.tgt.ref,p=W&&W.player,P=S.player;return T&&ecBig(T.cls)&&p&&!S.unb&&loadOn()&&fitHas(P,'hook')&&!P.docked&&T.alive&&jamDark(T)&&d3(T,p)<JAM.hookR+T.st.radius*2?T:null}}
+{const o=pgHookTick;pgHookTick=function(dt){const T=W.tgt&&W.tgt.kind==='ship'&&W.tgt.ref,Q=T&&T.rp&&S.pilots&&S.pilots[T.rp];if(!Q)return o.apply(this,arguments);const c=T.cargo;T.cargo=Q.cargo;try{return o.apply(this,arguments)}finally{T.cargo=c}}}
+const BFH={on:0,id:null,t:0};
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(!W||S.unb||!loadOn())return r;
+  if(NET.cl){if(W===LW&&W.player){const T=keys.KeyE?pgHookTarget():null,id=T?String(cvgnId(T)):null;if(id!==BFH.id||id&&W.t-BFH.t>.5){BFH.id=id;BFH.t=W.t;netSend({t:'pghk',id})}}}
+  else if(NET.host&&MP.pghk)for(const e of W.ents.slice()){const H=e.rp&&e.alive&&MP.pghk[e.rp];if(!H||W.t-H.t>1.5||!S.pilots[e.rp])continue;const T=resolveTgt(H.id);if(!T||T===e||T.type!=='ship')continue;
+    runAs(e.rp,()=>{const t0=W.tgt,k0=keys.KeyE;W.tgt={kind:'ship',ref:T};keys.KeyE=true;try{pgHookTick(dt)}finally{W.tgt=t0;keys.KeyE=k0}})}}catch(err){bfErr(err)}return r},'2006_bulkfr')}
+{const o=hostRecv;hostRecv=function(L,m){if(m&&m.t==='pghk'){const c=MP.cl[L.peer],e=c&&MP.rp[c.pid];if(c&&c.ready){MP.pghk=MP.pghk||{};if(m.id&&e)MP.pghk[c.pid]={id:String(m.id),t:worldOf(e).t};else delete MP.pghk[c.pid]}return}return o.apply(this,arguments)}}
+
+// ---- the powers' Bulk Freighters: ore from far depots with plenty waiting
+function bfReady(f){const pool=spTrPool(f);if((pool.bulkfr||0)>0)return true;let n=0;for(const id in S.trHull||{})if(S.trHull[id].f===f&&S.trHull[id].cls==='bulkfr')n++;if(n>=BF.ai.n)return false;
+  const st=S.econ.stock[f],c=HULL_COST.bulkfr;if(!st||Object.keys(c).some(k=>(st[k]||0)<c[k]*BF.ai.keep))return false;takeFrom(c,[st]);pool.bulkfr=1;return true}
+function bfRoom(f,id,ds,base){try{const h=HOP[id]&&HOP[id][FAC_HOME(f)];return h>=BF.ai.hops&&rawMass(ds)>=BF.ai.min&&bfReady(f)?BF.ai.room:base}catch(e){return base}}
+// (its goods ride in its hold, where a hook can reach them, not in the kit list an AI ship is broken up from)
+{const o=spawnTrader;spawnTrader=function(t){const e=o.apply(this,arguments);try{if(e&&t.cls==='bulkfr'){e.cargo=e.load;e.load={}}const H=e&&t.cls==='bulkfr'&&S.trHull&&S.trHull[t.id];if(H&&H.kit.drone>0){e.load.drone=(e.load.drone||0)+H.kit.drone;delete H.kit.drone;deployDrones(e)}}catch(err){bfErr(err)}return e}}
+// its guards come home with the ship: back out of the hold and onto their racks
+{const o=spTrCheck;spTrCheck=function(){try{for(const id in S.trHull||{}){const H=S.trHull[id];if(H.cls!=='bulkfr')continue;const c=HULL_COST.bulkfr,t=(S.traders||[]).find(x=>String(x.id)===id);if(t&&!t.live){const n=Math.min(c.drone-(H.kit.drone||0),(t.load||{}).drone||0);if(n>0){inv.take(t.load,'drone',n);inv.add(H.kit,'drone',n)}}
+    if(!t&&H.home&&(H.kit.drone||0)<c.drone){const st=S.econ.stock[H.f]||{},n=Math.min(c.drone-(H.kit.drone||0),st.drone||0);if(n>0){inv.take(st,'drone',n);inv.add(H.kit,'drone',n)}if((H.kit.drone||0)<c.drone)H.cls=''}}}catch(e){bfErr(e)}return o.apply(this,arguments)}}
 
 //@src 17_main.js
 // ============================================================ main loop

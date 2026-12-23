@@ -16,3 +16,12 @@ Blast it apart, scoop the chunks and sell => Cut it up with a Salvage ship (or a
 L.until=S.T+WRECK_LIFE*3;L.name=`the abandoned hulk of ${olwShort(C)}'s gang`;delete L.outl;s.wrecks=s.wrecks||[]; => L.until=S.T+900;L.name=`the abandoned hulk of ${olwShort(C)}'s gang`;delete L.outl;s.wrecks=s.wrecks||[];
 S.sectors[old];L.until=S.T+WRECK_LIFE*3; => S.sectors[old];L.until=S.T+900;
 sc.splice(1,0,[`Mining ${k?ITEMS[k].name:'rock'}${ => sc.splice(1,0,[`${p.mining.wpt||p.mining.scrap?'Salvaging':'Mining'} ${k?ITEMS[k].name:'rock'}${
+# Matt, 23 Dec 2026: the Bulk Freighter carries base kits too, the powers send theirs for ore at far depots, and the Unbound's hook reaches a big hull. 2006_bulkfr.js
+if(isKit(k)&&!NET.cl&&S.player.cls!==KIT_HULL){ => if(isKit(k)&&!NET.cl&&!kitHull(S.player.cls)){
+dockErr+=` A ${ITEMS[k].name} rides only in a Heavy Hauler's hold.` => dockErr+=` A ${ITEMS[k].name} rides only in a Heavy Hauler's or a Bulk Freighter's hold.`
+dockErr=`A ${ITEMS[k].name} (${mass(k)} t) rides only in a Heavy Hauler's hold.` => dockErr=`A ${ITEMS[k].name} (${mass(k)} t) rides only in a Heavy Hauler's or a Bulk Freighter's hold.`
+rule:`Every kit rides only in a ${esc(hh)}'s hold ( => rule:`Every kit rides only in a ${esc(hh)}'s hold, or a Bulk Freighter's (
+{const load={};let room=LOGI.haulMax*BAL.aiEff; => {const load={};let room=bfRoom(f,id,ds,LOGI.haulMax*BAL.aiEff);
+cls:invMass(load)>60?'bulker':'freighter',T0:S.T}; => cls:String(key).startsWith('out:')&&invMass(load)>120?'bulkfr':invMass(load)>60?'bulker':'freighter',T0:S.T};
+if(d>(t.teth&&t.teth.until>W.t&&t.teth.by===e?400:JAM.hookR)*.8) => if(d>((t.teth&&t.teth.until>W.t&&t.teth.by===e?400:JAM.hookR)+(ecBig(t.cls)?t.st.radius:0))*.8)
+name=e.tok?e.tok.name:e.rec?e.rec.name:'the escort',side=bdTgtSide(e);delete P.bdSave => name=bfIs(e)?bfName(e):e.tok?e.tok.name:e.rec?e.rec.name:'the escort',side=bdTgtSide(e);delete P.bdSave
