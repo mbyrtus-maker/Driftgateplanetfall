@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'dd86f41eb4',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'7c280a71a5',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -56715,7 +56715,7 @@ const _cfv={x:0,y:0,z:0},_cfq3={x:0,y:0,z:0,w:1},_cfq4={x:0,y:0,z:0,w:1};
 //    (arrests, people fleeing);
 //  - they stand down by order, or by themselves when the store falls below 5 Troops (shipped out, sent to a war).
 // The powers do the same with their own colonies: troops out when one riots, back in once it is Content again.
-// On foot the troopers patrol the streets in the owner's colour while they are out; the bay is then empty. The colony card says it.
+// On foot the troopers stand and march in every district's streets in the owner's colour while they are out (ctrStreets); the bay is then empty. The colony card says it.
 // Nothing here moves a good or a credit. See "A colony's troop bay" in PLANETFALL_DESIGN.md.
 const CTR={min:5,loyUp:4,loyTo:30,pop:.005};
 function ctrTroops(c){return Math.floor((c&&c.store&&c.store.trp)||0)}
@@ -56739,8 +56739,8 @@ function ctrSet(c,on,why){c.quell=on?1:0;c.quellT=S.T;try{cflOwnerMsg(c,on?`${c.
 {const o=cflMood;cflMood=function(c){const M=o.apply(this,arguments);try{M.quell=!!(c&&c.quell);if(M.quell){M.lines.unshift(['#e0b28a',`Troops are in the streets${M.riot||M.breaking?', putting down the riot':''}: order comes back slowly, and it loses ${CTR.pop*100}% of its people an hour while they stay out.`]);M.key+='q'}}catch(e){}return M}}
 // the colony card: the troop bay's orders, for the owner
 {const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{if(!ctrMay(c,P))return h;const n=ctrTroops(c),on=!!c.quell;
-  const t=`<div class="rt" style="margin-top:12px"><span>Troop bay</span><span class="rv">${n} Troops · ${on?'in the streets':'in the bay'}</span></div><div class="note" style="margin:6px 0">${on?`Out on the streets: a riot dies down (loyalty +${CTR.loyUp} an hour, to ${CTR.loyTo}), the breakaway clock stops, and ${CTR.pop*100}% of its people are lost each hour they stay out.`:`Put the troops on the streets to stop a riot: loyalty climbs ${CTR.loyUp} an hour (to ${CTR.loyTo}) and the breakaway clock stops, but it loses ${CTR.pop*100}% of its people an hour while they're out. Needs ${CTR.min} Troops in its store.`}</div>
-  <div class="act">${on?'<button class="btn sm" data-act="col" data-arg="quell:off">Stand the troops down</button>':`<button class="btn sm${loyState(c)>=3?' pri':''}" data-act="col" data-arg="quell:on" ${n>=CTR.min?'':'disabled'}>Deploy troops to the streets</button>`}</div>`;
+  const t=`<div class="rt" style="margin-top:12px"><span>Troop bay</span><span class="rv">${n} Troops · ${on?'in the streets':'standing by'}</span></div><div class="note" style="margin:6px 0">${on?`Out on the streets: a riot dies down (loyalty +${CTR.loyUp} an hour, to ${CTR.loyTo}), the breakaway clock stops, and ${CTR.pop*100}% of its people are lost each hour they stay out.`:`Put the troops on the streets to stop a riot: loyalty climbs ${CTR.loyUp} an hour (to ${CTR.loyTo}) and the breakaway clock stops, but it loses ${CTR.pop*100}% of its people an hour while they're out. Needs ${CTR.min} Troops in its store.`}</div>
+  <div class="act"><button class="btn sm${!on&&loyState(c)>=3?' pri':''}" data-act="col" data-arg="quell:on" ${!on&&n>=CTR.min?'':'disabled'}>Deploy troops to the streets</button><button class="btn sm${on?' pri':''}" data-act="col" data-arg="quell:off" ${on?'':'disabled'}>Withdraw troops from the streets</button></div>`;
   const i=h.indexOf('<div class="tblw">');h=i>0?h.slice(0,i)+t+h.slice(i):h+t}catch(e){console.error(e)}return h}}
 // ---- on foot: the troop bay behind the administrator's offices, two guards at its door; troopers in the streets when deployed
 function ctrDress(H,P){const c=H.c,A=P.rooms&&P.rooms.admin;if(!c||!A||P.rooms.tbay)return;
@@ -56753,13 +56753,36 @@ function ctrDress(H,P){const c=H.c,A=P.rooms&&P.rooms.admin;if(!c||!A||P.rooms.t
   P.prop('crates',x1-2.2,z0+1.8,0,.2,{n:4});P.prop('crates',x1-2.2,z1-1.8,0,.5,{n:3});
   const nb=Math.min(4,Math.max(1,Math.ceil(ctrTroops(c)/6)));for(let i=0;i<nb;i++){const z=z0+3.5+i*((z1-z0-7)/Math.max(1,nb-1)||0);P.prop('bench',(x0+x1)/2-1,z,0,Math.PI/2,{});
     if(!on)for(let k=0;k<2;k++)P.person({x:(x0+x1)/2-.6,z:z+(k?.55:-.55),yaw:Math.PI/2,sit:1,room:'tbay',role:'guard',cfx:1,cfxTint:tint})}
-  const st=P.stn('tdesk',x1-1.6,(z0+z1)/2,0,x1-.4,(z0+z1)/2,'Troop bay desk',on?'the troops are in the streets: stand them down':'deploy troops to stop a riot',{tab:'home',perm:'off'});P.prop('console',x1-.6,(z0+z1)/2,0,-Math.PI/2,{c:[1,.62,.2]});
+  const st=P.stn('tdesk',x1-1.6,(z0+z1)/2,0,x1-.4,(z0+z1)/2,'Troop bay desk',on?'the troops are in the streets: withdraw them':'deploy troops to stop a riot',{tab:'home',perm:'off'});P.prop('console',x1-.6,(z0+z1)/2,0,-Math.PI/2,{c:[1,.62,.2]});
   if(!mine)st.off='The troop bay answers to the colony\'s owner.';
-  P.sign((x0+x1)/2,Math.min(A.h-.6,3.4),z1-.2,'TROOP BAY',{t2:`${ctrTroops(c)} Troops · ${on?'deployed':'standing by'}`,room:'tbay'});
-  // deployed: troopers patrol the streets in pairs
-  if(on){const R=P.rooms.street||P.rooms.yard;if(R){const n=Math.min(8,Math.max(2,Math.floor(ctrTroops(c)/3)));for(let i=0;i<n;i++){const xa=i%2?R.x1-2.2:R.x0+2.2,za=R.z0+3+(i>>1)*3,zb=R.z1-3-(i>>1)*3;
-    for(const o of[-.45,.45])P.person({path:[[xa+o,za],[xa+o,zb]],sp:.7,ph:i*1.7,room:R.id,role:'guard',act:'walk',cfx:1,cfxTint:tint})}}}}
-{const D=CW_SITE.def,o=D.plan;D.plan=function(H){const P=o.apply(this,arguments);try{ctrDress(H,P)}catch(e){lrErr(e)}return P}}
+  P.sign((x0+x1)/2,Math.min(A.h-.6,3.4),z1-.2,'TROOP BAY',{t2:`${ctrTroops(c)} Troops · ${on?'deployed':'standing by'}`,room:'tbay'});}
+// ---- deployed: the troops are on the streets of every district (Matt, 22 Dec 2026: "The troops should actually be in the streets
+// as well"). Before, only the Spaceport district had any, a few pairs along the walls of a 90 m street; the Exchange district
+// and the Heights had none. Now each open-air room has squads marching its length and armed sentries in pairs along it, facing
+// the street, the first ones where you walk in; more of them the more Troops the colony has. They keep clear of stalls, benches,
+// doors, desks, barricades and each other.
+function ctrStreets(H,P){const c=H.c;if(!c||!c.quell)return;const n=ctrTroops(c),q=Math.min(4,Math.ceil(n/6)),tint=(()=>{try{return cfxSideC(c.owner)}catch(e){return[.6,.7,.8]}})(),
+    man=(R,o)=>P.person(Object.assign({y:R.y,room:R.id,role:'guard',cfx:1,ctr:1,cfxTint:tint},o));
+  const RS=Object.values(P.rooms).filter(R=>R.sky&&Math.min(R.x1-R.x0,R.z1-R.z0)>=6),FLAT={outline:1,rug:1,facade:1,alleyfill:1,catwalk:1,lamppost:1};
+  // nothing stands within r of the spot
+  const solid=(x,z,r,R)=>{if(x-r<R.x0||x+r>R.x1||z-r<R.z0||z+r>R.z1)return true;for(const s of P.sol)if(Math.abs((s[4]||0)-R.y)<3&&Math.abs(x-s[0])<s[2]+r&&Math.abs(z-s[1])<s[3]+r)return true;
+    for(const p of P.props){if(FLAT[p.k]||Math.abs(p.y-R.y)>=3)continue;
+      // (a garden bed is its whole rectangle: bushes stand in it)
+      if(p.k==='grass'?Math.abs(x-p.x)<(p.a&&p.a.w||4)/2+r&&Math.abs(z-p.z)<(p.a&&p.a.d||4)/2+r:hyp(x-p.x,z-p.z)<r+.7)return true}for(const S of P.stairs)if(x>S.x0-r&&x<S.x1+r&&z>Math.min(S.zf,S.zt)-r-1&&z<Math.max(S.zf,S.zt)+r+1)return true;
+    for(const k of P.kiosks)if(hyp(x-k[0],z-k[1])<r+.9)return true;for(const m of P.npc)if(!m.path&&Math.abs((m.y||0)-R.y)<3&&hyp(x-m.x,z-m.z)<r+.5)return true;return false};
+  const post=(x,z,R)=>{if(solid(x,z,.35,R))return false;for(const s of P.st)if(Math.abs(s.y-R.y)<3&&hyp(x-s.x,z-s.z)<1.5)return false;for(const D of P.doors)if(hyp(x-D.x,z-D.z)<D.w/2+.8)return false;return true};
+  for(const R of RS){const lz=R.z1-R.z0>=R.x1-R.x0,len=lz?R.z1-R.z0:R.x1-R.x0,wid=lz?R.x1-R.x0:R.z1-R.z0,xm=(R.x0+R.x1)/2,zm=(R.z0+R.z1)/2,A=(u,v)=>lz?[xm+v,R.z0+u]:[R.x0+u,zm+v];
+    // squads: the longest clear lanes along the room, well apart, four troopers two abreast on each
+    // (a lane people already walk along is taken last)
+    const busy=v=>P.npc.some(m=>{if(!m.path||m.ctr||m.room!==R.id)return false;for(let i=1;i<m.path.length;i++){const a=m.path[i-1],b=m.path[i],du=lz?b[1]-a[1]:b[0]-a[0],dv=lz?b[0]-a[0]:b[1]-a[1];if(Math.abs(du)>Math.abs(dv)*3&&Math.abs((lz?(a[0]+b[0])/2-xm:(a[1]+b[1])/2-zm)-v)<1.3)return true}return false});
+    const L=[];for(let v=-wid/2+1.6;v<=wid/2-1.6;v+=.7){let a=1.5,best=null;for(let u=1.5;u<=len-1.4;u+=.5){const p=A(u,v);if(solid(p[0],p[1],.75,R)||u+.5>len-1.4){if(!best||u-a>best[1]-best[0])best=[a,u-.5];a=u+.5}}
+      if(best&&best[1]-best[0]>=7)L.push({v,a:best[0],b:best[1],l:best[1]-best[0]-Math.abs(v)*.4-(busy(v)?12:0)})}
+    L.sort((a,b)=>b.l-a.l);const pick=[],small=wid<9,want=small?1:Math.min(3,1+Math.floor(len/45)+(q>=3?1:0));for(const l of L){if(pick.length>=want)break;if(pick.every(k=>Math.abs(k.v-l.v)>=2.4||l.a>k.b+2||k.a>l.b+2))pick.push(l)}
+    pick.forEach((l,i)=>{const sp=.8;for(let k=0;k<(small?2:4);k++){const o=k%2?.45:-.45,a=A(l.a,l.v+o),b=A(l.b,l.v+o);man(R,{path:[a,b],sp,ph:i*3.1+R.x0-(k>>1)*1.3/7,act:'walk'})}});
+    // sentries: pairs on both sides, from the near end on, looking across the street
+    const gap=Math.max(7,15-q*1.6),e=wid/2-1.9,most=Math.min(4+q*3,Math.round(len*wid/26));let m=0;for(let u=Math.min(5,len*.2);u<len-2;u+=gap)for(const s of[-1,1])for(const d of[0,1.2]){for(const k of[0,.8,1.6,-.8]){const p=A(u+d+(s>0?gap*.4:0),s*(e-k));if(m<most&&post(p[0],p[1],R)){man(R,{x:p[0],z:p[1],yaw:lz?-s*Math.PI/2:s>0?Math.PI:0,act:'still'});m++;break}}}}
+  const R=RS[0];if(R)P.sign((R.x0+R.x1)/2,4.4,R.z0+Math.min(14,(R.z1-R.z0)*.3),'Troops deployed',{t2:`${n} Troops on the streets of ${c.name}`,big:1,far:60,col:'#e0b28a',room:R.id})}
+{const D=CW_SITE.def,o=D.plan;D.plan=function(H){const P=o.apply(this,arguments);try{ctrDress(H,P)}catch(e){lrErr(e)}try{ctrStreets(H,P)}catch(e){lrErr(e)}return P}}
 {const D=CW_SITE.def,o=D.key;D.key=function(H){let k=o.apply(this,arguments);try{if(H.c)k+='|tb'+(H.c.quell?1:0)+Math.min(4,Math.ceil(ctrTroops(H.c)/6))}catch(e){}return k}}
 
 // ============================================================ The AI pilot flies your corvette and your capitals (Matt, 16 Dec 2026)
@@ -57080,11 +57103,14 @@ function wprSend(H,dt){H.wpT=(H.wpT||0)-dt;if(H.wpT>0)return;H.wpT=1/WPR.hz;if(!
   const r2=v=>Math.round(v*100)/100;try{
     // (21 Dec 2026) sitting or lying (1898_furseats.js): the seat's place and the way it faces, and the pose
     const pp=typeof furPeerPose==='function'?furPeerPose(H):null,X=pp?pp.x:H.x,Z=pp?pp.z:H.z;
-    const m={t:'wpos',k:wprKey(H),x:r2(X),y:r2(H.y||0),z:r2(Z),yaw:r2(pp?pp.yaw:H.yaw||0)},A=wprAnchor(H.Pl,H.room);if(A){const r4=v=>Math.round(v*1e4)/1e4;m.r=String(H.room);m.rx=r4((X-A[0])/A[1]);m.rz=r4((Z-A[2])/A[3])}
+    const m={t:'wpos',k:wprKey(H),x:r2(X),y:r2(H.y||0),z:r2(Z),yaw:r2(pp?pp.yaw:H.yaw||0)},A=wprAnchor(H.Pl,H.room),B=typeof hbSpot==='function'?hbSpot(H.Pl,H.room):null;
+    // (23 Dec 2026) in a hangar bay: whose bay, and metres from its ship (2024_hangarbays.js)
+    if(B){m.r=hbRoomOut(String(H.room));m.rx=r2(X-B[0].x);m.rz=r2(Z-B[0].z)}
+    else if(A){const r4=v=>Math.round(v*1e4)/1e4;m.r=String(H.room);m.rx=r4((X-A[0])/A[1]);m.rz=r4((Z-A[2])/A[3])}
     if(pp){m.ps=pp.ps;m.sy=pp.sy;if(pp.up)m.up=1}send(MP.host,m)}catch(e){}}
 function wprApply(m){const H=LR;if(!wprSite(H))return;if(m.k!==wprKey(H)){H.wpk=null;return}H.wpk={at:performance.now(),p:m.p||[]}}
 function wprLive(H,dt){const now=performance.now(),W0=H.wpw||(H.wpw={}),live=H.wpk&&now-H.wpk.at<WPR.stale*1000?H.wpk.p:[],seen={};
-  for(const r of live){let[pid,name,x,y,z,yaw,rm,rx,rz,ps,sy,up]=r;const A=rm!=null&&typeof rx==='number'&&typeof rz==='number'?wprAnchor(H.Pl,rm):null;if(A){x=A[0]+rx*A[1];z=A[2]+rz*A[3]}if(typeof x!=='number'||!isFinite(x)||!isFinite(z))continue;const f=lrFloorAt(H.Pl,x,z,y||0);if(!f)continue;seen[pid]=1;
+  for(const r of live){let[pid,name,x,y,z,yaw,rm,rx,rz,ps,sy,up]=r;const num=typeof rx==='number'&&typeof rz==='number';if(num&&typeof rm==='string'&&/^bay_/.test(rm)&&typeof hbPlace==='function'){const q=hbPlace(H.Pl,hbRoomIn(H.Pl,rm),rx,rz);if(!q)continue;x=q[0];z=q[1];rm=null}const A=rm!=null&&num?wprAnchor(H.Pl,rm):null;if(A){x=A[0]+rx*A[1];z=A[2]+rz*A[3]}if(typeof x!=='number'||!isFinite(x)||!isFinite(z))continue;const f=lrFloorAt(H.Pl,x,z,y||0);if(!f)continue;seen[pid]=1;
     let n=W0[pid];if(!n){let col=[.7,.8,.9];try{col=hexRGB(coCol(pid))}catch(e){}n=W0[pid]={pid,x,z,y:f.y,yaw,name:String(name||'pilot'),sub:'pilot',tint:mixC(col,[.8,.8,.8],.4),room:f.room,walker:1}}
     // a pilot sitting (ps 1) or lying (ps 2) on a seat sy m over the floor: the seated loop holds the hips .54 m over the body's
     // root, a body laid on its back lies .11 m over the mattress
@@ -57107,7 +57133,7 @@ function wprAt(P,k){if(!P||!P.docked||typeof k!=='string')return false;const a=k
   if(a[0]==='col')return P.docked==='col'&&String(P.colId)===a[1];return false}
 function wprHost(c,m){const P=S.pilots&&S.pilots[c.pid];if(!P)return;const n=v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<5000;
   if(!wprAt(P,m.k)||!n(m.x)||!n(m.z)){delete(MP.wpos||{})[c.pid];return}
-  const now=performance.now(),Wp=MP.wpos||(MP.wpos={});Wp[c.pid]={k:m.k,x:m.x,y:n(m.y)?m.y:0,z:m.z,yaw:n(m.yaw)?m.yaw:0,at:now,r:typeof m.r==='string'&&n(m.rx)&&n(m.rz)?m.r.slice(0,24):null,rx:m.rx,rz:m.rz,
+  const now=performance.now(),Wp=MP.wpos||(MP.wpos={});Wp[c.pid]={k:m.k,x:m.x,y:n(m.y)?m.y:0,z:m.z,yaw:n(m.yaw)?m.yaw:0,at:now,r:typeof m.r==='string'&&n(m.rx)&&n(m.rz)?m.r.slice(0,64):null,rx:m.rx,rz:m.rz,
     ps:m.ps===1||m.ps===2?m.ps:0,sy:n(m.sy)?clamp(m.sy,0,3):0,up:m.up?1:0};
   const p=[];for(const pid in Wp){if(pid===c.pid)continue;const q=Wp[pid],Q=S.pilots[pid];if(now-q.at>WPR.stale*1000||q.k!==m.k||!Q||!wprAt(Q,q.k)){if(now-q.at>WPR.stale*4000)delete Wp[pid];continue}
     const e=q.r?[pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw,q.r,q.rx,q.rz]:[pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw];if(q.ps){while(e.length<9)e.push(null);e.push(q.ps,q.sy,q.up)}p.push(e)}
@@ -60468,31 +60494,45 @@ const HIT={ck:15,n:0};
   return o.apply(this,arguments)}}
 
 //@src persist/2024_hangarbays.js
-// ============================================================ Every ship has its own hangar bay (Matt, 23 Dec 2026; persistent galaxy only)
+// ============================================================ Every pilot has their own hangar bay (Matt, 23 Dec 2026; persistent galaxy only)
 // Matt, with a picture of a corvette sticking out of a hangar wall: "Its about the corvette bleeding through the walls, while its
 // berthed", then: "Also each bay should be unique and able to see from the walk around. Depots should probably start with two
-// bays."
-// What it was: the Station hangar wing's Second deck was sized by the last two crews' ships. With a Mining Barge (225 m across)
-// among them it grew over the whole hangar, and its west wall cut through the stored corvette.
-//  - Bay 1 is the hangar, for the ship you fly. Each stored ship has a walled bay of its own beside it: Bay 2 to the west, Bay 3 to
-//    the east, and so on outward. Bay 2 always stands, empty (or with a visiting hull at a public station) when you store nothing.
+// bays.", and on a first version with a bay for each stored ship: "I mean each pilot would have their own bay that could be viewed
+// when you walk around not that each berth ship was bayed. I dont need that".
+// What the bleeding was: the Station hangar wing's Second deck was sized by the last two crews' ships. With a Mining Barge (225 m
+// across) among them it grew over the whole hangar, and its west wall cut through the stored corvette.
+//  - The hangar is your own bay: the ship you fly, and your stored ships on their cradles as before.
+//  - Every other pilot docked at the same Depot or Station has a walled bay beside it, with the ship they fly at true size and in
+//    their colours: the first to the west, the next to the east, and so on outward (HB.max at most). One bay always stands open for
+//    the next pilot, so a Depot starts with two.
 //  - The walls between bays have a wide doorway and long windows, so you see from bay to bay and walk through.
-//  - Every bay has its own colour, clutter, painted number, docking field, sign and berth console (Ship > Shipyard).
+//  - Every bay has its own colour, clutter, painted name, docking field and sign.
 //  - The Second deck takes only crews' ships that fit it, side by side, and stays behind the hangar. Bigger ones are named on its
 //    sign as moored outside.
-// Nothing here is saved or sent: every screen lays the bays out from its own pilot's stored ships, as before.
-const HB={on:true,cx:null,fit:38,wall:.4,door:7,dtop:5,win:[1.1,5.6]};
+//  - Bays follow who is docked while you walk: when one fills or empties the place is laid out again round you, and you stay where
+//    you stood in your room.
+// Nothing here is saved, and nothing new is sent: every screen already has the other pilots' records (S.pilots, MP.roster). Each
+// screen's hangar is its own pilot's bay, so 1817_walkpeers.js sends a place in a bay by whose bay it is, from the ship's middle.
+const HB={on:true,cx:null,fit:38,wall:.4,door:7,dtop:5,win:[1.1,5.6],max:6,slot:{}};
 const HB_COL=[[.35,.8,1],[1,.55,.12],[.35,1,.5],[1,.3,.42],[.72,.5,1],[1,.85,.2],[.2,1,.9],[1,.45,.85]];
-function hbShips(R,P,own){return own?(P.ships||[]).filter(r=>r&&(!r.at||r.at===R.sid)):[]}
-function hbOwn(R,P){return R.owner!=='player'||drRole(R,P)==='owner'}
-function hbName(P,r){let n=r.cls;try{n=hullName(P.faction,r.cls)||CLASSES[r.cls].name}catch(e){try{n=CLASSES[r.cls].name}catch(x){}}return n}
-// the bays beside the hangar: whose ship, its hull, and the bay's size
-function hbList(R,P){const own=hbOwn(R,P),L=hbShips(R,P,own).map(r=>({r,h:drHull(r.cls,r.tiers,r.tune,r.cvm),n:hbName(P,r)})).filter(q=>q.h);
-  if(!L.length){let v=null;if(R.owner!=='player'){const c=['striker','freighter','heavy'].filter(k=>CLASSES[k]);v=drHull(c[prHash('hb'+R.sid)%c.length])}L.push({h:v,vis:!!v,n:v?'A visiting ship':''})}
-  L.forEach((q,i)=>{q.id='bay'+(i+2);q.no=i+2;q.s=i%2?1:-1;q.col=HB_COL[(i+1)%HB_COL.length];q.X=q.h?Math.max(15,Math.ceil(q.h.hw+6.5)):16;q.HH=Math.ceil(Math.max(17,q.h?q.h.top+6:0))});return L}
+// the other pilots docked here now, online (the galaxy server's own pilot, r[5], flies nothing and has no bay)
+function hbPilots(sid){const o=[];if(!NET.on)return o;const me=drKey(pkeyOf(S.player));for(const r of MP.roster||[]){if(!r||r[0]===me||r[5]||r[3]!==sid||!r[4])continue;const Q=S.pilots&&S.pilots[r[0]];if(!Q||Q.docked!=='station'||Q.sector!==sid||!CLASSES[Q.cls])continue;o.push({pid:r[0],Q,name:String(r[1]||Q.name||'pilot')})}return o}
+// which bay each has: a pilot keeps their bay while they stay, so nobody else's moves when one leaves
+function hbSlots(sid){const L=hbPilots(sid),M=HB.slot[sid]||(HB.slot[sid]={}),used=new Set();for(const k in M)if(!L.some(p=>p.pid===k))delete M[k];else used.add(M[k]);
+  const o=[];for(const p of L){if(M[p.pid]===undefined){let i=0;while(used.has(i))i++;if(i>=HB.max)continue;M[p.pid]=i;used.add(i)}o[M[p.pid]]=p}
+  if(!o.length)o.push(null);for(let i=0;i<o.length;i++)if(!o[i])o[i]=null;if(o.every(Boolean)&&o.length<HB.max)o.push(null);return o}
+// another pilot's ship, as it is drawn in flight (their faction's or company's hull and colour)
+function hbHull(p){const Q=p.Q;try{const e={type:'ship',alive:true,rp:p.pid,side:Q.faction,fac:Q.faction,cls:Q.cls,tiers:Q.tiers||{},tune:Q.tune||{},cvm:Q.cvm};let f=Q.faction;try{f=meshFac(e)}catch(x){}
+    let rad=CLASSES[Q.cls].radius||12;try{rad=shipStats(Q.faction,Q.cls,Q.tiers||{},Q.tune||{}).radius||rad}catch(x){}return lrHull(f,Q.cls,rad,Q.cls==='corvette'&&Q.cvm?{cvm:Q.cvm}:null)}catch(x){lrErr(x);return null}}
+function hbName(Q){let n=Q.cls;try{n=hullName(Q.faction,Q.cls)||CLASSES[Q.cls].name}catch(e){try{n=CLASSES[Q.cls].name}catch(x){}}return n}
+function hbSig(sid){return hbSlots(sid).map(p=>{if(!p)return'-';let c='';try{c=coCol(p.pid)}catch(e){}return[p.pid,p.name,p.Q.cls,p.Q.faction,p.Q.cvm?JSON.stringify(p.Q.cvm):'',c].join('~')}).join(',')}
+// the bays beside the hangar: whose, their hull, and the bay's size (as wide as that pilot's own hangar is by 685_depotroom.js, stored
+// ships and fighter racks aside, so a walker by its wall is drawn by the wall)
+function hbList(R){const L=hbSlots(R.sid).map(p=>({p,h:p?hbHull(p):null,n:p?p.name:''}));
+  L.forEach((q,i)=>{q.id=q.p?'bay_'+q.p.pid:'bay_o'+i;q.t=q.p?`${q.n}'s bay`:'Open bay';q.s=i%2?1:-1;q.i=i;q.col=HB_COL[(i+1)%HB_COL.length];q.X=q.h?Math.ceil(Math.max(Math.max(14.8,q.h.hw+1.2)+6.7,24)/2)*2:16;q.HH=Math.ceil(Math.max(17,q.h?q.h.top+6:0))});return L}
 // where a doorway stands on the wall x = s*X between z0 and z1: clear of all that blocks the floor, as near the middle as may be
 function hbDoorZ(P,x,z0,z1){const hw=HB.door/2+.9,mid=(z0+z1)/2;let best=null,bd=1e9;for(let z=z0+hw+1;z<=z1-hw-1;z+=.5){const d=Math.abs(z-mid);if(d>=bd)continue;
-    if(P.sol.some(q=>Math.abs(q[4])<.5&&Math.abs(q[0]-x)<q[2]+4.2&&Math.abs(q[1]-z)<q[3]+hw))continue;best=z;bd=d}return best===null?mid:best}
+    if(P.sol.some(q=>Math.abs(q[4])<.5&&Math.abs(q[0]-x)<q[2]+4.2&&Math.abs(q[1]-z)<q[3]+hw)||P.dyn.some(q=>Math.abs(q[0]-x)<q[2]+3&&Math.abs(q[1]-z)<q[3]+hw))continue;best=z;bd=d}return best===null?mid:best}
 // windows along the rest of that wall, in lengths of about 9 m with a pier between
 function hbWins(dz,z0,z1){const o=[],hw=HB.door/2+1.4,run=(a,b)=>{const L=b-a;if(L<3)return;const n=Math.max(1,Math.round(L/10)),w=(L-(n-1)*1.4)/n;for(let i=0;i<n;i++)o.push([a+i*(w+1.4),a+i*(w+1.4)+w])};run(z0,dz-hw);run(dz+hw,z1);return o}
 // open a wall between room A (its side sd) and room B (its side op): the doorway, the windows, and nothing standing before them
@@ -60500,22 +60540,19 @@ function hbOpen(P,A,B,sd,x,z0,z1,la,lb){const dz=hbDoorZ(P,x,z0,z1),op=sd==='e'?
   for(const[a,b]of W){const g=[a,b,HB.win[0],HB.win[1],1];A.gaps[sd].push(g.slice());B.gaps[op].push(g.slice())}
   const O=W.map(w=>[w[0],w[1],HB.win[1]]);O.push([dz-HB.door/2-.5,dz+HB.door/2+.5,HB.dtop+1.2]);return{dz,W,O,x:(A.x0+A.x1)/2<(B.x0+B.x1)/2?(A.x1+B.x0)/2:(A.x0+B.x1)/2}}
 function hbBays(P,c){const{X,D}=c,L=HB.cx.L,Hg=P.rooms.hangar,S0=P.S;c.hbO={'-1':[],'1':[]};P.hb=L;P.hbC=c;const last={'-1':{R:Hg,o:c},'1':{R:Hg,o:c}};
-  for(const b of L){const s=b.s,near=last[s],x1=s<0?near.R.x0-HB.wall:near.R.x1+HB.wall,cx=x1+s*b.X,nm=`Bay ${b.no}`;b.cx=cx;b.D=D;
-    const Rm=P.room(b.id,b.n?`${nm} · ${b.n}`:nm,cx-b.X,cx+b.X,-D,0,0,b.HH,{fcol:scaleC(mixC(S0.floor,b.col,.12),.62),wcol:mixC(S0.wall,scaleC(b.col,.6),.22),dcol:mixC(S0.dark,b.col,.4),nofl:1,cell:2.8,arm:Hg.arm,lsp:15,lk:1,lr:17,nolamp:1});P.names[b.id]=Rm.name;
+  for(const b of L){const s=b.s,near=last[s],x1=s<0?near.R.x0-HB.wall:near.R.x1+HB.wall,cx=x1+s*b.X,nm=b.t;b.from=near.R===Hg?'Your bay':near.b.t;b.fcol=near.R===Hg?S0.acc:near.b.col;b.cx=cx;b.D=D;
+    const Rm=P.room(b.id,nm,cx-b.X,cx+b.X,-D,0,0,b.HH,{fcol:scaleC(mixC(S0.floor,b.col,.12),.62),wcol:mixC(S0.wall,scaleC(b.col,.6),.22),dcol:mixC(S0.dark,b.col,.4),nofl:1,cell:2.8,arm:Hg.arm,lsp:15,lk:1,lr:17,nolamp:1});P.names[b.id]=Rm.name;
     b.mw=Math.min(b.X-1.4,Math.max(11,b.h?b.h.hw+3:0));b.mh=Math.min(b.HH-2.5,Math.max(11,b.h?b.h.top+3:0));Rm.gaps.s.push([-b.mw+cx,b.mw+cx,0,b.mh]);
     b.c={X:b.X,D,HH:b.HH,mw:b.mw,mh:b.mh,S:Object.assign({},S0,{acc:b.col,key:S0.key==='unbound'?'unbound':'bay'}),keep:[{s:-s,z0:-D,z1:0}],back:6,hbO:{'-1':[],'1':[]}};
-    const zb=near.R===Hg?-D+Math.max(3,(c.back||8)-2):-D+3,q=hbOpen(P,near.R,Rm,s<0?'w':'e',s<0?near.R.x0:near.R.x1,zb,-3,nm,near.R===Hg?'Bay 1 · your ship':near.R.name);b.op=q;
-    near.o.hbO[s].push(...q.O);b.c.hbO[-s].push(...q.O);near.o.keep.push({s,z0:-D,z1:0});last[s]={R:Rm,o:b.c}}
-  // what stands in each bay: the ship on its cradle or a painted berth, the berth console by the door, and its own clutter
-  for(const b of L){const hl=b.h?b.h.hl:12,hw=b.h?b.h.hw:9,z=b.h?-Math.max(b.h.hl+9,Math.min(D*.5,b.h.hl+14)):-D*.5,sp={x:b.cx,z};b.sp=sp;const own=!!b.r;
-    if(b.h){P.hulls.push({sp,h:b.h});P.dyn.push([sp.x,sp.z,b.h.lw,b.h.ll]);P.prop('cradle',sp.x,sp.z,0,0,{w:Math.max(2,b.h.lw),d:b.h.ll});P.sign(sp.x,b.h.top+1.4,sp.z,b.n,{t2:own?`Bay ${b.no} · ${R0own()?'your ship':'your ship, stored here'}`:`Bay ${b.no} · public berth`,far:60,col:'#bfe9ff',room:b.id})}
-    else{P.prop('outline',sp.x,sp.z,0,0,{w:18,d:24});P.sign(sp.x,1.8,sp.z,'Berth open',{t2:`Bay ${b.no} · store a ship and it stands here`,far:60,col:'#bfe9ff',room:b.id})}
-    const tx=b.cx-b.s*(b.X-2.6),tz=-D+1.3;P.prop('console',tx,tz,0,0,{c:b.col});P.stn(b.id+'t',tx,tz+1.2,0,tx,tz,`Bay ${b.no} console`,b.r?`${b.n} · fly, sell or fit a stored ship`:'your stored ships and the yard\'s hulls',{tab:'ship',label:'Shipyard',ly:2.4,hc:b.col,hcs:'#cfe8ff'});
-    const Q={seed:(P.seed||7)+b.no*17,prop:(k,x,z1,y,yaw,a)=>P.prop(k,x+b.cx,z1,y,yaw,a)};HB.raw(Q,b.c);b.hw=hw;b.hl=hl}}
-function R0own(){return HB.cx&&HB.cx.R.owner==='player'}
+    const zb=near.R===Hg?-D+Math.max(3,(c.back||8)-2):-D+3,q=hbOpen(P,near.R,Rm,s<0?'w':'e',s<0?near.R.x0:near.R.x1,zb,-3,nm,b.from);b.op=q;
+    near.o.hbO[s].push(...q.O);b.c.hbO[-s].push(...q.O);near.o.keep.push({s,z0:-D,z1:0});last[s]={R:Rm,o:b.c,b}}
+  // what stands in each bay: the pilot's ship on its cradle or a painted berth, and its own clutter
+  for(const b of L){const hl=b.h?b.h.hl:12,hw=b.h?b.h.hw:9,z=b.h?-Math.max(b.h.hl+9,Math.min(D*.5,b.h.hl+14)):-D*.5,sp={x:b.cx,z};b.sp=sp;
+    if(b.h){P.hulls.push({sp,h:b.h});P.dyn.push([sp.x,sp.z,b.h.lw,b.h.ll]);P.prop('cradle',sp.x,sp.z,0,0,{w:Math.max(2,b.h.lw),d:b.h.ll});P.sign(sp.x,b.h.top+1.4,sp.z,b.n,{t2:hbName(b.p.Q),far:60,col:'#bfe9ff',room:b.id})}
+    else{P.prop('outline',sp.x,sp.z,0,0,{w:18,d:24});P.sign(sp.x,1.8,sp.z,'Berth open',{t2:'the next pilot to dock has this bay',far:60,col:'#bfe9ff',room:b.id})}
+    const Q={seed:(P.seed||7)+(b.i+2)*17,prop:(k,x,z1,y,yaw,a)=>P.prop(k,x+b.cx,z1,y,yaw,a)};HB.raw(Q,b.c);b.hw=hw;b.hl=hl}}
 HB.raw=iwHangar;HB.shell=iwHangarShell;
 {const o=iwHangar;iwHangar=function(P,c){if(HB.cx&&!HB.cx.done&&P.rooms&&P.rooms.hangar){HB.cx.done=1;try{hbBays(P,c)}catch(e){lrErr(e)}}return o.apply(this,arguments)}}
-{const o=drStored;drStored=function(){return HB.cx?[]:o.apply(this,arguments)}}
 // ---- the hangar's shell, kept off the doorways and windows (c.hbO: [z0, z1, top] by side), and moved to a bay's own place
 function hbShellK(g,glow,K,c,cx){const X=c.X,hit=(x,z,d)=>{const O=c.hbO&&c.hbO[x<0?-1:1];let t=0;if(O)for(const q of O)if(z+d/2>q[0]-.15&&z-d/2<q[1]+.15)t=Math.max(t,q[2]);return t};
   const bx=(x,y,z,w,h,d,col,em,q)=>{if(Math.abs(x)+w/2>X-1.45&&w<3&&d<6){const t=hit(x,z,d);if(t){if(w>2)return NUL;const a=y-h/2,b=y+h/2;if(a<t+.2){if(b<t+1)return NUL;h=b-t-.2;y=b-h/2}}}return K.bx(x+cx,y,z,w,h,d,col,em,q)},NUL={box(){return NUL},cyl(){return NUL},cone(){return NUL},set(){return NUL}};
@@ -60528,13 +60565,13 @@ function hbDraw(g,gl,glow,K,P,b){const{bx,lamp,v}=K,S0=P.S,c=b.c,{X,D,HH,mw,mh}=
   const n=Math.max(2,Math.round(D/15));for(const s of[-1,1])for(let i=0;i<n;i++)lamp(cx+s*(X-1.2),7.5,-D*(i+.5)/n,.8,11);
   // the berth, painted in the bay's own colour, and the lane out
   const w=b.hw+1.2,l=b.hl+1.2,z=b.sp.z;for(const s of[-1,1]){bx(cx+s*w,.014,z,.22,.02,2*l,A,.85);bx(cx,.014,z+s*l,2*w,.02,.22,A,.85)}for(let q=-4;q>z+l+1;q-=3)bx(cx,.012,q,.2,.02,1.5,WM,.8);
-  // the number, large on the back wall and either side of the doorways, small over each window run
-  const T=(t,x,y,zz,ux,uz,nx,nz,h,m)=>iwText(g,t,x,y,zz,ux,uz,nx,nz,h,m,A);const yb=Math.min(HH-4,10.5);bx(cx,yb,-D+.5,Math.min(2*X-4,15),4.4,.9,scaleC(S0.dark,.8));bx(cx,yb-2.35,-D+.96,Math.min(2*X-4,15),.14,.12,A,.9);T(`BAY ${b.no}`,cx,yb,-D+1,1,0,0,1,3,Math.min(2*X-6,13));glow.push([cx,yb,-D+3,A,.35,9]);
-  if(b.n){const w=Math.min(2*X-4,15);bx(cx,yb-3.2,-D+.5,w,1.3,.86,scaleC(S0.dark,.8));T(b.n,cx,yb-3.2,-D+.96,1,0,0,1,.75,w-1)}}
+  // whose bay it is, large on the back wall, with the ship's name under it
+  const T=(t,x,y,zz,ux,uz,nx,nz,h,m)=>iwText(g,t,x,y,zz,ux,uz,nx,nz,h,m,A);const yb=Math.min(HH-4,10.5);bx(cx,yb,-D+.5,Math.min(2*X-4,15),4.4,.9,scaleC(S0.dark,.8));bx(cx,yb-2.35,-D+.96,Math.min(2*X-4,15),.14,.12,A,.9);T(b.p?b.n:'OPEN BAY',cx,yb,-D+1,1,0,0,1,3,Math.min(2*X-6,13));glow.push([cx,yb,-D+3,A,.35,9]);
+  if(b.p){const w=Math.min(2*X-4,15);bx(cx,yb-3.2,-D+.5,w,1.3,.86,scaleC(S0.dark,.8));T(hbName(b.p.Q),cx,yb-3.2,-D+.96,1,0,0,1,.75,w-1)}}
 // the openings themselves: a deep frame through both walls, so the gap between them never shows, and the bay's name over the door
 function hbFrames(g,K,P,b){const{bx}=K,q=b.op,DK=P.S.dark,MT=P.S.metal,x=q.x,[y0,y1]=HB.win,sg=b.s;for(const[a,e]of q.W){const m=(a+e)/2,l=e-a;bx(x,y0-.14,m,.86,.28,l+.3,MT);bx(x,y1+.14,m,.86,.28,l+.3,MT);for(const zz of[a-.14,e+.14])bx(x,(y0+y1)/2,zz,.86,y1-y0+.5,.28,MT);for(const s of[-1,1])bx(x+s*.44,y1+.14,m,.04,.08,l,b.col,.9)}
   // lettering on both faces, above the walkway: the hangar's side names this bay, this bay's side names where the door leads
-  const y=11.4;for(const s of[-1,1]){const f=x+s*.42,t=s===-sg?`BAY ${b.no}`:(b.no<4?'BAY 1':`BAY ${b.no-2}`),col=s===-sg?b.col:b.no<4?P.S.acc:(P.hb.find(e=>e.no===b.no-2)||b).col;bx(f,y,q.dz,.1,2.3,8.6,scaleC(DK,.8));bx(f+s*.02,y-1.2,q.dz,.1,.1,8.6,col,.9);iwText(g,t,f+s*.08,y,q.dz,0,-s,s,0,1.6,8,col)}}
+  const y=11.4;for(const s of[-1,1]){const f=x+s*.42,t=s===-sg?(b.p?b.n:'OPEN BAY'):b.from,col=s===-sg?b.col:b.fcol;bx(f,y,q.dz,.1,2.3,8.6,scaleC(DK,.8));bx(f+s*.02,y-1.2,q.dz,.1,.1,8.6,col,.9);iwText(g,t,f+s*.08,y,q.dz,0,-s,s,0,1.6,8,col)}}
 // ---- the plan
 function hbFits(q){const h=q&&drHull(q.cls);return!!h&&h.hw<=HB.fit&&h.hl<=HB.fit-3}
 function hbDeck(P,R,big){const dk=P.rooms.deck2;if(!dk)return;const E=P.hulls.filter(e=>e.sp.x>dk.x0&&e.sp.z>dk.z0&&e.sp.z<dk.z1&&e.sp.z<P.rooms.hangar.z0&&!e.hb),zm=(dk.z0+dk.z1)/2,back=P.rooms.hangar.z0;
@@ -60545,17 +60582,28 @@ function hbDeck(P,R,big){const dk=P.rooms.deck2;if(!dk)return;const E=P.hulls.fi
   P.deck2={x0:dk.x0,x1:dk.x1,z0:dk.z0,z1:dk.z1,y:-3,h:dk.h};
   if(big.length){const s=P.signs.find(q=>q.t==='Second deck');if(s){const t=big.map(c=>c.name).join(' · ')+(big.length>1?' are moored outside, too big for the deck':' is moored outside, too big for the deck');s.t2=s.t2==='no crews yet'?t:`${s.t2} · ${t}`}}}
 {const o=DR_SITE.def.plan;DR_SITE.def.plan=function(H){const R=H.R;if(!HB.on||!R)return o.apply(this,arguments);const me=H.me,crew=R.crew;let P=null,big=[];
-    try{const L=hbList(R,S.player);HB.cx={R,L,done:0};let hl=0;for(const b of L)if(b.h)hl=Math.max(hl,b.h.hl-4);
+    try{const L=hbList(R);HB.cx={R,L,done:0};let hl=0;for(const b of L)if(b.h)hl=Math.max(hl,b.h.hl-4);
       if(me&&hl>me.hl)H.me=Object.assign({},me,{hl});if(crew&&crew.length){const l2=crew.slice(-2);big=l2.filter(c=>!hbFits(c));if(big.length)R.crew=crew.filter(hbFits)}
       P=o.apply(this,arguments)}finally{H.me=me;if(crew)R.crew=crew;HB.cx=null}
     try{if(P.hulls[0]&&me)P.hulls[0].h=me;hbDeck(P,R,big);
       const x0=P.extra;P.extra=function(g,gl,glow,fires,K){const r=x0.apply(this,arguments);for(const b of P.hb||[])try{hbDraw(g,gl,glow,K,P,b);hbFrames(g,K,P,b)}catch(e){lrErr(e)}
-        try{const D=P.hgc.D,A=P.S.acc,sx=Math.min(P.hgc.X-7,18);for(const s of[-1,1])iwText(g,'BAY 1',s*(P.hgc.mw+(P.hgc.X-P.hgc.mw)/2),Math.min(P.hgc.HH-3,9),-1.15,-1,0,0,-1,1.6,Math.max(4,P.hgc.X-P.hgc.mw-1),A)}catch(e){lrErr(e)}return r}}catch(e){lrErr(e)}
+        return r}}catch(e){lrErr(e)}
     return P}}
-{const o=DR_SITE.def.key;DR_SITE.def.key=function(H){let k=o.apply(this,arguments);try{const P=S.player,R=H.R,m=r=>r.cls+(r.cvm?JSON.stringify(r.cvm):'');k+='|hb:'+(P.cls==='corvette'&&P.cvm?JSON.stringify(P.cvm):'')+':'+hbShips(R,P,hbOwn(R,P)).map(m).join(',')}catch(e){}return k}}
+{const o=DR_SITE.def.key;DR_SITE.def.key=function(H){let k=o.apply(this,arguments);try{const P=S.player,R=H.R,m=r=>r.cls+(r.cvm?JSON.stringify(r.cvm):'');k+='|hb:'+(P.cls==='corvette'&&P.cvm?JSON.stringify(P.cvm):'')+':'+(drRole(R,P)==='owner'||R.owner!=='player'?drStored(R,P).map(m).join(','):'')+':'+hbSig(R.sid)}catch(e){}return k}}
+// ---- a place in a bay, by whose bay it is: the hangar on your own screen is your bay on everyone else's. Metres from the middle
+// of its ship, which is the same ship on every screen; the walls and what else stands there may not be.
+function hbSpot(Pl,room){if(!Pl)return null;if(room==='hangar')return Pl.ship&&Pl.rooms.hangar?[Pl.ship,Pl.rooms.hangar]:null;const b=(Pl.hb||[]).find(e=>e.id===room);return b&&b.sp?[b.sp,Pl.rooms[b.id]]:null}
+function hbRoomOut(room){return room==='hangar'?'bay_'+drKey(pkeyOf(S.player)):room}
+function hbRoomIn(Pl,rm){if(rm==='bay_'+drKey(pkeyOf(S.player)))return'hangar';if(/^bay_o\d+$/.test(rm)&&Pl&&!(Pl.rooms||{})[rm]){const b=(Pl.hb||[]).find(e=>!e.p);return b?b.id:rm}return rm}
+function hbPlace(Pl,room,dx,dz){const q=hbSpot(Pl,room);if(!q)return null;const[s,r]=q;return[clamp(s.x+dx,r.x0+.6,r.x1-.6),clamp(s.z+dz,r.z0+.6,r.z1-.6)]}
+// the place laid out again while you walk it (a bay filled or emptied, a ship changed): you stay where you stood in your room
+{const o=DR_SITE.refresh;DR_SITE.refresh=function(H){const P0=H.Pl,rm=H.room,x=H.x,z=H.z,q=P0&&hbSpot(P0,rm),A=P0&&!q&&typeof wprAnchor==='function'?wprAnchor(P0,rm):null,r=o.apply(this,arguments);
+    try{if(P0&&H.Pl!==P0&&x<1e8){let n=null;if(q){const to=H.Pl.rooms[rm]?rm:/^bay_/.test(rm)?((H.Pl.hb||[]).find(b=>b.i===(P0.hb.find(e=>e.id===rm)||{}).i)||{}).id:null;n=to&&hbPlace(H.Pl,to,x-q[0].x,z-q[0].z)}
+        else if(A){const B=wprAnchor(H.Pl,rm);if(B)n=[B[0]+(x-A[0])/A[1]*B[1],B[2]+(z-A[2])/A[3]*B[3]]}
+        const f=n&&lrFloorAt(H.Pl,n[0],n[1],H.y);if(f){H.x=n[0];H.z=n[1];H.room=f.room}else if(q&&/^bay_/.test(rm)){const s=H.Pl.spawn;H.x=s[0];H.z=s[1];H.y=s[3]||0;H.room='hangar'}}}catch(e){lrErr(e)}return r}}
 // ---- each bay's own field across its mouth
 {const o=lrFieldDraw;lrFieldDraw=function(H,F,rel,t){o.apply(this,arguments);const L=H.Pl&&H.Pl.hb;if(!L||F!==(H.rm&&H.rm.field))return;if(!H.hbF)H.hbF=L.map(b=>b.mw?lrFieldMesh(b.mw,b.mh,-.9,mixC(b.col,[.45,.8,1],.45)):null);
-    L.forEach((b,i)=>{const f=H.hbF[i];if(f&&Math.abs(b.cx-H.x)<260)o(H,f,(x,y,z,q,a,c,d)=>rel(x+b.cx,y,z,q,a,c,d),t+b.no*1.7)})}}
+    L.forEach((b,i)=>{const f=H.hbF[i];if(f&&Math.abs(b.cx-H.x)<260)o(H,f,(x,y,z,q,a,c,d)=>rel(x+b.cx,y,z,q,a,c,d),t+(b.i+2)*1.7)})}}
 {const o=lrFreeMeshes;lrFreeMeshes=function(H){if(H&&H.hbF){for(const f of H.hbF)if(f)for(const m of[f.pane,f.rim])try{G.deleteBuffer(m.buf)}catch(e){}H.hbF=null}return o.apply(this,arguments)}}
 
 //@src persist/2027_scoutleave.js
@@ -60584,6 +60632,40 @@ function slvTick(){for(const t of S.scouts||[]){if(!t.live||t.ord)continue;const
   if(g&&!W.ents.some(x=>x.type==='ship'&&x.alive&&x!==e&&hostE(e.side,x)&&!(x.isPlayer&&(S.player.docked||W.dead))&&!mHid(x,e)&&d3(x,e)<1400)){
     e.boosting=false;const p={x:g.x*.93,y:g.y*.93,z:g.z*.93};steer(e,p.x,p.y,p.z,dt,true,1);faceDir(e,p.x-e.x,p.y-e.y,p.z-e.z,dt);return}}
   return o.apply(this,arguments)}}
+
+// ============================================================ A colony's orders from anywhere: troops out and back, its supply route (Matt, 22 Dec 2026; persistent galaxy only)
+// Matt: "There's a deploy troops to the streets, but no withdraw troops from the streets". The colony card's buttons (the troop
+// bay's, 1802_coltroops.js, and the supply route's, 448_colonies.js) sent 'col' with no colony in it, and the server took the
+// colony from the pilot's landing pad (P.colId), as the world role buttons once did (1175_corole.js). So on the Company screen
+// they did nothing at all, docked at a station they did nothing or reached the colony last landed at, and in flight the server
+// refused them. Now each button on a colony you run carries its colony's id ('colo' '<id>|<order>'), works on the Company
+// screen and in every dock, and says what came of it. A company Officer running the company sends it as the owner
+// (1115_coofficers.js). What each order allows is still coAct's own rule. No good or credit moves here.
+function colOrdMay(c,P){return !!c&&c.owner==='player'&&(crlMine(c,P)||ctrMay(c,P))}
+{const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{if(typeof h==='string'&&colOrdMay(c,P||S.player))
+  h=h.replace(/data-act="col" data-arg="((?:quell|src|hrs):[^"]*|off)"/g,`data-act="colo" data-co="colo" data-arg="${c.id}|$1"`)}catch(e){console.error(e)}return h}}
+DOCK_ACT.on(['colo'],o=>function(act,arg){if(act!=='colo')return o.apply(this,arguments);
+  const P=S.player,s=String(arg||''),i=s.indexOf('|'),c=coById(+s.slice(0,i)),k=s.slice(i+1);
+  if(!c){dockErr='That colony is gone.';return}
+  if(!colOrdMay(c,P)){dockErr=`${c.name} isn't yours to order.`;return}
+  if(!/^(quell:|src:|hrs:|off$)/.test(k))return;
+  // coAct reads the colony from the pilot's landing: this one, for the length of the order
+  const had='colId'in P,was=P.colId;P.colId=c.id;try{coAct(k)}finally{if(had)P.colId=was;else delete P.colId}
+  if(k.startsWith('hrs:')&&!dockErr)dockErr=`✓ ${c.name}: supply route keeps ${k.slice(4)} hours in stock.`},'2021_colorders');
+CO_REMOTE.add('colo');CMO_ACTS.add('colo');CMO_WORD.colo='gave a colony its orders';
+{const o=coClick;coClick=function(act,arg){if(act!=='colo')return o.apply(this,arguments);
+  if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}
+  dockErr='';dockAction(act,arg);coErr=dockErr;renderCompany()}}
+// ---- landed at a colony, a guest sees the colony itself
+// The hotel (607_hotel.js, 3 Dec 2026) gave a guest's dock at a colony nothing but "its own business is run from the host's
+// game. You can take a room here.", since the host ran no action for a guest there. The server does since 1023_surfacts.js, so
+// every pilot now gets the colony's card at its spaceport as a host does (its needs and what it pays, supply route, tax, roles,
+// domes, troops and the troop bay), and at the other pads that pad's note. On foot the administrator's and troop bay desks open
+// the same card.
+{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(!NET.cl||!c||c.kind!=='col'||!c.col||P!==S.player||typeof h!=='string')return h;
+  const C=c.col,pad=c.pad&&c.pad!=='port'?PAD_K.find(x=>x.k===c.pad):null;
+  const t=pad?`<div class="rcard"><div class="rt"><span>${esc(C.name)} · ${esc(pad.n)}</span><span class="rv">${coStage(C)} · ${coPop(C)} people</span></div><div class="note" style="margin:6px 0">${PAD_TXT[c.pad]} The tabs above have what's here.</div><div class="note" style="margin:0">The spaceport has the colony's needs and its orders${colOrdMay(C,P)?'; so does Company → Holdings':''}.</div></div>`:coHtml(C,P);
+  h=h.replace(/<div class="note">[^<]*'s own business is run from the host's game\. You can take a room here\.<\/div>/,()=>t)}catch(e){console.error(e)}return h}}
 
 //@src persist/2030_depotbay2.js
 // ============================================================ A pilot's Depot has two docking bays outside too (Matt, 23 Dec 2026; persistent galaxy only)

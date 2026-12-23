@@ -10718,6 +10718,7 @@ Matt: "Troop bay next to [the] administrator's offices, two guards outside. You 
 - while out: loyalty +4 an hour up to 30 (troops end a riot, they don't make people content), the breakaway clock stands still, and 0.5% of its people are lost each hour they stay out;
 - they stand down by order, or by themselves under 5 Troops; the powers put theirs out when a colony riots and bring them in once it is Content;
 - on foot, troopers in the owner's colour patrol the street in pairs while out, and the bay's benches are empty.
+  *Superseded: see "Deployed troops stand in the streets of every district" (22 Dec 2026).*
 Test: `tools/tests/persist_colfeel.py` (with the raids).
 
 ### The corvette's bridge table: a live sector screen (16 Dec 2026)
@@ -11353,16 +11354,19 @@ Matt: "These will be built by AI and utilized by AI as well I hope?" They weren'
   down over a falling gear whine; closing winds it back up; both end in a latch. Each gunboat has its own pitch. Synthesised in
   `src/persist/1976_gbform.js` (`GBS`, `gbsMake`), 1.5 ms a frame, before the first K.
 
-### Every ship has its own hangar bay, and Depots have two (Matt, 23 Dec 2026)
-Matt, with a picture of a wall with a corvette through it: "Its about the corvette bleeding through the walls, while its berthed", then "Also each bay should be unique and able to see from the walk around. Depots should probably start with two bays."
+### Every pilot has their own hangar bay, and Depots have two (Matt, 23 Dec 2026)
+Matt, with a picture of a wall with a corvette through it: "Its about the corvette bleeding through the walls, while its berthed", then "Also each bay should be unique and able to see from the walk around. Depots should probably start with two bays." A first version gave each stored ship a bay; Matt: "I mean each pilot would have their own bay that could be viewed when you walk around not that each berth ship was bayed. I dont need that".
 
 - **The cause:** the Station hangar wing's Second deck (`685_depotroom.js`) was sized by the last two crews' ships. A Mining Barge is 225 m across, so on his Station the deck grew to x 38..273, z -477..-65, over the hangar (x ±82, z -202..0), and its west wall cut through the stored corvette. Reproduced on his save.
-- **Inside** (`src/persist/2024_hangarbays.js`): Bay 1 is the hangar, for the ship you fly. Each stored ship has a walled bay beside it: Bay 2 to the west, Bay 3 to the east, and on outward. A bay is as wide and tall as its ship needs. Bay 2 always stands: empty at your own base when nothing is stored, with a visiting hull at a public station. All stored ships show (it was three at most).
-- **Seen from the walk:** the walls between bays have a doorway 7 m wide and windows along the rest. Each bay has its own colour (floor, walls, lights, field), clutter, number, name and console (Ship, Shipyard).
+- **Inside** (`src/persist/2024_hangarbays.js`): the hangar is your own bay, with the ship you fly and your stored ships on their cradles as before. Every other pilot docked at the same Depot or Station has a walled bay beside it, with the ship they fly at true size in their colours: the first to the west, the next to the east, and on outward, 6 at most. One bay always stands open for the next pilot, so a Depot starts with two.
+- **Seen from the walk:** the walls between bays have a doorway 7 m wide and windows along the rest. Each bay has its own colour (floor, walls, lights, field), clutter and painted name.
+- **While you walk:** a pilot docking or launching fills or opens their bay at once. The place is laid out again round you and you keep your spot in your room; nobody else's bay moves.
+- **On each screen** the hangar is that pilot's own bay. A walking pilot's place in a bay is sent by whose bay it is, in metres from its ship (`1817_walkpeers.js`), so someone standing by your ship is seen by your ship on every screen.
 - **The Second deck** takes only crews' ships up to 38 m half-width and 35 m half-length, side by side, and never reaches the hangar. Bigger ones are named on its sign as moored outside.
 - **Outside** (`src/persist/2030_depotbay2.js`): all 18 player Depot models (six designs, three levels) had one docking bay; each now has two. Slim models, and those with modules all round, carry the second on a docking arm. Placed clear of the modules at level 3, turrets, rings and company signs. Stations already had two to five.
-- **Not changed:** how many ships you may store (`hgBerths`), the economy, saves and what is sent between pilots. Each screen still lays out its own pilot's ships; walking positions are sent by room (`1817_walkpeers.js`), so they still match.
-- **Test:** `tools/tests/persist_hangarbays.py`, through the real galaxy server: rooms never overlap and hulls stay in their rooms with a Mining Barge in the crews, every bay and console is reached on foot, and docking and launching work at the Depot's second bay.
+- **Not changed:** how many ships you may store, the economy, saves, and what the server sends (each screen already had the other pilots' records). Only pilots online show; the server's own pilot has no bay.
+- **Test:** `tools/tests/persist_hangarbays.py`, two pilots through the real galaxy server: each one's bay and ship on the other's screen, places in a bay matching, a bay opening on launch and filling on docking, a visitor at the owner's Station with stored ships and a Mining Barge in the crews (no overlaps, every hull inside its room), and docking at the Depot's second bay.
+- No storyline step: it shows itself when two pilots dock at one place.
 
 ### Hitching: the picture checks and the galaxy copies (Matt, 23 Dec 2026; persistent test copy only)
 Matt: "I'm getting some hitching now when playing". Replayed on his save through the real server, in his Huckster at Cinder Reach, with every slow frame recorded (software graphics, so the times are longer than on a real card).
@@ -11379,3 +11383,15 @@ Matt: "A lot unclaimed scout beacons, maybe we need to increase the pay for that
 - **Fix:** a scout in view, once it has had a minute there and has no beacon to take, picks its next system with the out-of-view odds (or a step toward its intel goal), flies to that gate and jumps; an enemy close by still makes it run first. After 4 minutes it jumps from where it is, as a scout called by a carrier does.
 - **Measured** on Matt's save through the galaxy server, 2 game hours on, Mirrorwater and Ember Wake open: 32 unclaimed to 1 with the fix; to 14 without it, with three or four scouts stuck again (the test's restart had let one or two loose).
 - `src/persist/2027_scoutleave.js`; test `tools/tests/persist_scoutleave.py`. No storyline step: a fix.
+
+### A colony's orders work from anywhere, and landed pilots see their colony (Matt, 22 Dec 2026; persistent copy only)
+Matt: "There's a deploy troops to the streets, but no withdraw troops from the streets". Found on the server path:
+- The colony card's buttons for the troop bay and the supply route named no colony, and the server took it from the pilot's landing pad. On the Company screen (Holdings) they did nothing at all, so the troops never went out and the card never changed to its other button. The same fault as the world role buttons (`1175_corole.js`).
+- Landed at a colony, a pilot on the server never saw the colony's card, only "its own business is run from the host's game" and the hotel (`607_hotel.js`, from before `1023_surfacts.js` let the server take orders there).
+
+Now (`src/persist/2021_colorders.js`): each button carries its colony's id (action `colo`), works on the Company screen, in every dock and in flight, and says what came of it; a company Officer sends it as the owner. Landed at the spaceport, every pilot gets the colony's full card (needs and selling to it, supply route, tax, roles, domes, troops). The troop bay (`1802_coltroops.js`) always shows both **Deploy troops to the streets** and **Withdraw troops from the streets**, the one that doesn't apply greyed out. No rule or number changed.
+Test: `tools/tests/persist_colorders.py` (real clicks in the four places), an Officer's order in `persist_comembers.py`.
+
+### Deployed troops stand in the streets of every district (Matt, 22 Dec 2026; persistent copy only)
+Matt: "The troops should actually be in the streets as well". Only the Spaceport district had any, up to 8 pairs along the walls of a 90 m street, easily missed; a City's Exchange district and a Metropolis's Heights had none. Now (`ctrStreets` in `src/persist/1802_coltroops.js`) every open-air room of every district has squads of four marching its length (two on a narrow terrace) and armed sentries in pairs along both sides, the first where you walk in, under a "Troops deployed" sign. With 20 Troops: 20 on an Outpost's yard, 48 in the Spaceport district, 24 at the Exchange, 57 on the Heights; fewer with fewer Troops. They keep clear of stalls, benches, garden beds, doors, desks and barricades, and off the lanes people walk where they can. They appear and leave when the order is given. Looks only: no number changed.
+Test: `tools/tests/persist_coltroops.py` (Outpost, Town, Metropolis; `DG_OUT` for pictures).

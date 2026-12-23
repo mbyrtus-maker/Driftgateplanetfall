@@ -83,6 +83,6 @@ async def body(K):
     if await G("(()=>{const c=(S.cols||[]).find(c=>c.id===%s);return!!c&&!!c.quell})()"%m['id']):break
     await K.wait(1000)
   h=await G("(()=>{const c=S.cols.find(c=>c.id===%s);return coHtml(c,S.player)})()"%m['id'])
-  chk('the owner\'s card on the guest has the troop bay and Stand down','Troop bay' in h and 'Stand the troops down' in h,h[:900])
+  chk('the owner\'s card on the guest has the troop bay and Withdraw','Troop bay' in h and 'Withdraw troops from the streets' in h,h[:900])
   await K.ledger('after raids')
 pkit_run(body)
