@@ -1,4 +1,4 @@
-//@src persist/2027_depotbay2.js
+//@src persist/2030_depotbay2.js
 // ============================================================ A pilot's Depot has two docking bays outside too (Matt, 23 Dec 2026; persistent galaxy only)
 // Matt: "Depots should probably start with two bays." Every player Depot model (six designs, three levels) carried one docking port.
 // Each now has a second on another side of the hull, clear of every module (all at level 3), turret, ring and company sign. Where

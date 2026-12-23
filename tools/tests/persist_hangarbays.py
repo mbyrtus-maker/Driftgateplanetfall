@@ -1,6 +1,6 @@
 # A guest through the real galaxy server (pkit.py) in the hangar bays of its own Depot and Station (Matt, 23 Dec 2026: a berthed
 # corvette "bleeding through the walls", "each bay should be unique and able to see from the walk around", "Depots should probably
-# start with two bays"; src/persist/2024_hangarbays.js, src/persist/2027_depotbay2.js).
+# start with two bays"; src/persist/2024_hangarbays.js, src/persist/2030_depotbay2.js).
 #  - a new Depot: two bays inside (Bay 2 stands empty), two docking bays outside; the guest docks and undocks at the second
 #  - with a corvette and a miner stored and a Mining Barge among the crews (the case in Matt's galaxy): each ship in a bay of
 #    its own, every hull inside its room, no two rooms overlap, all of it reached on foot, windows and a doorway between bays
