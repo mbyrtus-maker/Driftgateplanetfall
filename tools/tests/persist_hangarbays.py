@@ -74,10 +74,13 @@ async def body(K):
   await K.undock()
   g=await GJ("(()=>{const E=W.stationEnt,w=bayWorld(E,1,{q:q0()}),p=W.player;p.x=w.x+w.nx*90;p.y=w.y;p.z=w.z+w.nz*90;p.vx=p.vy=p.vz=0;const c=dockChoice();return JSON.stringify({k:c&&c.k,near:nearestPort(E,p)})})()")
   chk('in range to dock at the second bay',g=={'k':'station','near':1},g)
-  await K.wait(1500);await G("(()=>{const c=dockChoice();if(c)tryDock();return 1})()")
-  for i in range(24):
+  await K.wait(1500);g=await GJ("(()=>{const p=W.player,E=W.stationEnt,w=bayWorld(E,1,{q:q0()}),c=dockChoice(),d=Math.round(hyp(p.x-w.x,p.y-w.y,p.z-w.z)),v=Math.round(hyp(p.vx,p.vy,p.vz)),was=!!W.docking,ok=c?tryDock():null;return JSON.stringify({c:c&&c.k,d,v,was,ok,docking:!!W.docking,flash:($('flash')||{}).textContent})})()")
+  print('  docking starts:',g,flush=True)
+  # docking takes 5 s on the game's clock, which crawls on a page drawn in software: wait for the game, not the wall clock
+  for i in range(180):
     await K.wait(1000)
     if await Hh("%s.docked"%HP)=='station':break
+    if i%15==14:print('  still docking after',i+1,'s:',await GJ("JSON.stringify(W&&W.docking?{t:+W.docking.t.toFixed(2),st:W.docking.st}:{docking:null,docked:S.player.docked||null})"),flush=True)
   chk('the server docks the guest there',await Hh("%s.docked"%HP)=='station',await G("S.player.docked"))
   await K.wait(6000)
   await K.undock(4000)
