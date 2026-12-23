@@ -21,7 +21,7 @@ HELP=r"""window.H={
  // autopilot (J) to the current target. Under swiftshader the game runs at a fraction of real time, so a long leg is cut short by
  // moving the ship to 150 m before the autopilot's approach point; the real autopilot then flies the last stretch and stops.
  ap(){const T=apTarget();if(!T)return'no target';if(!apOn)H.skey('KeyF');const R=T.ref,p=W.player;
-  const stand=T.kind==='station'||T.kind==='outpost'?230:T.kind==='ast'?astR(R)+140:T.kind==='ship'?180:T.kind==='beacon'?90:0;
+  const stand=T.kind==='station'?(R.r||0)+290:T.kind==='outpost'?230:T.kind==='ast'?astR(R)+140:T.kind==='ship'?180:T.kind==='beacon'?90:0;
   const dx=R.x-p.x,dy=R.y-p.y,dz=R.z-p.z,d=hyp(dx,dy,dz)||1;
   if(d-stand>400){p.x=R.x-dx/d*(stand+150);p.y=R.y-dy/d*(stand+150);p.z=R.z-dz/d*(stand+150);p.vx=(R.vx||0)+dx/d*60;p.vy=(R.vy||0)+dy/d*60;p.vz=(R.vz||0)+dz/d*60;faceInstant(p,dx,dy,dz)}
   return'ap '+T.kind+' '+Math.round(d-stand)},
