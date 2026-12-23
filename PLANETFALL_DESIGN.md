@@ -11178,7 +11178,7 @@ Matt: "ok perfect. Merge it all into game. No Ai Pilots yet and no maker parts f
   The older hull id `gunboat` is the Heavy Bomber.
 - **Who sells them:** 24,000 cr at Contractor Rating 7. Caltrop, Windlass and Lariat at their power's station yards; the Huckster at
   freeports and a pilot's own base (which asks no Rating, as for every hull there); the Jackdaw at Scrapheart Haven, the only hull it sells a contractor. The Thistle is not sold
-  (developer panel only). No AI spawns, buys or flies one. No makers' parts: the weapons are built in, with two utility slots
+  (developer panel only). No AI spawns, buys or flies one (*superseded 23 Dec 2026: the makers' CEOs do, see "CEOs choose a Heavy Fighter, a gunboat or a corvette"*). No makers' parts: the weapons are built in, with two utility slots
   (landing kit and scanner fitted).
 
 | Grade 1 | Hull | Shield | Speed closed / open | Machine guns | Lasers | Swarm | Missiles | Torpedoes | Heavy cannon | Hold |
@@ -11490,3 +11490,14 @@ facing you; drag it to turn it. Each 3D frame, while the panel is open, the figu
 the frame's own drawing clears it, and the corner is copied into the panel, as the title screen's ship picture is
 (`229_start2.js`); a rebuilt panel shows the last picture at once. If the people pack has not loaded, the old drawing stays.
 `src/persist/1853_charlook.js` (`lkMirrorNow`); checked in `tools/tests/persist_charlook.py`.
+
+### CEOs choose a Heavy Fighter, a gunboat or a corvette (Matt, 23 Dec 2026; persistent galaxy only)
+Matt: "Let CEOs fly the gunboats. As AI." and "They can choose between heavy fighter gunboat and corvette".
+- **The choice:** each maker's CEO picks one when the board names them, and keeps it; a new CEO picks again. Any trait can pick any of the three. Weights (Heavy Fighter / gunboat / corvette, of 10): Penny-pincher 7/2/1, Discounter 6/3/1, Generous 4/3/3, Restless 3/5/2, Innovator 2/5/3, Expansionist 2/4/4, Cautious 2/3/5, Premium 1/4/5. Before, four traits could take a corvette and everyone else flew an unarmed courier or freighter.
+- **Which gunboat:** the maker's home's: Caltrop (Halcyon), Windlass (Varkesh), Lariat (Ostrova), Huckster (the freeports).
+- **Where they fly:** the trip to a freeport and back every 30 to 60 minutes (the one rivals post contracts on), and the errand for an artifact, with an escort (a freeport maker's CEO still makes that one out of view). Pilots now see the CEO's name on the trip (a guest saw none before).
+- **In a fight:** on the trip a CEO turns on a hostile within 1,300 m, and runs below 40% hull. An AI gunboat opens battle formation with a target in reach and closes 4 s after the last; lasers against a shield, machine guns against hull; missiles, swarm pods, torpedoes (stations, works, capitals) and the heavy cannon only when open, by the pilots' numbers; the point defense always works. A closed Huckster reads as a Medium Hauler, though its CEO's name shows.
+- **Economy:** a power's CEO flies a hull built from that power's stores, kept in its merchant fleet's pool between trips (short of materials, the trip takes a merchant hull's place as before). Missiles, pods and torpedoes come from the store it leaves and go back at the end; shot down, they spill as salvage. A freeport maker's hull is not counted, as before.
+- **The contract** on a CEO still pays 5,000 cr, for a target that now shoots back.
+- Power leaders keep their ships. No other AI flies a gunboat, so no war check was run: these ships fight only in systems with a pilot in them.
+- `src/persist/2054_ceoships.js`, small changes in `1976_gbform.js` and `1979_gbguns.js` (AI ships count); test `tools/tests/persist_ceoships.py` (through the galaxy server). No storyline step: AI behaviour, nothing new for a pilot to do.

@@ -310,3 +310,4 @@
 2045_trstory.js
 2048_torpmake.js
 2051_xpdrintel.js
+2054_ceoships.js

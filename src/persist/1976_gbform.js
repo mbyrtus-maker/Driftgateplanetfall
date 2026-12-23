@@ -27,7 +27,7 @@ function gbStep(dt){for(const e of W.ents){if(e.type!=='ship'||!e.alive)continue
     if(!MUTE&&!GBS.b.lock&&auOK())gbsReady();
     if(!MUTE&&e.gbo!==!!e._gbWas){e._gbWas=!!e.gbo;if(t>0&&t<1||e.gbo)gbSnd(e,'go')}if(!MUTE&&t!==t0&&(t===1||t===0))gbSnd(e,'lock');
     // the server: a Huckster changing between hauler and gunboat is sent whole, at once
-    if(e.rp&&!NET.cl&&k==='huckster'){const d=gbHidden(e);if(e._gbHid!==undefined&&e._gbHid!==d)for(const c of readyCl())if(c.known)c.known.delete('p_'+e.rp);e._gbHid=d}}}
+    if((e.rp||e.npc)&&!NET.cl&&k==='huckster'){const d=gbHidden(e);if(e._gbHid!==undefined&&e._gbHid!==d)for(const c of readyCl())if(c.known)c.known.delete(e.rp?'p_'+e.rp:e.id);e._gbHid=d}}}
 // The servo's sound (Matt, 23 Dec 2026: "the sound effect for battle formation just sounds like a flat ping. Needs to sound like
 // mechanical unwinding or winding if going back"; then "close. Make it more" like an X-wing's wings locking, "but make it a lower
 // tone"; then a B-wing clip, "More along this sound", whose recording he sent). Built from measurements of that clip, with none of its
