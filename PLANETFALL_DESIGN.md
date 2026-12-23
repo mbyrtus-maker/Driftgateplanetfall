@@ -11566,7 +11566,6 @@ letter of marque), not a maker's CEO, so PR 378 has no part in it.
   breaks off, below 60% hull; it runs home gate by gate and can be chased.
 - Test: `tools/tests/persist_outlawgate.py` (two guests through the real galaxy server). No storyline step: nothing new to do.
 
-<<<<<<< HEAD
 ### A cleaner flight HUD (Matt, 23 Dec 2026; persistent copy only)
 Matt: "Should clean the hud. Minimize news unless someone clicks on it. Or hits the hotkey. Have story expanded but ability to
 collapse by hitting the hotkey. Should replace guns and missiles with icons along with energy hull and shields. Less text on the hud."
@@ -11585,7 +11584,7 @@ collapse by hitting the hotkey. Should replace guns and missiles with icons alon
 - **How:** `src/persist/2066_hudclean.js` reads the old elements, as the cockpit view does, and hides them by style, so every
   system that writes to them still works. `hcSet(false)` in the console brings the old HUD back.
 - Test: `tools/tests/persist_hudclean.py` (a guest on the galaxy server). No storyline step: nothing new to do.
-=======
+
 ### Stations sell hulls to visitors, and a base wears its owner's colour for them (Matt, 23 Dec 2026; persistent copy only)
 Matt: "Alex can't purchase hulls at Dusk lanes station - Ship - Hulls nothin shows" and "it shows as Crimson for him rather than
 the color i chose." Reproduced on a copy of the server's galaxy, as Alex, docked at Matt's Dusk Lanes Station.
@@ -11607,4 +11606,3 @@ the color i chose." Reproduced on a copy of the server's galaxy, as Alex, docked
   Crimson as well). Meshes built for that side are rebuilt when the colour changes. Graphics only.
 - `src/persist/2063_visityard.js`; test `tools/tests/persist_visityard.py` (two guests through the real galaxy server). No storyline
   step: nothing new for a pilot to do.
->>>>>>> origin/main
