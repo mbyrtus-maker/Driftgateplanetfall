@@ -1,4 +1,4 @@
-// A badly damaged big ship burns at spots on its hull (2036_capfire.js, 23 Dec 2026), on a guest's screen on the galaxy server.
+// A badly damaged big ship burns at spots on its hull (2039_capfire.js, 23 Dec 2026), on a guest's screen on the galaxy server.
 // The guest flies beside its own Destroyer at 23% and 8% hull, on High. Checked: every fire card is small and on the hull (the old
 // single flame was 137 m across and out at the bounding sphere), more fires at 8%, none on a healthy ship, a fighter burns as before.
 // usage: NODE_PATH=<playwright's node_modules> node tools/tests/persist_capfire.js [CHROME]   (shots to $DG_OUT, default /tmp)
