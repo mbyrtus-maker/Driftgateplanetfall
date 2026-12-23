@@ -11473,3 +11473,12 @@ Matt, after "A corvette's crew walk its bridge": "Fix the upper walk around on t
 - **The ladder.** Walking crew climb it as the pilot does (1450_cvupdeck.js): F at its foot, up the rungs, a turn and a step off on the crew deck; F at its top climbs down. Upstairs they walk the bunk room and the captain's quarters (the desk and the bed say they are the pilot's). Each screen draws the others on whichever deck they stand on; names float over them there too.
 - **Their own look.** Every pilot on a corvette's deck, walking or seated, is drawn in the Character look they picked (1853_charlook.js: body, armour and helmet colours, helmet style), helmet on its head bone as the stations draw it; a pilot who never picked one wears a pilot's flight suit. A crew member in a gunner's seat replaces that seat's AI crew figure (1790_cvseatcrew.js) on the pilot's screen; on a crew member's screen the pilot sits at their gunner's seat, or at the helm while they are not up and walking.
 - Tested in `tools/tests/persist_cvcrewwalk.py` (climb up, the pilot climbs and sees them upstairs, climb down, the seated crew member in their own look).
+
+### The Character look panel is a mirror (Matt, 23 Dec 2026; persistent test copy only)
+Matt: "in the loadout screen where you're choosing your look rather than a stick figure make it like a mirror where you are
+actually seeing your walk around look." The drawing beside the Character look choices is replaced by your own walk-around
+figure, drawn by the walk's renderer (the same body, suit and gear, helmet, crest and hair other pilots see), standing idle and
+facing you; drag it to turn it. Each 3D frame, while the panel is open, the figure is drawn into a corner of the 3D canvas before
+the frame's own drawing clears it, and the corner is copied into the panel, as the title screen's ship picture is
+(`229_start2.js`); a rebuilt panel shows the last picture at once. If the people pack has not loaded, the old drawing stays.
+`src/persist/1853_charlook.js` (`lkMirrorNow`); checked in `tools/tests/persist_charlook.py`.

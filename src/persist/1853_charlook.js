@@ -33,7 +33,7 @@ function lkSet(k){k=lkClean(k);if(!k)return;lkStore(k);
 function lkOf(pid){if(pid==null)return null;pid=String(pid);
   if(typeof NET==='object'&&NET.host){const P=pid===NET.me?S.player:S.pilots&&S.pilots[pid];return P&&P.look?lkClean(P.look):null}
   const m=MP.looks&&MP.looks[pid];return m?lkClean(m):null}
-function lkForN(H,n){if(!n||!n.name||!H||!(H.guests||[]).includes(n))return null;if(n.pid)return lkOf(n.pid);
+function lkForN(H,n){if(n&&n.lkSelf)return n.lkSelf;if(!n||!n.name||!H||!(H.guests||[]).includes(n))return null;if(n.pid)return lkOf(n.pid);
   const r=(MP.roster||[]).find(q=>String(q[1]||'')===n.name);return r?lkOf(r[0]):null}
 // dress a cast figure in the look
 function lkDress(F,k){const L=F.L;L.lk=k;L.role='pilot';L.mis=null;L.vi=k.s==='bare'?1:0;L.A=lkCol(k.a);L.B=mixC(L.A,[.08,.08,.1],.6);F.tint=new Float32Array([1,1,1])}
@@ -97,9 +97,48 @@ function lkHtml(){const cur=lkMine(),k=cur||LK.def,hx=c=>'#'+c.map(v=>Math.round
   h+=R('Armour colour',SW('a',k.a));
   h+=R('Helmet',Object.keys(LK.styles).map(s=>B('s:'+s,LK.styles[s].n,k.s===s)).join(''));
   if(!bare){h+=R('Helmet colour',SW('h',k.h));h+=R('Crest',Object.keys(LK.crests).map(c=>B('c:'+c,LK.crests[c][0],k.c===c)).join(''))}
-  h+=`</div><div style="flex:0 0 auto;padding:6px;border:1px solid rgba(255,255,255,.12);border-radius:6px;background:rgba(0,0,0,.25)">${lkSvg(k)}</div></div>`;
+  h+=`</div><div style="flex:0 0 auto;padding:6px;border:1px solid rgba(255,255,255,.12);border-radius:6px;background:rgba(0,0,0,.25)">${lkMirOK()?`<canvas id="lkMirror" title="Drag to turn" style="display:block;width:180px;height:300px;cursor:grab;touch-action:none"></canvas><div class="note" style="margin:4px 0 0;text-align:center">drag to turn</div>`:lkSvg(k)}</div></div>`;
   return h}
 {const o=bdLoadoutHtml;bdLoadoutHtml=function(){let h=o.apply(this,arguments);try{h+=lkHtml()}catch(e){console.error(e)}return h}}
 {DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='lklook'){const k=Object.assign({},lkMine()||LK.def),a=String(arg||'').split(':');
     if(a[0]==='g'||a[0]==='s'||a[0]==='c')k[a[0]]=a[1];else if(a[0]==='a'||a[0]==='h')k[a[0]]=a[1]|0;lkSet(k);try{renderDock()}catch(e){}return}
   return o.apply(this,arguments)},'1853_charlook');}
+
+// ---- the mirror (Matt, 23 Dec 2026: "rather than a stick figure make it like a mirror where you are actually seeing your walk
+// around look"). The Character look panel shows your own walk-around figure, drawn by the walk's renderer (the same body,
+// suit, gear, helmet and hair other pilots see), standing idle and facing you; drag it to turn it. Each 3D frame, while the
+// panel is open, the figure is drawn into a corner of the 3D canvas before the frame's own drawing clears it, and that corner
+// is copied into the panel (as the title screen's ship picture is, 229_start2.js). If the people pack is not loaded, the
+// drawing of the combination stays.
+Object.assign(LK,{yaw:0,mn:null,off:null,drag:null,fov:24,cam:[0,.98,5.1]});
+function lkMirOK(){return typeof WKP==='object'&&WKP.ready&&!WKP.err&&!!G}
+function lkMirFig(k){const L=iwLivery('company','pilot',0,[.6,.75,.9]);let nm='pilot';try{nm=(S&&S.player&&S.player.name)||MP.name||nm}catch(e){}
+  L.hs=prHash('hair:'+nm);const F={L,act:'idle',sc:1,bw:1,tint:new Float32Array([1,1,1]),ph:0};try{if(typeof ppDress==='function')ppDress(L,L.hs)}catch(e){}lkDress(F,k);F._lks=lkSig(k);return F}
+function lkMirrorNow(cv){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!lkMirOK())return false;const Wd=Math.round(w*DPR),Hd=Math.round(h*DPR);if(glc.width<Wd||glc.height<Hd)return false;
+  if(cv.width!==Wd||cv.height!==Hd){cv.width=Wd;cv.height=Hd}
+  const k=lkMine()||LK.def,sig=lkSig(k);let n=LK.mn;if(!n)n=LK.mn={x:0,y:0,z:0,yaw:0,name:'(mirror)',room:'mirror',sub:'',lkSelf:k};
+  n.lkSelf=k;n.yaw=LK.yaw;if(!n.fig||n.fig._lks!==sig)n.fig=lkMirFig(k);
+  const fb=G.getParameter(G.FRAMEBUFFER_BINDING),sv=VP.slice(),keep={};G.useProgram(PM.p);for(const u of['uL','uSun','uAmb','uFog','uFogD','uKey','uRoll','uHS','uHG'])if(PM.u[u])keep[u]=G.getUniform(PM.p,PM.u[u]);
+  try{G.bindFramebuffer(G.FRAMEBUFFER,null);G.viewport(0,0,Wd,Hd);G.enable(G.SCISSOR_TEST);G.scissor(0,0,Wd,Hd);G.clearColor(.035,.045,.07,1);G.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT);
+    G.enable(G.DEPTH_TEST);G.depthMask(true);G.depthFunc(G.LEQUAL);G.disable(G.BLEND);
+    const f=1/Math.tan(LK.fov*Math.PI/360),nn=.1,fa=40,Pp=new Float32Array(16),C=LK.cam,Vv=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,-C[0],-C[1],-C[2],1]);
+    Pp[0]=f/(Wd/Hd);Pp[5]=f;Pp[10]=(fa+nn)/(nn-fa);Pp[11]=-1;Pp[14]=2*fa*nn/(nn-fa);mMul(VP,Pp,Vv);
+    G.uniformMatrix4fv(PM.u.uVP,false,VP);G.uniform3f(PM.u.uL,.35,.8,.55);G.uniform3f(PM.u.uSun,.55,.52,.48);G.uniform3f(PM.u.uAmb,.5,.5,.53);
+    if(PM.u.uFog)G.uniform4f(PM.u.uFog,0,0,0,0);if(PM.u.uFogD)G.uniform1f(PM.u.uFogD,0);if(PM.u.uKey)G.uniform1f(PM.u.uKey,0);if(PM.u.uRoll)G.uniform1f(PM.u.uRoll,0);if(PM.u.uHS)G.uniform3f(PM.u.uHS,0,0,0);if(PM.u.uHG)G.uniform3f(PM.u.uHG,0,0,0);curMesh=null;
+    const H={Pl:{npc:[],S:{acc:[.6,.75,.9],key:'company'},rooms:{mirror:{}},seed:1},guests:[n],q:q0(),x:C[0],y:0,z:C[2],O:{x:0,y:0,z:0},room:'mirror',mirror:1},
+      rel=(x,y,z,q,sx,sy,sz)=>{mModel(MM,x,y,z,q||H.q,sx||1,sy||sx||1,sz||sx||1)};
+    iwPeople(H,rel,performance.now()/1000);
+    if(!LK.off)LK.off=document.createElement('canvas');if(LK.off.width!==Wd||LK.off.height!==Hd){LK.off.width=Wd;LK.off.height=Hd}
+    const oc=LK.off.getContext('2d');oc.globalCompositeOperation='copy';oc.drawImage(glc,0,glc.height-Hd,Wd,Hd,0,0,Wd,Hd);
+    const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='copy';c.drawImage(LK.off,0,0);return true}
+  catch(e){console.error('mirror',e);return false}
+  finally{G.disable(G.SCISSOR_TEST);VP.set(sv);G.bindFramebuffer(G.FRAMEBUFFER,fb);G.useProgram(PM.p);G.uniformMatrix4fv(PM.u.uVP,false,VP);
+    for(const u in keep){const v=keep[u];if(v==null)continue;if(typeof v==='number')G.uniform1f(PM.u[u],v);else if(v.length===4)G.uniform4fv(PM.u[u],v);else G.uniform3fv(PM.u[u],v)}curMesh=null}}
+function lkMirCv(){const cv=$('lkMirror');return cv&&cv.offsetParent?cv:null}
+{const o=draw3D;draw3D=function(){try{const cv=lkMirCv();if(cv)lkMirrorNow(cv)}catch(e){}return o.apply(this,arguments)}}
+// a rebuilt panel shows the last picture at once (the next frame draws a new one)
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const cv=lkMirCv();if(cv&&LK.off&&LK.off.width){cv.width=LK.off.width;cv.height=LK.off.height;const c=cv.getContext('2d');c.globalCompositeOperation='copy';c.drawImage(LK.off,0,0)}}catch(e){}return r},'1853_charlook');}
+// drag to turn
+document.addEventListener('pointerdown',e=>{if(e.target&&e.target.id==='lkMirror'){LK.drag={x:e.clientX,y0:LK.yaw};e.preventDefault()}},true);
+document.addEventListener('pointermove',e=>{if(LK.drag)LK.yaw=LK.drag.y0+(e.clientX-LK.drag.x)*.012},true);
+document.addEventListener('pointerup',()=>{LK.drag=null},true);
