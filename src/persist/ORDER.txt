@@ -300,3 +300,5 @@
 2018_magload.js
 2021_hitch.js
 2024_onebarge.js
+2027_scoutleave.js
+2021_colorders.js
