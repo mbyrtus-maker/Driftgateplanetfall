@@ -11236,7 +11236,26 @@ Matt: "Beacons should stay flipped a lot longer on the persistent server the res
 | None by 48 h | 24 (75%) | 16 (52%) |
 
 - **More galaxies reach Ascendancy** (15 of 31 against 8 of 32), which could be chance (p 0.07). First at a median of 28 h now, 31 h before. Second place then held a median of 5 systems in both.
-- **Varkesh lead in both sets** (14 of the 23 Ascendancies): not caused by these changes, cause not traced.
+- **Varkesh lead in both sets** (14 of the 23 Ascendancies): not caused by these changes. *Superseded: traced to Deep Drills, see "Why Varkesh leads and Ostrova lags".*
 - Average systems at hour 24, before and now: Halcyon 8.5, 11.6; Varkesh 14.3, 15.4; Ostrova 11.1, 9.3; Brood 5.6, 4.9.
 - At hour 24 the powers' treasuries average 2.0M cr (3.4M before) and their colonies 933,000 people (737,000). The lowest treasury after hour 24 was 248,000 cr.
 - Nothing was changed on the strength of this.
+
+### Why Varkesh leads and Ostrova lags (22 Dec 2026; a trace, nothing changed in the game)
+Matt asked why Varkesh leads and why Ostrova lags. 197 galaxies of 24 h, strategic-only, neutral leaders, the player an idle contractor, no player bases. Average systems held over hours 6 to 24, with the standard error. The first two rows pool `36e93ea6` and `a6b790c7` (economy ships merged; the powers don't build them yet); the rest are `36e93ea6`.
+
+| Build | Galaxies | Halcyon | Varkesh | Ostrova |
+|---|---|---|---|---|
+| As it is | 53 | 10.5 ±0.5 | 14.4 ±0.8 | 10.2 ±0.6 |
+| No Deep Drills (`ECO.drill` 1) | 53 | 10.8 ±0.5 | 11.7 ±0.6 | 12.1 ±0.6 |
+| Deep Drills at 10% | 19 | 10.0 ±0.8 | 14.2 ±1.4 | 11.2 ±0.9 |
+| Varkesh and Ostrova swap home systems | 24 | 9.6 ±0.5 | 15.7 ±0.7 | 9.8 ±0.6 |
+| Varkesh and Ostrova swap war plans (`DOCTRINE`) | 12 | 10.3 ±1.0 | 17.0 ±1.2 | 7.8 ±0.6 |
+| All three on one war plan | 12 | 11.2 ±1.0 | 14.0 ±1.9 | 10.7 ±1.6 |
+| No Patient Research | 19 | 9.3 ±0.9 | 16.8 ±1.0 | 9.3 ±0.9 |
+
+- **Varkesh leads because of Deep Drills** (`613_bal3.js`, 2 Dec 2026: its sites mine 20% faster). Without it the three are level within noise. It led 35 of 53 galaxies with it, 20 of 53 without (Ostrova 21, Halcyon 12). Halving it did not clearly help.
+- **Ostrova lags for the same reason:** what Varkesh gains comes out of Ostrova more than Halcyon. Its own economic perk also runs out: Patient Research puts it at ship tier 3 by hour 2 to 3, but the other two average 2.9 by hour 6 (tier has come from stations held since the forges went), and tier is capped at 3. So Varkesh's perk lasts all game and Ostrova's a few hours.
+- **Not the cause:** the map (Varkesh leads from Ostrova's home too) or the war plans.
+- Deep Drills also sits against the older rule that every power mines at the same rate.
+- An equal-perks run (5 galaxies) was too small to read.
