@@ -513,42 +513,61 @@ def skimmer(S):
 
 @ship('anvil','Anvil','Mining barge','varkesh',180)
 def anvil(S):
-    # a foundry that flies: an iron deck, a jawed ore maw, two furnaces with hot louvres and gantries for the haulers
-    S.L=2.542
+    # a flying spearhead: a jawed ore maw at the point, a narrow neck with the bridge and one great furnace, then armoured
+    # shoulders flaring out round the landing deck and closing again on the drives (Matt: "not to be a square")
+    S.L=2.75
     M=S.part('hull',seed=302)
-    cbox(M,(0,-.05,-.12),(1.72,.24,1.7),MID,sh=.98,ch=.3);cbox(M,(0,-.2,-.12),(1.1,.14,1.4),DARK,(.9,.8),1.15);cbox(M,(0,.075,-.12),(1.62,.03,1.6),DARK,sh=1.3)
+    O=[(.3,.98),(.4,.72),(.5,.42),(.72,.08),(1.0,-.34),(.97,-.56),(.74,-1.0),(.5,-1.12)]                                     # half the plan, bow to stern: (x, z)
+    def xat(z):
+        for (x0,z0),(x1,z1) in zip(O,O[1:]):
+            if z<=z0 and z>=z1:return x0+(x1-x0)*(z0-z)/(z0-z1)
+        return O[0][0]
+    def ringp(k,y,dz=0):
+        L=[np.array([x*k,y,(z+.1)*(k*.5+.5)-.1+dz]) for x,z in O];return L+[p*np.array([-1,1,1]) for p in reversed(L)]
+    lv=[(.78,-.24,DARK,1.1),(.98,-.1,MID,.92),(1.0,.0,MID,1.05),(.95,.075,MID,1.0)]
+    R_=[ringp(k,y) for k,y,_,_ in lv];n=len(R_[0]);c0=np.array([0,-.05,-.15])
+    for a,(A,B) in enumerate(zip(R_,R_[1:])):
+        for j in range(n):
+            k=(j+1)%n;m=(A[j]+A[k])/2;rf=np.array([m[0]*.3,-.05,m[2]*.5-.1]);M.tri(A[j],A[k],B[k],lv[a+1][2],lv[a+1][3],ref=rf);M.tri(A[j],B[k],B[j],lv[a+1][2],lv[a+1][3],ref=rf)
+    for P,y,ro,sh in ((R_[0],-1,DARK,1.1),(R_[-1],1,DARK,1.35)):
+        for j in range(n//2-1):
+            q=n-1-j;rf=np.array([0,-y*9,0]);M.tri(P[j],P[j+1],P[q-1],ro,sh,ref=rf);M.tri(P[j],P[q-1],P[q],ro,sh,ref=rf)
     for sx in (1,-1):
-        for z in (.5,.18,-.14,-.46,-.78):cbox(M,(sx*.86,-.05,z),(.07,.28,.13),ACC if z in (.18,-.46) else DARK,sh=.95 if z in (.18,-.46) else 1.3)
+        F=lambda p:p*np.array([sx,1,1]);mx=lambda a,b,t:a+(b-a)*t
+        for i in range(1,7):                                                                                                # armour plates and ribs along each facet of the flank
+            a0,a1,b0,b1=(F(R_[1][i]),F(R_[1][i+1]),F(R_[2][i]),F(R_[2][i+1]));out=np.array([sx*.012,.0,.0])
+            ln=np.linalg.norm(a1-a0);u=max(1,round(ln/.24))
+            for q in range(u):
+                t0,t1=(q+.12)/u,(q+.88)/u;ro=ACC if i in (3,6) else MID;plate(M,[mx(a0,a1,t0)+out,mx(a0,a1,t1)+out,mx(b0,b1,t1)+out,mx(b0,b1,t0)+out],.03,ro,.95 if ro==ACC else 1.1)
+            a,b=F(R_[3][i]),F(R_[3][i+1]);M.tube([a+[0,.012,0],b+[0,.012,0]],[(.026,.018)]*2,4,lambda i_,j,b_,p:(ACC if i in (3,4) else DARK,.95 if i in (3,4) else 1.4),up=(0,1,0))
         # the jaws of the maw
-        slab(M,[(.7,-.17),(.7,.12),(1.22,.05),(1.34,-.1),(1.22,-.17)],lambda p:(sx*(.42-.1*(p[0]-.7)),p[1],p[0]),.14,MID,1.0,.03)
-        slab(M,[(.8,-.1),(.8,.06),(1.12,.02),(1.16,-.08)],lambda p:(sx*(.5-.1*(p[0]-.7)),p[1],p[0]),.03,ACC,.95,.01)
-        for k in range(4):cbox(M,(sx*(.31-.012*k),-.06,.84+k*.12),(.06,.14,.05),DARK,(.6,.6),1.4)
-    cbox(M,(0,-.13,.96),(.66,.05,.6),DARK,sh=1.2)
-    for k in range(6):box(M,(0,-.1,.72+k*.095),(.58,.02,.035),MID,sh=.9)
-    for z in (.78,.98):M.tube([(-.3,-.02,z),(.3,-.02,z)],[.05,.05],8,lambda i,j,a,p:(DARK,1.3 if j%2 else 1.0));[M.tube([(x,-.02,z),(x,.05,z+.02)],[.018,.004],4,lambda i,j,a,p:(ACC,.9),up=(1,0,0)) for x in (-.22,-.11,0,.11,.22)]
-    ore(M,(0,-.04,.62),(.5,.26),14,4,.05)
-    # bridge keep over the maw
-    B=[(.36,HEX(.24,.15,.24)),(.6,HEX(.24,.15,.24)),(.74,HEX(.17,.08,.2))];loft(M,B,hex_role);on_hull(M,B,.61,.71,.13,.024,GLASS);on_hull(M,B,.55,.61,.17,.04,ACC,.95);cbox(M,(0,.12,.48),(.36,.12,.3),DARK,sh=1.2)
-    M.tube([(.14,.36,.42),(.14,.62,.4)],[.012,.007],5,lambda i,j,a,p:(DARK,1.4));lamp(M,(.14,.63,.4),.015);pd(M,(0,.39,.45),1,1.25);pd(M,(0,-.27,.1),-1,1.25)
+        slab(M,[(.7,-.19),(.7,.13),(1.24,.06),(1.42,-.08),(1.26,-.19)],lambda p:(sx*(.39-.13*(p[0]-.7)),p[1],p[0]),.13,MID,1.0,.03)
+        slab(M,[(.8,-.11),(.8,.07),(1.14,.03),(1.2,-.08)],lambda p:(sx*(.465-.13*(p[0]-.7)),p[1],p[0]),.03,ACC,.95,.01)
+        for k in range(4):cbox(M,(sx*(.285-.016*k),-.06,.9+k*.12),(.06,.14,.05),DARK,(.6,.6),1.4)
+    cbox(M,(0,-.15,1.02),(.6,.05,.62),DARK,sh=1.2)
+    for k in range(6):box(M,(0,-.12,.8+k*.09),(.5,.02,.035),MID,sh=.9)
+    for z in (.86,1.05):M.tube([(-.27,-.03,z),(.27,-.03,z)],[.045,.045],8,lambda i,j,a,p:(DARK,1.3 if j%2 else 1.0))
+    # the bridge keep, raked like the prow
+    B=[(.34,HEX(.23,.17,.2)),(.6,HEX(.22,.15,.19)),(.8,HEX(.13,.05,.12))];loft(M,B,hex_role);on_hull(M,B,.63,.745,.11,.024,GLASS);on_hull(M,B,.57,.63,.15,.04,ACC,.95)
+    M.tube([(.12,.34,.4),(.12,.6,.37)],[.012,.007],5,lambda i,j,a,p:(DARK,1.4));lamp(M,(.12,.61,.37),.015);pd(M,(0,.355,.44),1,1.2);pd(M,(0,-.23,.3),-1,1.2)
+    # one great furnace behind it: sloped walls, hot louvres down both sides and across the crown
+    f0=[(-.1,HEX(.27,.2,.21)),(-.02,HEX(.3,.24,.22)),(.24,HEX(.3,.24,.22)),(.32,HEX(.26,.19,.2))];loft(M,f0,hex_role);band(M,f0,.08,.14,ACC,.95)
+    for k in range(4):
+        z=.0+k*.062+(.03 if k>1 else 0);on_hull(M,f0,z,z+.034,.13,.012,GLOW,.95)
+        for sx in (1,-1):box(M,(sx*.288,.2,z+.017),(.02,.13,.034),GLOW,sh=.95)
     for sx in (1,-1):
-        hopper(M,(sx*.6,.09,.5),.24,.22,.12,9+sx,n=22)
-        # a furnace each side: stepped housing, glowing louvres on its flanks and crown, a crucible pipe to the hopper
-        cbox(M,(sx*.44,.21,-.2+.34),(.36,.26,.4),MID,(.95,.9),1.0);cbox(M,(sx*.44,.36,-.2+.34),(.26,.07,.3),DARK,sh=1.25);cbox(M,(sx*.44,.21,-.2+.34),(.38,.28,.06),ACC,sh=.95)
-        for k in range(4):q=.03+k*.073;box(M,(sx*.44,.398,q),(.2,.01,.045),GLOW,sh=.95)
-        for k in range(4):
-            y=.13+k*.05;box(M,(sx*.625,y,.02),(.012,.026,.12),GLOW,sh=.95);box(M,(sx*.625,y,.25),(.012,.026,.12),GLOW,sh=.95)
-        M.tube([(sx*.56,.14,.4),(sx*.5,.2,.3)],[.05,.05],8,lambda i,j,a,p:(DARK,1.2))
-        for x in (.22,.56):drivebox(M,(sx*x,-.06,-1.05),(.3,.27,.22),-1.2,.1)
-        cbox(M,(sx*.78,.2,-.98),(.12,.34,.14),MID,(.8,.9),1.0);cbox(M,(sx*.78,.39,-.98),(.14,.07,.16),ACC,sh=.95)
-    vanes(M,(0,.03,-.985),.16,.18,4,.05)
-    # the haulers and miners ride in racks along the flanks, the guards under the belly, so the deck stays clear
-    cg=[((sx*1.0,-.06,z),(sx*dx,dy,dz)) for sx in (1,-1) for z,dx,dy,dz in ((-.3,.3,.75,-.25),(-.66,.15,.85,-.5))]
-    for (x,y,z),_ in cg:cbox(M,(np.sign(x)*.9,-.06,z),(.08,.09,.2),DARK,sh=1.3)
-    mn=[((sx*.97,-.02,z),(sx*(.3 if z>.3 else .45),.12 if z>.3 else -.12,.75)) for sx in (1,-1) for z in (.35,.08)]
-    for (x,y,z),_ in mn:cbox(M,(np.sign(x)*.9,-.03,z),(.07,.05,.12),DARK,sh=1.3)
-    gd=[((sx*x,y,z),(sx*dx,dy,dz)) for sx in (1,-1) for x,y,z,dx,dy,dz in ((.38,-.345,.36,.5,-.1,.75),(.38,-.345,-.5,.75,-.3,-.1))]
-    for (x,y,z),_ in gd:cbox(M,(x,y+.075,z),(.16,.08,.18),DARK,sh=1.25)
-    pads(S,.43,.09,-.52,(.62,.36))
+        hopper(M,(sx*.49,.085,.13),.15,.22,.11,9+sx,n=20);M.tube([(sx*.42,.12,.17),(sx*.28,.16,.17)],[.045,.045],8,lambda i,j,a,p:(DARK,1.2))
+        for x in (.17,.45):drivebox(M,(sx*x,-.07,-1.14),(.26,.27,.22),-1.33,.09)
+        plate(M,[(sx*.66,.06,-.96),(sx*.8,.46,-1.2),(sx*.8,.46,-1.36),(sx*.66,.06,-1.14)],.055,MID);plate(M,[(sx*.765,.36,-1.14),(sx*.803,.468,-1.2),(sx*.803,.468,-1.36),(sx*.765,.36,-1.305)],.068,ACC,.95)
+    cbox(M,(0,.02,-1.08),(1.1,.16,.12),MID,(.9,.8),1.0);vanes(M,(0,.03,-1.14),.16,.18,4,.05)
+    # haulers and guards hang under the shoulders, miners sit on the neck's flanks: the deck stays clear
+    cg=[((sx*.6,-.345,z),(sx*dx,dy,dz)) for sx in (1,-1) for z,dx,dy,dz in ((-.26,.75,-.12,.1),(-.62,.6,-.3,-.35))]
+    for (x,y,z),_ in cg:cbox(M,(x,-.245,z),(.1,.06,.2),DARK,sh=1.3)
+    mn=[((sx*(xat(z)+.12),-.02,z),(sx*(.35 if z>.4 else .5),.15 if z>.4 else -.05,.75 if z>.4 else .6)) for sx in (1,-1) for z in (.52,.24)]
+    for (x,y,z),_ in mn:cbox(M,(x-np.sign(x)*.075,-.03,z),(.08,.05,.11),DARK,sh=1.3)
+    gd=[((sx*.22,-.345,z),(sx*dx,dy,dz)) for sx in (1,-1) for z,dx,dy,dz in ((.02,.6,-.2,.95),(-.45,1.15,.0,.1))]
+    for (x,y,z),_ in gd:cbox(M,(x,y+.08,z),(.14,.08,.16),DARK,sh=1.25)
+    pads(S,.42,.082,-.52,(.49,.03))
     barge_drones(S,cg,mn,gd,(1.0,1.0,1.0))
 
 @ship('crucible','Crucible','Mining barge','ostrova',180)
@@ -614,10 +633,14 @@ def sluice(S):
         lamp(M,(sx*X,-.06,1.08),.022)
         nacelle(M,(sx*(X+.3),.1,-.72),.105,.5,3);nacelle(M,(sx*(X+.3),-.12,-.72),.105,.5,3);M.tube([(sx*X,0,-.66),(sx*(X+.3),.1,-.66)],[.05,.04],8,lambda i,j,a,p:(MID,.95));M.tube([(sx*X,0,-.66),(sx*(X+.3),-.12,-.66)],[.05,.04],8,lambda i,j,a,p:(MID,.95))
         slab(M,[(-.68,0),(-.98,0),(-1.1,.32),(-.96,.32)],lambda p:(sx*(X+.06+p[1]*.2),.19+p[1],p[0]),.03,ACC,.95,.014)
-    # the cab on the right hull, like a digger's
-    K=[(.42,C(.12,.2,X)),(.48,C(.15,.21,X)),(.72,C(.15,.21,X)),(.84,C(.09,.18,X))];loft(M,K,pod_role);M.blob((X,.255,.7),.125,GLASS,sub=2,squash=(1,.85,1.25),noise=0)
-    for dz in (-.07,.05):M.tube([(X+math.cos(t)*.13,.255+math.sin(t)*.112,.7+dz) for t in np.linspace(0,PI,11)],[.007]*11,5,lambda i,j,a,p:(MID,.9),cap0=False,cap1=False)
-    M.tube([(X-.1,.3,.46),(X-.12,.58,.42)],[.009,.005],5,lambda i,j,a,p:(LIGHT,.9));lamp(M,(X-.12,.59,.42),.013)
+    # the command pod: on the centreline, carried on a braced arch from hull to hull, looking out over the ore ramp
+    K=[(.42,C(.1,.36)),(.48,C(.165,.36)),(.74,C(.175,.36)),(.92,C(.13,.345)),(1.02,C(.05,.335))];loft(M,K,pod_role);canopy(M,K,.8,.115,(1.05,.8,1.35),3);band(M,K,.52,.575,ACC,.95)
+    for k in range(3):ring(M,(0,.36,.43-k*.04),.115,.015,MID if k else ACC,seg=22,sides=5)
+    for sx in (1,-1):
+        for z in (.54,.7):M.tube([(sx*(X-.06),.14,z),(sx*(X-.2),.3,z),(sx*.42,.37,z),(sx*.12,.365,z)],[(.045,.035)]*4,10,lambda i,j,a,p:(LIGHT,.97));ring(M,(sx*.42,.37,z),.05,.013,ACC,seg=16,sides=4,axis='x')
+        for x0,x1,za,zb in ((.62,.44,.54,.7),(.44,.26,.7,.54)):M.tube([(sx*x0,.33 if x0>.5 else .37,za),(sx*x1,.37,zb)],[.014]*2,6,lambda i,j,a,p:(DARK,1.3))
+        lamp(M,(sx*.07,.27,.965),.02)
+    M.tube([(0,.5,.5),(0,.76,.46)],[.01,.006],5,lambda i,j,a,p:(LIGHT,.9));lamp(M,(0,.77,.46),.014)
     # the deck
     cbox(M,(0,-.06,-.26),(1.42,.09,1.52),DARK,sh=1.25)
     for z in (.48,-1.0):cbox(M,(0,-.06,z),(1.5,.13,.05),MID,sh=1.0)
@@ -633,15 +656,10 @@ def sluice(S):
         for q in (.25,.6):ring(M,(x,h*q,z),r*1.02,.012,ACC if q>.5 else DARK,seg=22,sides=4,axis='y')
         M.tube([(x,h-.01,z),(x,h+.06,z)],[r*.36,r*.42],12,lambda i,j,a,p:(DARK,1.2),up=(1,0,0));M.tube([(x,h+.055,z),(x,h+.063,z)],[r*.33]*2,12,lambda i,j,a,p:(GLOW,.95),up=(1,0,0))
     for sx in (1,-1):M.tube([(sx*.5,.1,.14),(sx*.5,.1,.3),(sx*.36,.1,.32)],[.035]*3,10,lambda i,j,a,p:(MID,1.05))
-    # a loading crane on the left hull
-    M.tube([(-X,.14,.6),(-X,.48,.6)],[.05,.04],10,lambda i,j,a,p:(MID,1.0),up=(1,0,0));ring(M,(-X,.24,.6),.055,.014,ACC,seg=16,sides=4,axis='y')
-    for dy in (.0,.06):M.tube([(-X-.05,.44+dy,.62),(-X+.6,.52+dy*.3,.36)],[.014]*2,6,lambda i,j,a,p:(ACC,.95))
-    for k in range(5):q=(k+.5)/5;p0=np.array([-X-.05+.65*q,.44+.08*q,.62-.26*q]);M.tube([p0,p0+[.04,.055*(1-.6*q),-.035]],[.007]*2,5,lambda i,j,a,p:(ACC,.85))
-    M.tube([(-X+.58,.52,.368),(-X+.58,.4,.368)],[.006]*2,5,lambda i,j,a,p:(DARK,1.4),up=(1,0,0));cbox(M,(-X+.58,.385,.368),(.08,.03,.06),DARK,sh=1.3)
     cbox(M,(0,.02,-.97),(.2,.12,.12),MID,(.85,.85));pd(M,(0,.09,-.97),1,1.0);pd(M,(0,-.13,.1),-1,1.15)
     cg=[((sx*X,.3,z),(sx*dx,dy,dz)) for sx in (1,-1) for z,dx,dy,dz in ((-.2,.25,.7,-.1),(-.53,-.1,.75,-.5))]
     for (x,y,z),_ in cg:cbox(M,(x,.215,z),(.13,.05,.2),DARK,sh=1.25)
-    mn=[((sx*X,.275,z),(sx*dx,dy,dz)) for sx,z,dx,dy,dz in ((1,.3,.35,.25,.9),(-1,.34,.35,.1,.9),(-1,.12,.6,.3,.5),(1,.09,.6,.25,.6))]
+    mn=[((sx*X,.275,z),(sx*dx,dy,dz)) for sx,z,dx,dy,dz in ((1,.32,.35,.15,.9),(-1,.32,.35,.15,.9),(-1,.09,.6,.3,.55),(1,.09,.6,.3,.55))]
     for i,((x,y,z),_) in enumerate(mn):cbox(M,(x,.215,z),(.1,.04,.12),DARK,sh=1.25)
     gd=[((sx*(X+.34),y,z),(sx*.32,dy,dz)) for sx in (1,-1) for y,z,dy,dz in ((.0,.3,.3,.6),(.0,-.12,-.28,.1))]
     for (x,y,z),_ in gd:M.tube([(np.sign(x)*(X+.18),0,z),(x-np.sign(x)*.06,0,z)],[.04,.05],8,lambda i,j,a,p:(DARK,1.2))
