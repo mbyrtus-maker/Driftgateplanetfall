@@ -2,11 +2,12 @@
 // ============================================================ the gunboats' weapons (Matt, 22 Dec 2026; persistent galaxy only)
 // Fixed to the hull (1973_gunboats.js has the numbers):
 //  - Key 1: machine guns or lasers. Every barrel of the kind fires together from its own muzzle, meeting at the hostile ahead of the
-//    nose. Closed, only the ship's front guns fire, at half strength; the Caltrop's and the Thistle's have none closed.
+//    nose side by side: twins stay twins and quads stay quads all the way in (gbAim, gbLkDraw). Closed, only the ship's front guns fire, at half strength; the Caltrop's and the Thistle's have none closed.
 //  - Key 2: missiles, swarm pods, torpedoes, the heavy cannon, in turn; C or right-click fires the pick. All need the ship fully open.
 //    Torpedoes are the ship's own tube (P.gbTp), rearmed at a dock for credits, for stations, outposts, works and capital ships.
-//  - The heavy cannon: 150 a hit every 8 s out to 1,150 m, at the same big targets only. It draws 40 energy and carries no rounds.
-//    It is a shell, so point defense can't stop it.
+//  - The heavy cannon: 150 a hit every 8 s out to 1,150 m. It draws 40 energy and carries no rounds. With a hostile station, outpost,
+//    works or capital targeted, ahead and in range, it leads that; otherwise it fires straight ahead (Matt, 23 Dec 2026: it "should
+//    fire even if I don't have a "valid target""), and hits whatever hostile it meets. Point defense can't stop a shell.
 //  - Two point-defense turrets work closed and open, on their own: a hostile missile, swarm or torpedo within 600 m, 2 shots a second
 //    each, one in four brings it down.
 //  - The server fires for its pilots: guns from their inputs, launchers and cannon from {t:'msl', k}, point defense by itself. Lasers
@@ -22,15 +23,38 @@ function gbShut(e,key,k){const D=GBX.k[key],o=D.shut&&D.shut.k!==k?(k==='m'?' Cl
 // where the barrels meet: at the hostile nearest the nose line, else 650 m ahead
 function gbMeet(e,o){qRot(e.q,0,0,1,_f);const fx=_f.x,fy=_f.y,fz=_f.z;let d=650,bs=1e9;for(const t of W.ents){if(t===e||t.type!=='ship'||!t.alive||!hostAt(e.side,e,t))continue;const dx=t.x-e.x,dy=t.y-e.y,dz=t.z-e.z,l=hyp(dx,dy,dz);if(l>1400||l<60)continue;const c=(dx*fx+dy*fy+dz*fz)/l;if(c<.97)continue;const s=l*(2-c);if(s<bs){bs=s;d=l}}
   o.x=e.x+fx*d;o.y=e.y+fy*d;o.z=e.z+fz*d;return o}
+// where barrel i of a set sends its round or beam: the meeting point, plus its own place in the formation. Barrels within GBL.near of
+// each other are one linked set and keep GBL.gap between them; sets further apart close in to GBL.cen of the middle
+const GBL={near:16,gap:4,cen:4,wid:9};
+SHOT_STY.gbl=[28,1.5];RFX2.mzL.gbl=9;
+function gbAim(e,key,A,m){const n=A.length,P=A.map(q=>gbPt(e,key,q,{x:0,y:0,z:0})),g=P.map((_,i)=>i),d=(a,b)=>hyp(a.x-b.x,a.y-b.y,a.z-b.z),mid=L=>{const c={x:0,y:0,z:0};for(const p of L){c.x+=p.x/L.length;c.y+=p.y/L.length;c.z+=p.z/L.length}return c};
+  for(let i=0;i<n;i++)for(let j=0;j<i;j++)if(g[i]!==g[j]&&d(P[i],P[j])<GBL.near){const a=g[i],b=g[j];for(let k=0;k<n;k++)if(g[k]===a)g[k]=b}
+  qRot(e.q,0,0,1,_f);const fx=_f.x,fy=_f.y,fz=_f.z,all=mid(P),flat=(a,c)=>{const x=a.x-c.x,y=a.y-c.y,z=a.z-c.z,t=x*fx+y*fy+z*fz;return{x:x-fx*t,y:y-fy*t,z:z-fz*t}},len=v=>hyp(v.x,v.y,v.z),S={};
+  for(let i=0;i<n;i++){const k=g[i];if(S[k])continue;const L=P.filter((_,j)=>g[j]===k),c=mid(L);let mn=1e9,mx=0;for(const a of L){mx=Math.max(mx,len(flat(a,c)));for(const b of L)if(a!==b)mn=Math.min(mn,Math.max(.5,len(flat(a,b))))}S[k]={c,o:flat(c,all),s:L.length>1?Math.min(GBL.gap/mn,GBL.wid/Math.max(mx,.5)):0}}
+  let far=0;for(const k in S)far=Math.max(far,len(S[k].o));const ck=far>GBL.cen?GBL.cen/far:1;
+  return P.map((p,i)=>{const G=S[g[i]],o=flat(p,G.c);return{p,x:m.x+G.o.x*ck+o.x*G.s,y:m.y+G.o.y*ck+o.y*G.s,z:m.z+G.o.z*ck+o.z*G.s}})}
 {const o=fire;fire=function(e){const key=e&&(e.isPlayer||e.rp)?gbOf(e):null;if(!key||!W)return o.apply(this,arguments);const M=gbGuns(e,key,'m');if(!M){gbShut(e,key,'m');return}
   const D=GBX.k[key],n0=W.shots.length,d=e.st.dmg,rof=e.st.rof;e.st.dmg=M.dps/rof*(d/8);try{o.apply(this,arguments)}finally{e.st.dmg=d}
-  if(W.shots.length!==n0+1)return;const b=W.shots.pop(),spd=e.st.shotSpd||SHOT_SPD;let A=M.A;if(D.sets&&A.length>1){e._gbS=(e._gbS||0)^1;const h=A.length/D.sets;A=A.slice(e._gbS*h,(e._gbS+1)*h)}
-  e._mf=undefined;gbMeet(e,_gga);for(const q of A){gbPt(e,key,q,_ggb);const dx=_gga.x-_ggb.x,dy=_gga.y-_ggb.y,dz=_gga.z-_ggb.z,l=hyp(dx,dy,dz)||1,c=Object.assign({},b,{x:_ggb.x,y:_ggb.y,z:_ggb.z,vx:e.vx+dx/l*spd,vy:e.vy+dy/l*spd,vz:e.vz+dz/l*spd,dmg:b.dmg/A.length});
-    if(D.acid){c.sty='spore';c.col=D.col}W.shots.push(c);if(!MUTE)cvgnFlash('pdg',c.x,c.y,c.z,dx/l,dy/l,dz/l,c.col)}}}
+  if(W.shots.length!==n0+1)return;const b=W.shots.pop(),spd=e.st.shotSpd||SHOT_SPD;let A=M.A;delete b.ot;delete b.ox;delete b.oy;delete b.oz;
+  // two linked sets (the Huckster's two fours) take turns, every barrel of a set together (Matt, 23 Dec 2026)
+  if(D.sets&&A.length>1){e._gbS=(e._gbS||0)^1;const h=A.length/D.sets;A=A.slice(e._gbS*h,(e._gbS+1)*h)}
+  e._mf=undefined;for(const q of gbAim(e,key,A,gbMeet(e,_gga))){const p=q.p,dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,l=hyp(dx,dy,dz)||1,c=Object.assign({},b,{x:p.x,y:p.y,z:p.z,vx:e.vx+dx/l*spd,vy:e.vy+dy/l*spd,vz:e.vz+dz/l*spd,dmg:b.dmg/A.length,sty:'gbl'});
+    if(D.acid){c.sty='spore';c.col=D.col}W.shots.push(c);if(!MUTE)gbLk('gbM',{x:p.x,y:p.y,z:p.z,dx:dx/l,dy:dy/l,dz:dz/l,c:rgb(c.col),t:W.t,T:.07})}}}
 {const o=fireLaser;fireLaser=function(e){const key=e&&(e.isPlayer||e.rp)?gbOf(e):null;if(!key||!W)return o.apply(this,arguments);const M=gbGuns(e,key,'l');if(!M){gbShut(e,key,'l');return}
   const n0=W.beams.length,d=e.st.dmg;e.st.dmg=2*M.dps/LASER_ROF*(d/8);try{o.apply(this,arguments)}finally{e.st.dmg=d}
   if(W.beams.length!==n0+1)return;const b=W.beams.pop();gbBeams(e,key,M.A,b.x,b.y,b.z,b.col);if(NET.host)cvgnEv(['gl',cvgnId(e),r1(b.x),r1(b.y),r1(b.z),b.col])}}
-function gbBeams(e,key,A,x,y,z,col){for(const q of A){gbPt(e,key,q,_ggb);W.beams.push({src:e,o:{x:_ggb.x,y:_ggb.y,z:_ggb.z},x,y,z,ttl:.11,col,_n:1})}}
+// ---- the linked guns' own look: a thin beam a barrel, drawn here because the game's single beam (7 m wide) would swallow a twin
+function gbLk(k,v){const L=W[k]||(W[k]=[]);if(L.length>=80)L.shift();L.push(v)}
+function gbBeams(e,key,A,x,y,z,col){if(MUTE)return;const c=rgb(col);for(const q of gbAim(e,key,A,{x,y,z}))gbLk('gbB',{e,ox:q.p.x-e.x,oy:q.p.y-e.y,oz:q.p.z-e.z,x:q.x,y:q.y,z:q.z,c,t:W.t,T:.12})}
+function gbLkDraw(){if(!W||!G)return;const B=W.gbB,M=W.gbM,t=W.t;if(!(B&&B.length||M&&M.length))return;for(const L of[B,M])if(L)for(let i=L.length-1;i>=0;i--)if(!(t-L[i].t>=0&&t-L[i].t<L[i].T))L.splice(i,1);
+  G.enable(G.DEPTH_TEST);G.depthFunc(G.LEQUAL);G.depthMask(false);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);const WH=[1,1,1];
+  // the beam leaves the muzzle where the ship is now, so it never trails behind a fast one
+  for(const b of B||[]){const e=b.e;if(!e.alive||e.isPlayer&&(S.player.docked||W.dead))continue;const a=1-(t-b.t)/b.T*.75,ox=e.x+b.ox,oy=e.y+b.oy,oz=e.z+b.oz;
+    capsule(ox,oy,oz,b.x,b.y,b.z,2,b.c,.3*a);capsule(ox,oy,oz,b.x,b.y,b.z,.95,b.c,.9*a);capsule(ox,oy,oz,b.x,b.y,b.z,.32,WH,.95*a);
+    sprite(ox,oy,oz,3.2,b.c,.9*a);sprite(ox,oy,oz,1.3,WH,.8*a);sprite(b.x,b.y,b.z,4.5,b.c,.8*a);sprite(b.x,b.y,b.z,1.6,WH,.9*a)}
+  for(const f of M||[]){const a=1-(t-f.t)/f.T,L=4+7*a;sprite(f.x,f.y,f.z,3.6,mixC(f.c,WH,.5),a);capsule(f.x,f.y,f.z,f.x+f.dx*L,f.y+f.dy*L,f.z+f.dz*L,1.3*a,[1,.72,.36],.85*a);capsule(f.x,f.y,f.z,f.x+f.dx*L*.6,f.y+f.dy*L*.6,f.z+f.dz*L*.6,.5*a,WH,.9*a)}
+  flushBB();G.disable(G.BLEND);G.depthMask(true)}
+{const o=draw3D;draw3D=function(){const r=o.apply(this,arguments);try{gbLkDraw()}catch(e){gbErr(e)}return r}}
 
 // ---- key 2: missiles, swarm pods, torpedoes, the heavy cannon
 function gbD(P){return P?gbSpec(P.cls):null}
@@ -50,17 +74,18 @@ function gbTorp(){const P=S.player,p=W.player,L=W.lock;if(!(gbTpLeft(P)>0)){flas
   if(!L.locked||!L.ref){flash(lockable(W.tgt)?'No lock yet. Keep the target inside the lock ring.':'Target a hostile station, outpost, works or capital ship first.',true);return}
   if(!btBig(L.ref)){flash(`Torpedoes are for stations, outposts, works and capital ships. ${kb('las')} cycles to missiles for ships.`,true);return}
   if(W.mslCd>0)return;W.mslCd=1.2;P.gbTp--;if(NET.cl){netSend({t:'msl',tg:netTid(L.ref),k:'gbt'});SFX.missile(1,true)}else launchMissile(p,L.ref,P.tiers.weapon,'torpedo',0,true);flash(`Torpedo away. ${P.gbTp} left.`)}
-function gbCanOk(e,T){if(!T||!btBig(T))return'Target a hostile station, outpost, works or capital ship: the cannon is for those.';const R=T.type==='ship'?T.st.radius:T.type==='works'?60:180,d=d3(e,T);if(d-R>GBG.can.rng)return`Out of range: the cannon reaches ${fmt(GBG.can.rng)} m.`;
-  qRot(e.q,0,0,1,_f);if(((T.x-e.x)*_f.x+(T.y-e.y)*_f.y+(T.z-e.z)*_f.z)/(d||1)<.86)return'Turn toward the target: the cannon fires ahead.';return null}
-function gbCannon(){const p=W.player,T=lockable(W.tgt),why=gbCanOk(p,T);if(p.gbHcd>0){flash(`Heavy cannon reloading: ${Math.ceil(p.gbHcd)} s.`);return}if(why){flash(why,true);return}
+// the big hostile the cannon leads: the target if it is one, ahead and in reach; else null, and the shell goes straight ahead
+function gbCanAt(e,T){if(!T||!btBig(T))return null;const R=T.type==='ship'?T.st.radius:T.type==='works'?60:180,d=d3(e,T);if(d-R>GBG.can.rng)return null;
+  qRot(e.q,0,0,1,_f);return((T.x-e.x)*_f.x+(T.y-e.y)*_f.y+(T.z-e.z)*_f.z)/(d||1)<.86?null:T}
+function gbCannon(){const p=W.player,T=gbCanAt(p,lockable(W.tgt));if(p.gbHcd>0){flash(`Heavy cannon reloading: ${Math.ceil(p.gbHcd)} s.`);return}
   if(p.energy<GBG.can.e){flash(`The cannon needs ${GBG.can.e} energy.`,true);return}p.gbHcd=GBG.can.cd;p.energy-=GBG.can.e;if(NET.cl)netSend({t:'msl',tg:netTid(T),k:'gbh'});else gbShell(p,T)}
-function gbShell(e,T){const key=gbOf(e),D=GBX.k[key],h=GBM_IDX[key].g.h[0];gbPt(e,key,h,_ggb);const f={x:_ggb.x,y:_ggb.y,z:_ggb.z,vx:0,vy:0,vz:0},lp=T.type==='ship'?leadPoint(f,T,BATT.spd):T,dx=lp.x-f.x,dy=lp.y-f.y,dz=lp.z-f.z,l=hyp(dx,dy,dz)||1;
+function gbShell(e,T){const key=gbOf(e),D=GBX.k[key],h=GBM_IDX[key].g.h[0];gbPt(e,key,h,_ggb);const f={x:_ggb.x,y:_ggb.y,z:_ggb.z,vx:0,vy:0,vz:0},lp=!T?(qRot(e.q,0,0,1,_f),{x:e.x+_f.x*GBG.can.rng,y:e.y+_f.y*GBG.can.rng,z:e.z+_f.z*GBG.can.rng}):T.type==='ship'?leadPoint(f,T,BATT.spd):T,dx=lp.x-f.x,dy=lp.y-f.y,dz=lp.z-f.z,l=hyp(dx,dy,dz)||1;
   const b={x:f.x,y:f.y,z:f.z,vx:dx/l*BATT.spd,vy:dy/l*BATT.spd,vz:dz/l*BATT.spd,dmg:GBG.can.dmg*(e.st.dmg/8),side:e.side,src:e,ttl:(GBG.can.rng+350)/BATT.spd,col:D.acid?D.col:e.isPlayer?FAC(S.player.faction).col:sideCol(e.side),sty:'capital',cap:true,mg:1,tur:1};
   W.shots.push(b);cvgnTagShot(e,9,'mbc',b,false);return b}
 {const o=hMissile;hMissile=function(pid,m){const P=S.pilots[pid],D=gbD(P),e=MP.rp[pid];if(!D){if(m&&(m.k==='gbt'||m.k==='gbh'))return;return o.apply(this,arguments)}if(!e||!m||!gbReady(e)||e.landed)return;
-  if(m.k==='gbt'||m.k==='gbh'){inW(worldOf(e),()=>{const T=resolveTgt(String(m.tg));if(!T||T===e||!btBig(T))return;
-      if(m.k==='gbt'){if(!(gbTpLeft(P)>0))return;P.gbTp--;runAs(pid,()=>launchMissile(e,T,P.tiers.weapon,'torpedo',0,true))}
-      else{if(!D.cannon||e.gbHcd>.4||d3(e,T)>GBG.can.rng+500)return;e.gbHcd=GBG.can.cd;e.energy=Math.max(0,e.energy-GBG.can.e);gbShell(e,T)}});return}
+  if(m.k==='gbt'||m.k==='gbh'){inW(worldOf(e),()=>{const T=m.tg?resolveTgt(String(m.tg)):null;
+      if(m.k==='gbt'){if(!T||T===e||!btBig(T)||!(gbTpLeft(P)>0))return;P.gbTp--;runAs(pid,()=>launchMissile(e,T,P.tiers.weapon,'torpedo',0,true))}
+      else{if(!D.cannon||e.gbHcd>.4)return;e.gbHcd=GBG.can.cd;e.energy=Math.max(0,e.energy-GBG.can.e);gbShell(e,T===e?null:gbCanAt(e,T))}});return}
   return o.apply(this,arguments)}}
 // rearming at a dock, for credits, as every payload
 {const o=rearmQuote;rearmQuote=function(P){const q=o.apply(this,arguments),D=gbD(P);if(D&&D.torp){const n=D.torp-gbTpLeft(P);q.gtp=n;q.n+=n;q.cr.gtp=n*LOAD.torpCr;q.tot+=q.cr.gtp}return q}}

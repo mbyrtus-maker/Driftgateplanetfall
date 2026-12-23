@@ -11191,7 +11191,7 @@ Matt: "ok perfect. Merge it all into game. No Ai Pilots yet and no maker parts f
 - **Battle formation:** K opens it in 3 s and closes it in 2 s. Open: x0.76 speed, x1.2 target size, no afterburner; docking, landing
   and jumping close it. The Caltrop's shield recharges half again as fast while open. Closed, the Windlass's, Lariat's and Jackdaw's
   front machine guns and the Huckster's nose lasers fire at half strength; the Caltrop and Thistle have only their point defense.
-- **Heavy cannon:** 150 a hit, every 8 s, 1,150 m, 40 energy, at stations, outposts, works and capitals only. Point defense can't stop it.
+- **Heavy cannon:** 150 a hit, every 8 s, 1,150 m, 40 energy, at stations, outposts, works and capitals only (*superseded 23 Dec 2026: it fires at anything, see "Gunboats: linked guns side by side"*). Point defense can't stop it.
 - **Point defense:** two turrets, open or closed, 600 m, 2 shots a second each, one in four stops a missile, swarm or torpedo.
 - **The Huckster closed** is sent to every other pilot as a Medium Hauler; it turns into the gunboat as it starts to open.
 - **Damage on the server:** its 30 ticks a second hold every ship's machine guns to about 91% and lasers to about 76% of the figures
@@ -11343,6 +11343,18 @@ Matt: "These will be built by AI and utilized by AI as well I hope?" They weren'
 - **Balance** (40 galaxies, 12 h, as above; the 80 without the ships in use are the two samples in the section before this): mean peak systems Varkesh 19.2 ± 0.6 (20.9), Halcyon 16.9 ± 0.5 (17.8), Ostrova 16.7 ± 0.7 (16.3), Brood 13.8 ± 0.2 (12.5). The Brood peaks about one system higher; the powers are no further apart. Nothing tuned.
 - Independent pilots don't fly these ships, and the Unbound and the Brood have none (by design).
 - Tests: `tools/tests/persist_ecslip.py` (new, gives the powers nothing), `persist_mbarge.py` PART 3 (failed one run in eight: the crew barge had not parked; cause not traced). `persist_overseer.py` had been stopped at the start page by the no-solo rule since 20 Dec; it launches again, and three of its checks are out of date with later rules (brand parts, pressed claims, the flip contract), failing the same without this change; a fourth, the plate order, passes or fails by galaxy.
+
+### Gunboats: linked guns side by side, and a free-firing cannon (Matt, 23 Dec 2026; persistent galaxy only)
+- **Linked guns** (Matt: "some new visuals are needed, dual lasers, quad lasers, twin and quad machine guns close together firing simultaneously"): a twin's or quad's rounds and beams used to be drawn as wide as a single gun's and to meet in one point, so they read as one. Now each barrel has a thinner round or beam of its own, and barrels of one set (within 16 m of each other) fly side by side, about 4 m apart, all the way in; sets on opposite wings close in to a tight formation round the aim point (`gbAim`, `gbLkDraw` in `src/persist/1979_gbguns.js`). Other pilots see the same.
+- **The Huckster has two sets of four that take turns**, every barrel of a set together; it is not eight linked guns (Matt: "Its two four linked so the every other was correct").
+- **Damage is unchanged** and set per ship, not per barrel. One plain gun at grade 1 on a gunboat's hull would do 44/s (machine gun) or 40/s (laser): the Huckster's guns are 3.2 and 2.1 times that, the Caltrop's 2.2 and 2.1, the Windlass's 2.1 and 1.5, the Lariat's 2.2 and 2.5, the Jackdaw's 2.3 and 2.1.
+- **Heavy cannon** (Matt: "should fire even if I don't have a "valid target""): it always fires when open, loaded and with 40 energy. It still leads a hostile station, outpost, works or capital that is targeted, ahead and within 1,150 m; otherwise the shell goes straight ahead and does its 150 to whatever hostile it meets, a fighter included. This replaces "at the same big targets only".
+
+### The gunboats' battle formation sound, second pass: a low servo motor (Matt, 23 Dec 2026; persistent galaxy only)
+Matt: "The sound for the gunboats is close. Make it more" like an X-wing's wings locking (he linked a clip), "but make it a lower tone." The clip itself could not be opened from the build machine, so this follows what is generally known of that sound. The same evening he pointed to a second clip, a B-wing's wings deploying ("More along this sound"); that one is still to be matched. Made from scratch in `src/persist/1976_gbform.js` (`gbsMake`); no film audio is used.
+- **Motor first:** two detuned low motor notes through a filter that opens with the pitch. Opening kicks up to about 118 Hz, holds and runs down to about 58; closing winds up from 46 to about 112 and lets go. The ratchet, which led the first version, is now a trace.
+- **Over and under it:** a soft gear whine six times the motor's note, a breath of hydraulics, and a knock as the wings let go and take up.
+- **The latch** is a deeper knock (44 and 78 Hz) with a short bolt after it. Each ship's own pitch, the volumes and the 1.5 ms a frame are unchanged.
 
 ### A ship's own magazine, and the gunboats' winding sound (Matt, 23 Dec 2026; persistent galaxy only)
 - **"in battle formation my other guns aren't firing just the nose guns" (the Huckster):** machine gun rounds were counted on the
