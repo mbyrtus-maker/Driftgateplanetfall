@@ -11224,3 +11224,19 @@ Matt: "Beacons should stay flipped a lot longer on the persistent server the res
 - **Screens:** the map panel shows what a flip pays in each system and times over an hour in hours; the map's marker pulses only in a beacon's last 10 minutes; a risky beacon mission says so on the board.
 - **Measured** (strategic-only galaxies, no pilots): median life of a beacon outside its power's space 20 minutes with the longer life alone, 81 minutes as built (a quarter past 3 h 19 min; 3 galaxies of 8 h). Beacons held 46 of 46 (was 30). Missions posted as often. No war check was run, so the effect on faction balance is not known.
 - `src/persist/1991_bcnpay.js`; tests `tools/tests/persist_bcnpay.py` (through the galaxy server) and `persist_beaconflip.py`. No storyline step: a balance change, not a feature.
+### War check after the economy and beacon changes (22 Dec 2026; persistent test copy only)
+63 galaxies, strategic-only, neutral leaders, the player an idle contractor, each run to its first Ascendancy or 48 h. "Now" is `main` at `36e93ea6` (colony taper, gas rigs, 20 t trader lots, longer beacons); "before" is the build without those (`1985_colbalance.js` and `1988_tradelot.js` left out, before PR 358). No player bases, so the trader lots and the base miners' fix are not tested.
+
+| First to Ascendancy | Before (32) | Now (31) |
+|---|---|---|
+| Varkesh | 5 (16%) | 9 (29%) |
+| Halcyon | 1 (3%) | 5 (16%) |
+| Ostrova | 2 (6%) | 1 (3%) |
+| Brood | 0 | 0 |
+| None by 48 h | 24 (75%) | 16 (52%) |
+
+- **More galaxies reach Ascendancy** (15 of 31 against 8 of 32), which could be chance (p 0.07). First at a median of 28 h now, 31 h before. Second place then held a median of 5 systems in both.
+- **Varkesh lead in both sets** (14 of the 23 Ascendancies): not caused by these changes, cause not traced.
+- Average systems at hour 24, before and now: Halcyon 8.5, 11.6; Varkesh 14.3, 15.4; Ostrova 11.1, 9.3; Brood 5.6, 4.9.
+- At hour 24 the powers' treasuries average 2.0M cr (3.4M before) and their colonies 933,000 people (737,000). The lowest treasury after hour 24 was 248,000 cr.
+- Nothing was changed on the strength of this.
