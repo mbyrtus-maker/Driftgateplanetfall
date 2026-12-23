@@ -54,7 +54,7 @@ async def body(K):
   # ---- the Huckster's disguise
   await setcls('gbhuckster')
   pup="(()=>{const e=W.pup&&W.pup.p_clipid1;return JSON.stringify(e?{cls:e.cls,dis:!!e.gbDis,o:!!e.gbo,k:e.gbk||0}:null)})()"
-  v=json.loads(await until(G2,pup,lambda v:'"dis":true' in v))
+  v=json.loads(await until(G2,pup,lambda v:'"dis":true' in v and '"freighter"' in v))
   chk('closed, the other pilot has a Medium Hauler',v and v['cls']=='freighter' and v['dis'],v)
   await G2("(()=>{W.tgt={kind:'ship',ref:W.pup.p_clipid1};return 1})()");await K.wait(1200)
   t=await G2("$('hud')?$('hud').textContent:document.body.innerText");chk('nothing on the other pilot\'s HUD names the Huckster','huckster' not in t.lower() and 'gunboat' not in t.lower(),[t[max(0,t.lower().find('gunboat')-80):][:160]])
@@ -70,7 +70,7 @@ async def body(K):
   await Hh("(()=>{const P=%s;runAs('clipid1',()=>{devHull('corvette')});return 1})()"%HP);await K.wait(3000)
   z=await Hh(HP+".ammo");await Hh("runAs('clipid1',()=>devHull('gbhuckster'))");await K.wait(3000)
   chk('from a corvette (%s rounds), the Huckster has a full magazine'%z,z==0 and await G("S.player.ammo")==1200,[z,await G("S.player.ammo")])
-  await openup();await G("(()=>{window.__f={};const c=(k,n,a)=>{if(a>n)__f[k+(a-n)]=(__f[k+(a-n)]||0)+1};const o=fire,l=fireLaser;fire=function(e){const n=W.shots.length,r=o.apply(this,arguments);if(e===W.player)c('mg',n,W.shots.length);return r};fireLaser=function(e){const n=W.beams.length,r=l.apply(this,arguments);if(e===W.player)c('las',n,W.beams.length);return r};return 1})()")
+  await openup();await G("(()=>{window.__f={};const c=(k,n,a)=>{if(a>n)__f[k+(a-n)]=(__f[k+(a-n)]||0)+1};const o=fire,l=fireLaser;fire=function(e){const n=W.shots.length,r=o.apply(this,arguments);if(e===W.player)c('mg',n,W.shots.length);return r};fireLaser=function(e){const N=()=>(W.gbB||[]).length;W.gbB=[];const r=l.apply(this,arguments);if(e===W.player)c('las',0,N());return r};return 1})()")
   got=[]
   for i in range(2):
     await G("(()=>{__f={};return 1})()");await K.C.bring_to_front();await K.C.keyboard.down('Space');await K.wait(2000);await K.C.keyboard.up('Space');got.append(await G("Object.keys(__f).join()"));await key('Digit1');await K.wait(1500)
@@ -101,8 +101,11 @@ async def body(K):
   tp=await Hh(HP+".gbTp");chk('a torpedo left the tube',tp==3,tp)
   await Hh("(()=>{const e=%s;inW(worldOf(e),()=>{W.missiles.length=0});__h={};return 1})()"%RP)
   await Hh('__put(700,true)');await K.wait(2800)
-  r=await G("(()=>{const T=W.ents.find(e=>e.type==='ship'&&btBig(e)&&hostile('player',e.side));return T?gbCanOk(W.player,{...T,role:'raider',cls:'mite',tok:null}):'no target'})()");chk('the cannon refuses small ships',r and 'hostile station' in r,r)
   r=await G(aim%('','gbcan'));await K.wait(3500);h=json.loads(await Hh("JSON.stringify(__h)"));chk('the heavy cannon hits a capital ship for about 150',any(abs(v-150)<25 for v in h.values()),[r,h])
+  # with nothing targeted it fires straight ahead, on the server too, and hits a hostile fighter in the way (Matt, 23 Dec 2026)
+  await Hh('__put(700)');await Hh("(()=>{%s.gbHcd=0;return 1})()"%RP);await G("(()=>{W.player.gbHcd=0;return 1})()");await K.wait(1200)
+  r=await G("(()=>{W.tgt=null;W.lock={locked:false,ref:null,p:0};S.player.msel='gbcan';flashMsg=null;fireMissile();return JSON.stringify([W.player.gbHcd,flashMsg&&flashMsg.m])})()");await K.wait(3000)
+  h=json.loads(await Hh("JSON.stringify(__h)"));chk('with no target the cannon fires straight ahead and hits what is there',json.loads(r)[0]>7 and any(abs(v-150)<25 for v in h.values()),[r,h])
   # ---- point defense, closed too
   await openup(False);await Hh('__put(700)')
   n=0
