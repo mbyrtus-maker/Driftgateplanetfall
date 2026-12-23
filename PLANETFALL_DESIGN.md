@@ -11351,6 +11351,12 @@ Matt sent the recording (a B-wing's wings deploying, 60.9 to 68.6 s of `B-Wing.w
 - **Mine:** the same tones, beats and rumble at 0.82 of the pitch (Matt asked for a lower tone), and each ship's own pitch on top (the Huckster 0.92 of that). Opening spins up fast and runs down long; closing winds up long and stops short (Matt: "unwinding or winding if going back"). The latch's knock ends both.
 - **Match:** the share of loudness in each of eight bands is within 5 dB of the clip's (within 2 dB in the loud ones), and the surge is as deep (0.31 against 0.30).
 
+### Swarm pods stay as they are (Matt, 23 Dec 2026)
+Matt: "I was killed by unbound my huckster's swarm missiles seemed to do 0 damage". On the galaxy server the pods launch and all eight
+micro-missiles hit, for 8.4 each (67 a pod, `SWARM_K` .35) against 160 for a pilot's missile (`LOAD.mslK`), and an Unbound ship's shields
+refill between volleys. His own fight was not seen. Pods refill together 30 s after the first is fired, on both guest and server.
+Offered 160 a pod for gunboats only, or for every ship; Matt chose "Leave it as it is". Nothing changed in the game.
+
 ### Gunboats: linked guns side by side, and a free-firing cannon (Matt, 23 Dec 2026; persistent galaxy only)
 - **Linked guns** (Matt: "some new visuals are needed, dual lasers, quad lasers, twin and quad machine guns close together firing simultaneously"): a twin's or quad's rounds and beams used to be drawn as wide as a single gun's and to meet in one point, so they read as one. Now each barrel has a thinner round or beam of its own, and barrels of one set (within 16 m of each other) fly side by side, about 4 m apart, all the way in; sets on opposite wings close in to a tight formation round the aim point (`gbAim`, `gbLkDraw` in `src/persist/1979_gbguns.js`). Other pilots see the same.
 - **The Huckster has two sets of four that take turns**, every barrel of a set together; it is not eight linked guns (Matt: "Its two four linked so the every other was correct").
