@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transforming battle ships</title>
+<meta name="claude:search" content="Interactive 3D viewer of six gunboat designs, one per faction, that open into a battle formation: Halcyon Caltrop, Varkesh Windlass, Ostrova Lariat, Unbound Jackdaw, Freeport Huckster and the Brood Thistle. Drag to turn a ship, press Battle formation to watch its parts open, or scrub the change with a slider. Dark space scene with short notes on what moves.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17131a;--band:#241c26;--ink:#f1eae6;--dim:#bfb0b2;--hot:#e8795a;--line:#4a3b48}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed",Saira,sans-serif;line-height:1.05;margin:0}
+.stage{position:relative;height:min(76vh,760px);min-height:400px;background:#17131a}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
+.top{position:absolute;left:max(16px,calc(50% - 604px));right:16px;top:18px;pointer-events:none}
+h1{font-size:clamp(32px,5vw,50px)}.top p{margin:4px 0 0;color:var(--dim)}
+#load{position:absolute;inset:auto 0 50% 0;text-align:center;color:var(--dim)}
+.bar{background:var(--band);padding:14px max(16px,calc(50% - 604px));display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+button{font:600 16px Saira,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:3px;background:#3a2e3b;color:var(--ink);cursor:pointer}
+button:hover{background:#4a3b4a}button[aria-pressed=true]{background:var(--ink);color:#17131a}
+#go{background:var(--hot);color:#1b0f0c;min-width:190px}#go:hover{background:#f29274}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.set{display:flex;gap:6px;flex-wrap:wrap}.slide{flex:1 1 240px;display:flex;gap:10px;align-items:center;font-size:14px;color:var(--dim)}
+input[type=range]{flex:1;height:44px;accent-color:var(--hot)}
+main{max-width:1240px;margin:auto;padding:44px 16px 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:44px}
+h2{font-size:36px}.cls{color:var(--hot);font-weight:600;margin:2px 0 14px}
+h3{font-size:22px;margin:22px 0 6px}ol{margin:0;padding-left:1.3em}li{margin:5px 0}p{margin:0 0 10px;max-width:66ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}.two div{background:var(--band);padding:14px 16px;border-radius:3px}.two b{display:block}
+footer{background:var(--band);color:var(--dim);padding:18px max(16px,calc(50% - 604px));font-size:14px}
+</style></head><body>
+<section class="stage"><canvas id="c" aria-label="3D view of the ship; drag to turn it"></canvas>
+<div class="top"><h1 id="nm">Caltrop</h1><p id="sub">Halcyon gunboat, cruise form</p></div><div id="load">Loading the ships…</div></section>
+<div class="bar"><div class="set" id="ships"></div><button id="go">Battle formation</button>
+<label class="slide">Closed<input id="t" type="range" min="0" max="1000" value="0" aria-label="How far open">Open</label>
+<button id="spin" aria-pressed="true">Turntable</button></div>
+<main>
+<article><h2>Caltrop</h2><p class="cls">Halcyon gunboat</p>
+<p>Closed, it is a deep-chested, needle-nosed bird with three engines. Open, it is four forward-pointing blades round a twin machine gun.</p>
+<h3>What moves</h3><ol><li>Each wing is two thin wings lying face to face. They split 31° up and down.</li><li>The swept wingtips swing 146° forward like switchblades. A laser runs out of each, and the four fire as one.</li><li>The nose parts in two and a twin machine gun slides out.</li><li>A launcher slides out of each side between the wings, with a torpedo, two missiles and two swarm pods.</li><li>A shield emitter rises from the back and three cooling feathers flare round the main drive.</li></ol>
+<p>A small point-defense gun sits on its back and another under its belly. Both work closed and open.</p><div class="two"><div><b>Cruise</b>Fastest gunboat. Main guns folded away.</div><div><b>Battle</b>Four linked lasers, a twin machine gun, missiles and two torpedoes.</div></div></article>
+<article><h2>Windlass</h2><p class="cls">Varkesh gunboat</p>
+<p>Closed, it is a wide slab of armour. Open, it is a tall gun tower turning about a cockpit that never tilts.</p>
+<h3>What moves</h3><ol><li>The whole hull rolls a quarter turn on a bolted collar. The pilot stays level.</li><li>Armoured bay doors swing open and become four wings, baring four torpedoes, four missiles, two swarm pods and the heat sinks.</li><li>An outer slab with a light laser runs out of each wing. The four fire as one.</li><li>Two gun pods run out on masts: the heavy cannon high, two machine guns low.</li></ol>
+<p>A small point-defense gun sits on its back and another under its belly. Both work closed and open.</p><div class="two"><div><b>Cruise</b>Doors shut, thickest armour. Of the main guns, only the two nose machine guns can fire.</div><div><b>Battle</b>Every gun and the torpedoes. Slow to turn, a tall target.</div></div></article>
+<article><h2>Lariat</h2><p class="cls">Ostrova gunboat</p>
+<p>Closed, it is a heavy faceted gem lying flat inside a massive reactor halo. Open, the halo stands upright and the ship hangs in the middle.</p>
+<h3>What moves</h3><ol><li>The halo tips 90° on crystal nodes until it stands round the ship, open at the bottom.</li><li>Four linked lasers folded along it swing out to point ahead.</li><li>The spire runs forward through the halo and its sensor mast extends.</li><li>Two launchers drop from the belly, each with a torpedo, two missiles and a swarm pod.</li><li>Crystal shards lift from the back to vent the reactor.</li></ol>
+<p>A small point-defense gun sits on its back and another under its belly. Both work closed and open.</p><div class="two"><div><b>Cruise</b>Flat and hard to hit head on. Of the main guns, only the three linked machine guns up front can fire.</div><div><b>Battle</b>The ring lasers, the machine guns, missiles, torpedoes and a high-capacity shield.</div></div></article>
+<article><h2>Huckster</h2><p class="cls">Freeport gunboat</p>
+<p>Closed, it is a smooth little pod hauler nobody looks at twice. Open, none of those pods held cargo: its 90 t hold is in the hull.</p>
+<h3>What moves</h3><ol><li>The front pods slide out on booms and gape open on two sets of four linked machine guns.</li><li>The rear pods ride up over the shoulders, and their doors open on three torpedoes, four missiles and three swarm pods each.</li><li>The crane on its back rises and turns out to be the heavy cannon.</li><li>Two small twin lasers are set in the nose and never move.</li></ol>
+<p>A small point-defense gun sits on its back and another under its belly. Both work closed and open.</p><div class="two"><div><b>Cruise</b>Reads as a cargo ship to every other pilot. Of the main guns, only the nose lasers can fire.</div><div><b>Battle</b>The most firepower of any gunboat, and the slowest. It reads as a gunboat.</div></div></article>
+<article><h2>Thistle</h2><p class="cls">Brood gunboat</p>
+<p>Closed, it is a thorned seed pod of dark chitin. Open, it is a flower with teeth.</p>
+<h3>What moves</h3><ol><li>Three chitin petals fold back off the head and their tips curl over.</li><li>The insides are bared: flesh, glowing veins and rows of teeth.</li><li>The head comes out with its eyes and glowing maw, and two hooked jaws spread. A heavy acid cannon pushes out through the maw.</li><li>Four missiles lie along its neck.</li><li>A spitter on each petal turns until it points ahead.</li></ol>
+<p>A small point-defense gun sits on its back and another under its belly. Both work closed and open.</p><div class="two"><div><b>Drifting</b>Armoured all round. Only its two small point-defense spitters work.</div><div><b>Hunting</b>Three spitters, the heavy acid cannon and missiles. The most hull, and no shield.</div></div></article>
+<article><h2>Jackdaw</h2><p class="cls">Unbound gunboat</p>
+<p>The Unbound build nothing of their own. This one is pieces of four stolen gunboats welded into one, each still in its first owner's faded paint.</p>
+<h3>What was stolen</h3><ol><li>The hull and four engines are a Huckster's. So is the missile pod under the belly, whose doors open on three torpedoes, four missiles and three swarm pods.</li><li>The armoured cockpit and its two machine guns are a Windlass's. So is the heavy cannon, which rises on a mast.</li><li>The right wings are a Caltrop's. They split and swing their laser blades forward.</li><li>On the left is half a Lariat's halo, snapped off at both ends. It tips upright with two ring lasers.</li></ol>
+<p>A small point-defense gun sits on its back and another under its chin. Both work closed and open.</p><div class="two"><div><b>Cruise</b>Of the main guns, only the two machine guns can fire.</div><div><b>Battle</b>Four mismatched lasers, two machine guns, the heavy cannon, missiles and torpedoes.</div></div></article>
+</main>
+<footer>Concept models, not in the game yet. The cruise and battle handling is a proposal.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),T3=window.THREE;
+const cv=$('c'),R=new T3.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
+R.outputEncoding=T3.sRGBEncoding;R.toneMapping=T3.ACESFilmicToneMapping;R.toneMappingExposure=.86;R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFSoftShadowMap;
+const scene=new T3.Scene(),cam=new T3.PerspectiveCamera(30,1,.1,100);
+// backdrop: a dusk nebula and stars, also the light the plating reflects
+function sky(w,h,stars){const k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d'),r=(s=>()=>(s=s*16807%2147483647)/2147483647)(77);
+ const l=g.createLinearGradient(0,0,0,h);[[0,'#08070b'],[.4,'#120d15'],[.53,'#2c1b24'],[.6,'#1c1219'],[1,'#09070b']].forEach(a=>l.addColorStop(...a));g.fillStyle=l;g.fillRect(0,0,w,h);
+ for(let i=0;i<70;i++){const x=r()*w,y=h*(.35+.35*r()),q=h*(.08+.22*r()),c=g.createRadialGradient(x,y,0,x,y,q);const u=r()>.45?'214,104,82':'92,116,140';c.addColorStop(0,`rgba(${u},${.03+.05*r()})`);c.addColorStop(1,`rgba(${u},0)`);for(const o of[-w,0,w]){g.setTransform(1,0,0,1,o,0);g.fillStyle=c;g.fillRect(x-q,y-q,2*q,2*q)}g.setTransform(1,0,0,1,0,0)}
+ if(stars)for(let i=0;i<2600;i++){const a=r();g.fillStyle=`rgba(255,${236+18*r()|0},${220+30*r()|0},${.15+.75*a*a*a})`;const q=.9+1.6*a*a;g.fillRect(r()*w,r()*h,q,q)}
+ const t=new T3.CanvasTexture(k);t.encoding=T3.sRGBEncoding;t.mapping=T3.EquirectangularReflectionMapping;return t}
+const dome=new T3.Mesh(new T3.SphereGeometry(40,40,24),new T3.MeshBasicMaterial({map:sky(4096,2048,true),side:T3.BackSide,toneMapped:false}));scene.add(dome);
+{const e=new T3.Scene();e.add(new T3.Mesh(new T3.SphereGeometry(10,24,16),new T3.MeshBasicMaterial({map:sky(512,256,false),side:T3.BackSide})));
+ const lamp=(x,y,z,w,h,c,i)=>{const m=new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({color:new T3.Color(c).multiplyScalar(i),side:T3.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};
+ lamp(4,7,3,6,4,'#fff1e2',7);lamp(-7,2,-2,2,7,'#9fc0e8',5);lamp(0,-7,0,8,8,'#6b4a50',1);
+ scene.environment=new T3.PMREMGenerator(R).fromScene(e,.03).texture}
+const key=new T3.DirectionalLight('#fff0dd',2.0);key.position.set(3.4,5,3.6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-2.2,right:2.2,top:2.2,bottom:-2.2,near:1,far:14});key.shadow.bias=-.0004;key.shadow.normalBias=.008;scene.add(key);
+const rim=new T3.DirectionalLight('#8fb4e6',1.3);rim.position.set(-4,1.5,-4);scene.add(rim);scene.add(new T3.HemisphereLight('#c9c2cc','#5a3f42',.35));
+// plating: thin seams and a slight shade change from plate to plate, in each part's own space
+function plates(m){m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vO;varying vec3 vN0;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;vN0=normal;');
+ s.fragmentShader='varying vec3 vO;varying vec3 vN0;\nfloat h1(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ {vec3 a=abs(vN0);vec2 u=a.y>=a.x&&a.y>=a.z?vO.xz:(a.x>=a.z?vO.zy:vO.xy);u=u*vec2(7.,5.);float r=floor(u.y);u.x+=h1(vec2(r,3.))*.9;vec2 c=floor(u),f=fract(u);
+ vec2 w=fwidth(u)*.8+.012;float e=min(smoothstep(0.,w.x,min(f.x,1.-f.x)),smoothstep(0.,w.y,min(f.y,1.-f.y)));float fade=1.-smoothstep(.1,.45,max(w.x,w.y));
+ diffuseColor.rgb*=mix(1.,(.93+.12*h1(c))*mix(.72,1.,e),fade);}`)};return m}
+const hull=plates(new T3.MeshStandardMaterial({vertexColors:true,metalness:.35,roughness:.5,flatShading:false})),
+ glass=new T3.MeshStandardMaterial({color:'#17303c',metalness:.9,roughness:.08,envMapIntensity:1.6}),
+ glow=new T3.MeshBasicMaterial({vertexColors:true,toneMapped:false});
+const lin=h=>new T3.Color(h).convertSRGBToLinear(),mix=(a,b,t)=>a.clone().lerp(b,t);
+// each faction's palette, as the game paints it: hull, plating, dark metal, accent, glow, lit windows
+const FAC={halcyon:['#4fd8d0','#999c9e'],varkesh:['#ff7a3d','#6e6966'],ostrova:['#b893ff','#8f8a99'],freeport:['#e8c878','#919499'],pirate:['#d8cd98','#80735e']};
+// mdlPal() in the game, with the lit windows and hot nozzles of its Medium and High graphics: mixed as the game mixes, then made linear
+function pal(f){const [a,b]=FAC[f],F=new T3.Color(a),C=h=>new T3.Color(h),g=c=>c.convertSRGBToLinear(),w=f==='ostrova'?['#ebe6ff',.62]:['#ffe0a3',f==='freeport'?.2:.3];
+ return [g(mix(C(b),F,.1)),g(mix(C('#5c616e'),F,.04)),lin('#26292f'),g(F.clone().multiplyScalar(.92)),null,g(mix(F,C('#ffffff'),.15)),g(mix(C(w[0]),F,w[1]))]}
+// a piece the Unbound took from another ship: its first owner's paint, faded and dirtied toward their sand
+function stolen(f){const a=pal(f),b=pal('pirate');return a.map((c,i)=>c&&c.clone().lerp(b[i],[.5,.45,.2,.42,0,.35,.35][i]).multiplyScalar(i<4?.86:1))}
+// the Brood's own palette (broodPal in the game): bone, chitin, deep chitin, flesh, glowing sacs; no company colour
+const BP=[[.74,.69,.56],[.24,.31,.18],[.07,.08,.06],[.52,.27,.34],null,[.61,.89,.35],[.68,.91,.44]].map(c=>c&&new T3.Color(...c).convertSRGBToLinear());
+const chitin=new T3.MeshStandardMaterial({vertexColors:true,metalness:.05,roughness:.42}),eye=new T3.MeshStandardMaterial({color:'#050708',metalness:.6,roughness:.12});
+const b64=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
+const halo=(()=>{const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d'),c=g.createRadialGradient(64,64,0,64,64,64);c.addColorStop(0,'rgba(255,255,255,.95)');c.addColorStop(.2,'rgba(255,255,255,.4)');c.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=c;g.fillRect(0,0,128,128);return new T3.CanvasTexture(k)})();
+const DRIVES={caltrop:[['hull',0,0,-1.16,.7],['hull',.185,-.165,-1.09,.32],['hull',-.185,-.165,-1.09,.32]],windlass:[['carriage',.215,0,-1.22,.4],['carriage',-.215,0,-1.22,.4],['long2',.61,0,-.92,.24],['twin2',-.61,0,-.92,.24]],lariat:[['drives',.22,.03,-.84,.44],['drives',-.22,.03,-.84,.44]],huckster:[['drives',.108,.101,-1.38,.27],['drives',-.108,.101,-1.38,.27],['drives',.108,-.101,-1.38,.27],['drives',-.108,-.101,-1.38,.27]],thistle:[['body',0,0,-1.18,.4]],jackdaw:[['drives',.108,.101,-1.38,.27],['drives',-.108,.101,-1.38,.27],['drives',.108,-.101,-1.38,.27],['drives',-.108,-.101,-1.38,.27]]};
+function make(d){const root=new T3.Group(),by={},tint=[];root.visible=false;scene.add(root);
+ for(const p of d.parts){const g=new T3.Group();g.matrixAutoUpdate=false;by[p.n]=g;(p.p?by[p.p]:root).add(g);const P=b64(p.pos,Int16Array),Q=b64(p.rs,Uint8Array),B=[[],[],[]];
+  for(let i=0;i<p.k;i++){const r=Q[2*i];B[r===4?1:r>4?2:0].push(i)}
+  B.forEach((L,k)=>{if(!L.length)return;const v=new Float32Array(L.length*9),rs=[];L.forEach((i,n)=>{for(let j=0;j<9;j++)v[n*9+j]=P[i*9+j]/1e4;rs.push([Q[2*i],Q[2*i+1]/150])});
+   const G=new T3.BufferGeometry();G.setAttribute('position',new T3.BufferAttribute(v,3));G.computeVertexNormals();
+   if(k!==1){G.setAttribute('color',new T3.BufferAttribute(new Float32Array(v.length),3));tint.push([G,rs,p.f])}
+   const m=new T3.Mesh(G,(d.fac==='brood'?[chitin,eye,glow]:[hull,glass,glow])[k]);m.castShadow=k!==2;m.receiveShadow=k===0;g.add(m)})}
+ const fl=(DRIVES[d.key]||[]).map(([n,x,y,z,s])=>{const q=new T3.Sprite(new T3.SpriteMaterial({map:halo,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,color:d.fac==='brood'?'#86ff4a':FAC[d.fac][0]}));q.position.set(x,y,z);q.userData.s=s;by[n].add(q);return q});
+ return {d,root,by,tint,fl}}
+const ease=x=>x*x*(3-2*x),V=new T3.Vector3(),M1=new T3.Matrix4(),M2=new T3.Matrix4();
+function pose(s,t){for(const p of s.d.parts){const A=new T3.Matrix4();for(const m of p.m){const a=m[m.length-2],b=m[m.length-1],k=ease(Math.min(1,Math.max(0,(t-a)/(b-a))));
+  if(m[0]==='r'){M1.makeTranslation(...p.v).multiply(M2.makeRotationAxis(V.set(...m[1]).normalize(),(m[2]+(m[3]-m[2])*k)*Math.PI/180)).multiply(M2.makeTranslation(-p.v[0],-p.v[1],-p.v[2]))}
+  else if(m[0]==='g'){const g=Math.max(k,1e-3);M1.makeTranslation(...p.v).multiply(M2.makeScale(g,g,g)).multiply(M2.makeTranslation(-p.v[0],-p.v[1],-p.v[2]))}
+  else M1.makeTranslation(m[1][0]*k,m[1][1]*k,m[1][2]*k);A.multiply(M1)}s.by[p.n].matrix.copy(A);s.by[p.n].matrixWorldNeedsUpdate=true}
+ for(const q of s.fl)q.scale.setScalar(q.userData.s*(1.15-.35*t))}
+function paint(){for(const s of S){const own=s.d.fac==='brood'?BP:pal(s.d.fac);for(const [G,rs,f] of s.tint){const p=f&&f!==s.d.fac?stolen(f):own;const c=G.attributes.color;rs.forEach(([r,h],i)=>{for(let j=0;j<3;j++)c.setXYZ(i*3+j,p[r].r*h,p[r].g*h,p[r].b*h)});c.needsUpdate=true}}}
+let S=[],cur=0,t=0,goal=0,yaw=.75,pit=.32,spin=!matchMedia('(prefers-reduced-motion:reduce)').matches,drag=null,last=0,zoom=1,manual=false;
+function frame(w,h){R.setSize(w,h,false);cam.aspect=w/h;
+ const s=S[cur],b=s.d.box,k=ease(t),m=(f,a)=>Math.max(Math.abs(b[f][0][a]),Math.abs(b[f][1][a])),wd=f=>Math.max(m(f,0),m(f,2),.86*Math.hypot(m(f,0),m(f,2))),mid=(p,q)=>p*(1-k)+q*k;
+ const rh=mid(wd('cruise'),wd('battle')),rv=mid(m('cruise',1),m('battle',1))*Math.cos(pit)+rh*Math.abs(Math.sin(pit)),f=Math.tan(cam.fov*Math.PI/360);
+ const D=(Math.max(rh/(f*cam.aspect),rv/f)*1.06+.75)*zoom;
+ cam.position.set(Math.sin(yaw)*Math.cos(pit)*D,Math.sin(pit)*D,Math.cos(yaw)*Math.cos(pit)*D);cam.lookAt(0,0,0);dome.position.copy(cam.position);cam.updateProjectionMatrix()}
+function draw(){const e=cv.parentElement;R.setPixelRatio(Math.min(2,devicePixelRatio));frame(e.clientWidth,e.clientHeight);pose(S[cur],t);R.render(scene,cam)}
+function ui(){const s=S[cur];$('nm').textContent=s.d.name;$('sub').textContent=s.d.cls+(t<.02?', cruise form':t>.98?', battle formation':', changing form');$('go').textContent=goal?'Close to cruise':'Battle formation';
+ [...$('ships').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));$('spin').setAttribute('aria-pressed',spin)}
+function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(t!==goal&&!manual){t+=Math.sign(goal-t)*Math.min(Math.abs(goal-t),dt/2.6);$('t').value=t*1000;ui()}
+ if(spin&&!drag)yaw+=dt*.22;draw();if(!window.BFSTILL)requestAnimationFrame(tick)}
+function pick(i){cur=i;S.forEach((s,k)=>s.root.visible=k===i);ui()}
+$('go').onclick=()=>{manual=false;goal=goal?0:1;ui()};$('t').oninput=e=>{manual=true;t=e.target.value/1000;goal=t>.5?1:0;ui()};$('spin').onclick=()=>{spin=!spin;ui()};
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.008;pit=Math.max(-1.4,Math.min(1.4,pit+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY]};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.shiftKey)return;e.preventDefault();zoom=Math.max(.45,Math.min(1.8,zoom*Math.exp((e.deltaY||e.deltaX)*.0015)))},{passive:false});
+fetch('ships.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(D=>{S=D.map(make);$('ships').innerHTML=D.map(d=>`<button>${d.name}</button>`).join('');[...$('ships').children].forEach((b,i)=>b.onclick=()=>pick(i));
+ paint();pick(0);$('load').remove();
+ window.BF={still(i,tt,y,p,w,h,z=1){S.forEach((s,k)=>s.root.visible=k===i);cur=i;t=tt;yaw=y;pit=p;zoom=z;R.setPixelRatio(1);frame(w,h);pose(S[i],t);R.render(scene,cam);return cv.toDataURL('image/jpeg',.93)}};
+ if(!window.BFSTILL)requestAnimationFrame(n=>{last=n;tick(n)})}).catch(e=>{$('load').textContent='The ship models did not load ('+e.message+'). Reload the page to try again.'});
+}
+</script></body></html>

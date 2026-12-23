@@ -9757,6 +9757,7 @@ Matt: "Need to be able to queue biodomes for colonies as well so the AI knows to
 Matt, owning the Depot in Dusk Lanes and asking how to get a colony there: "There should be a diplomatic way to acquire one and yes also a business econ way to acquire one." Until now a colony changed hands only by force (the planet war, `460_planetwar.js`), by breaking away (`499_loyalty.js`), by being courted with supplies while independent (`loyFav`, 70 favour) or with a system's deed (`1005_deeds.js`). Glacis, Dusk Lanes' world, has no colony today (13 Dec save), so there it is still founded with a Colony Kit. `src/persist/1514_colacq.js` (`CQ`):
 - **The shared rule:** a colony is sold or ceded only to whoever holds its system's Depot or Station (it lives under that base's guns and off its lanes; a power that loses the base keeps the colony until it sells or cedes it). Never a power's colony at its capital, never while it is under assault, never another pilot's colony.
 - **Business: Buy it.** Its worth is `CQ.hrs` (10) hours of the tax it pays at its size (`CO.tax` 1,200 cr a thousand people an hour, Content), or the stage's floor (`DL.col`, 15,000 to 120,000) if more, plus its store at base value. A power asks `CQ.powK` 1.5x that (0.75 of it while its overreach strains it); the Freeport Compact sells an independent colony at its worth; a Restless or worse colony goes for 0.8. A power won't sell to anyone at war with it or Unwelcome (below -10). Paid from the company treasury when it is open, else your credits, into the seller's treasury: credits move exactly and nothing is made, so no economy exception. Examples: a Town of 12k is worth about 150,000 cr (a power asks 226,000); a Metropolis of 183k about 2.2M (3.3M from a power).
+  *Superseded in part: the tax is now `cblTax` (tapered), see "Colony income tapers with size" (22 Dec 2026).*
 - **Diplomacy: a cession.** At an open audience with the owning power's leader (`265_audience.js`), the head or an officer of a declared faction asks for one of that power's colonies in a system the faction holds. It costs Influence only if granted (`CQ.inf` 25 / 35 / 50 / 70 by stage; refusals are free and wait 3 minutes), and needs Neutral +10 standing or better. The chance: 0.2, +0.15 a leaning trait (Patient, Cautious, Honourable, Mercantile), + standing/250, + (50 - the colony's loyalty)/150 (a colony unhappy with them goes more easily), -0.2 if it is their last colony, 0 for an Ambitious or Vengeful leader; 5% to 90%. **Compensation:** ask "With N cr" to offer a quarter of its worth, paid only if granted, for +0.25. Standing does not move (a cession is no agreement).
 - **Handover** (both routes): the colony keeps its people, garrison and store (it eats from its store); its supply route, crews and the old owner's books go; its loyalty carries over, at least Content (40): a sale is no conquest. Its tax goes to the company treasury (`1503_coltax.js`).
 - **The AI powers** use the business route: every 10 minutes a power that holds a colony's system buys it, from the Compact (an independent colony) or from another power it is not at war with and doesn't dislike (relations 0 or better), at the same price, when its treasury holds twice that (35% chance each time). Logged in `S.cqLog`. They don't buy a pilot's colony, and they don't cede to each other.
@@ -9901,6 +9902,7 @@ Matt, picking from four suggestions: "2 - Vantium on jungle. Ocean should produc
   on main as well (persist_coltypes.py shows the same), not from this change.
 
 ### World role numbers tuned (Matt, 13 Dec 2026; persistent copy)
+- *Superseded: tax per head now falls with size and the Bazaar pays 30 (40), see "Colony income tapers with size" (22 Dec 2026).*
 After "World roles rebalanced" showed the two credit roles paying 30 to 80 times what the goods roles make, Matt took the
 suggested numbers ("Go with yours"), in `src/persist/1544_colroles.js`: Smugglers' Haven tax x1.2 (x1.4), was x1.5 (x2); Bazaar
 luxury trade 70 (140) cr per thousand people an hour per rare good, was 180 (360); Forge colony output +150% (+300%), was +50%
@@ -11105,6 +11107,124 @@ Matt, asked whether to look into the corvette's flak seat, whose test failed: "y
 - **The game:** the guest's screen plays a seat shot at once and the server fires the real shell only if its own cooldown for the seat agrees. For the slow guns (flak 2 s, main battery 7 s, the Payload Bay's loads) the server refused shots the pilot saw and heard: the second after first taking a seat, and the first after every jump (`1766_payrearm.js` put a second back on the gun whenever the seat's record had no system yet or another one). One record also served all three sockets, so the main battery's 7 s held up the flak seat you moved to.
 - **Now** (`src/persist/1967_seatcd.js`) each socket keeps its own cooldown on the server page's clock, which no jump disturbs. A pilot's screen remembers each socket's cooldown too, so standing up and sitting down again shows no shot the server refuses. Damage, rates and ranges are unchanged.
 - **The test:** software rendering drew the guest's page at a few frames a second and a frame runs at most 0.05 s of game time, so the gun fired once in 8 s and its aim lagged the fighters by over 100 m. `tools/tests/persist_server_cvguns.js` now draws only for its screenshots while the seat's fire is checked, and also checks that every shot the pilot sees is fired on the server, after a jump and between sockets too (those three checks fail on the old build). No storyline step: a fix, not a feature.
+
+### Two hulls with a battle formation: Caltrop and Windlass (design, 22 Dec 2026; not in the game yet)
+*Superseded for the looks of the Caltrop, Windlass and Lariat: see "Battle formation hulls by faction" below.*
+Matt: "Design two ships that have a normal look and then parts open up and they have a battle formation look, similar to the x-wing of starwars or the b-wing of starwars." Concept models for his review, original hulls in the Freehold line's language (company colour panels, ribbed drive collars). Models `tools/previews/battleforms.py` (`python3 tools/previews/battleforms.py ships.json`), viewer `tools/previews/battleforms_view.html` (serve it beside `ships.json`).
+- **Caltrop, strike fighter.** Cruise: a flat swept dart, no guns showing. Battle: each wing splits into two (31 degrees up and down), the swept tips swing 146 degrees forward as four gun blades, the nose parts round a twin cannon, a missile launcher rises from the spine and four cooling petals flare round the drive.
+- **Windlass, heavy gunboat.** Cruise: a broad flat hull, gun pods against its sides. Battle: the hull rolls a quarter turn about a cockpit that stays level, the four torpedo bay doors become wings with an outer panel run out of each, and two gun pods run out on masts (long gun high, twin guns low).
+- **Proposed handling, not agreed:** cruise is faster with most guns stowed; battle has every gun, slower and with a bigger outline. Still to decide with Matt: the key, the stats, who sells them, and whether AI pilots fly them.
+- **To build:** the model pack holds one rigid mesh per hull, so each ship needs its parts packed separately with pivots (21 and 14 parts, about 10,500 and 12,800 triangles), posed at run time in `src/persist/`, and the form sent to other pilots by the server.
+
+### Two more battle formation hulls: the Brood's Thistle, and the Lariat (design, 22 Dec 2026; not in the game yet)
+*Superseded for the looks of the Caltrop, Windlass and Lariat: see "Battle formation hulls by faction" below.*
+Matt, on the Caltrop and Windlass: "Give me two more, these are good." On the first pair offered: "Thistle is a good brood idea. Arbalest, no. Try again." So the Thistle, first drawn as a Freehold interceptor, is regrown as a Brood ship, and the Arbalest (a crossbow hull round a rail gun) is dropped. Its first replacement, the fan-winged Falchion, was turned down too ("The falchion is too much like the caltrop. Try again"), so the Lariat shares no shape or motion with the others. Same model script and viewer.
+- **Thistle, Brood interceptor.** Closed: a thorned seed pod of chitin and bone. Open: three toothed petals fold back and their tips curl, baring flesh, glowing veins, the head with its eyes and maw, and two hooked jaws; a spitter on each petal turns to face ahead. The Brood's own palette, no company colour.
+- **Lariat, escort fighter.** Cruise: a flat round saucer with a heavy horseshoe lying round its rim. Battle: the horseshoe tips 90 degrees upright on its trunnions and stands round the ship as a hoop open at the bottom, four guns folded along it swing out to point ahead, the cockpit runs forward through it, drives and winglets slide out, and louvres open on the back.
+- **Proposed handling, not agreed:** Thistle closed is armoured all round and cannot attack; open it is agile with its flesh exposed. Lariat in cruise is flat and fast with only its chin guns, in battle has four hoop guns as well and the hoop throws a shield ahead to cover the ship it escorts.
+- **To build:** 12 and 14 parts, about 11,500 and 11,800 triangles, packed and posed as noted for the first two. A Brood ship is made from ore alone, as every Brood ship is.
+
+### Battle formation hulls by faction, and the Huckster (design, 22 Dec 2026; built the same day, see "The gunboats in the game")
+Matt: "ok now with the exception of the thistle, make one of these varkesh, one ostrava one halcyon and the other the freeport faction", then "ok you'll need one more". The three hulls are rebuilt in each power's own design language (not repainted), keeping their names and how they open; the Huckster is new. Each flies its faction's colours. Same model script and viewer as above.
+- **Caltrop, Halcyon strike fighter.** A needle-nosed lens hull with a clear canopy, thin curved wings edged in teal, shield nodes on the tips and canted twin tails. Opens as before: four wings, four switchblade guns, the nose parts round a twin cannon, a shield emitter rises, cooling feathers flare.
+- **Windlass, Varkesh heavy gunboat.** Bolted armour slabs, a slit canopy over a chisel prow, square drives, exposed heavy guns, amber bands. Opens as before: the hull rolls a quarter turn round a level cockpit, bay doors become wings, gun pods run out on masts.
+- **Lariat, Ostrova escort fighter.** The horseshoe is now the line's reactor halo, lying flat round a faceted star of a hull. The halo stands upright, four emitter lances turn to face ahead, the spire and sensor mast run forward, crystal shards lift from the back.
+- **Huckster, Freeport armed trader.** The Compact had no hull language of its own (it flies the powers' hulls in sand). This one is a Q-ship. Closed: a smooth pod hauler with four rounded cargo pods, a broad engine block with three thrusters in a triangle, and two small guns set in the nose. Open: the front pods slide out and gape on two batteries of four guns, the rear pods ride up over the shoulders and open on nine missile cells each, and the crane on its back rises as the main gun. Tried and dropped the same day: hard-edged boxes (Matt: "Make the huckster a little smoother") and pods unfolding flat into a low wing with a split beak (Matt: "battle formation is bad, I like the orginals angles when it moved parts, and lose the nose prongs to guns, just start with two guns in the nose very subtle"; "larger engine area... put them in a triangle formation").
+- **Proposed handling, not agreed:** as noted above for the first three. The Huckster closed reads as a plain hauler on other pilots' screens and can fire only the nose guns; open it has the most firepower of the four and is the slowest to turn.
+- **To build:** 21, 14, 19 and 18 parts, about 9,100, 6,000, 5,700 and 13,300 triangles.
+- **Fable's pass against the in-game hulls** (Matt: "Have fable do an aesthetic pass to make sure they match in game designs"): judged beside the pack's own hulls in the same viewer and light, with the viewer's palette set to the game's (`mdlPal`, `broodPal`). Outlines and motions unchanged. Caltrop: teal only on tails, dashes and a wing panel, as on the Swift and Kite. Lariat: plain grey fin, calmer facets, inset violet panels as on the Wisp. Huckster: pale pods with sand hoops, as on the Pelican. Thistle: flesh head, banded chitin. Windlass: already matched, unchanged.
+- **They are the gunboat class, one per faction** (Matt: "ok buff up the caltrop and lariat a little. Lets call these the gunboat classes for each faction"): Halcyon Caltrop, Varkesh Windlass, Ostrova Lariat, Freeport Huckster, Brood Thistle. The Caltrop's hull, wings and guns are about a third thicker and it gains two side drives (three cooling feathers now, not four); the Lariat's hull, spire, halo, lances and drives are about a third to a half thicker. Triangles about 9,900 and 5,700. **When it is built:** the code already has a hull id `gunboat` (shown to pilots as "Heavy Bomber"), so the new class needs its own id.
+- **Point-defence guns (Matt, 22 Dec 2026: "Put a point defense small gun some where on the top and bottom of each hull"):**
+  every gunboat carries one small gun on its back and one on its belly (`pdgun` in `tools/previews/battleforms.py`), each on a
+  part that never folds away, so both work closed and open. The head is its own part (`pdT`, `pdB`) so the game can turn it.
+  They are built in and take no weapon slot. The Windlass keeps its four wingtip point-defence guns as well. Models only so
+  far: nothing is in the game, and the numbers are being agreed in the write-up "Gunboat class: how they play".
+- **Fixed weapons of their own (Matt, 22 Dec 2026: "design some things that will be unique to the gunboat and will not be able to
+  be replaced in the loadout"; makers' parts like the corvette's may come later):** every gunboat 2 point-defence guns (they shoot
+  missiles and nearby torpedoes). **Caltrop**, fastest closed: a twin machine gun, 4 linked lasers, swarm, missiles, 2 torpedoes.
+  **Windlass**, 2nd slowest, high-capacity armour: 4 linked light lasers, 4 linked machine guns (2 nose, 2 beneath), a heavy
+  cannon, swarm, missiles, 4 torpedoes; its wingtip point defence is gone. **Lariat**, high-capacity shield: 3 linked machine
+  guns, 4 linked ring lasers, swarm, missiles, 2 torpedoes. **Huckster**, slowest: 2 twin linked lasers, 2 sets of 4 linked
+  machine guns, a heavy cannon, the largest set of swarm, missiles and torpedoes (6, 8, 6), and four engines in a square. Open, its two gun
+  pods sit a little lower than closed, to give the upper pods room (Matt).
+  **Thistle**, most hull, no shield, average speed: 3 acid spitters, a heavy acid cannon, missiles (the Brood do carry them).
+  Modelled in `battleforms.py` (`mgun`, `lasgun`, `heavy`, `tubeface`). Numbers and a paper balance comparison (not a war check)
+  are in the write-up; nothing is in the game. **Agreed (Matt, 22 Dec 2026: "Make the fixes"):** Lariat shield +30% (325, not
+  +50%) and 2 swarm pods; Caltrop's twin machine gun 95/s; the Thistle's spitters 122/s; the heavy cannon 150 a hit every 8 s
+  (5 s would hold a station's shield down for good). Still open: the price. On paper a Corvette with a main battery, Payload Bay
+  and Armour Bay beats any one gunboat easily (0.20 to 0.35), and still narrowly beats two
+  (once the first dies their fire halves); three win. With the bay's cannon in place of the main battery it scores 0.17 to 0.27.
+- **Jackdaw, the Unbound's gunboat (Matt, 22 Dec 2026: "take pieces of all these gunboats (except the thistle) and create me an
+  unbound gunboat as well"):** real parts of the other four, grafted in code (`graft` in `battleforms.py`) and welded together, each
+  in its first owner's faded paint: a Huckster's hull, four engines and belly missile pod, a Windlass's cockpit, nose guns and heavy
+  cannon, a Caltrop's right wings with their switchblade lasers, half a Lariat's halo on the left with two ring lasers. Suggested,
+  not agreed: hull 680, shield 240, 220 m/s closed and 167 open, 2 heavy machine guns 100/s, 4 linked lasers 84/s, heavy cannon,
+  3 swarm pods, 4 missiles, 3 torpedoes, 2 point-defence guns; 0.99 on the same paper comparison. These are final figures: the
+  Unbound's 1.75 (`BAL3.unbK`) must not be applied on top. The Unbound's corvette is the Brigand (fixed fit, already in the game).
+  The painted-by-donor look needs a palette per part when it goes into the model pack.
+- **Cargo holds (Matt, 22 Dec 2026):** "The huckster needs a cargo hold and when closed reads as a cargo vessel to all pilots. When
+  open changes to a gunboat. The other craft can have smaller cargo holds as well, but the hucksters has to be decent sized." So the
+  disguise is agreed, for every pilot, its own side included. Sizes suggested: Huckster 90 t (a Medium Hauler has 100), Jackdaw 50,
+  Windlass 40, Lariat 30, Thistle 30, Caltrop 24.
+
+### The gunboats in the game (22 Dec 2026; persistent galaxy only)
+Matt: "ok perfect. Merge it all into game. No Ai Pilots yet and no maker parts for it other than standard loadout stuff."
+- **Files:** `src/persist/1970_gbmodels.js` (generated by `tools/gunboat_pack.py` from `tools/previews/battleforms.py`),
+  `1973_gunboats.js` (classes, numbers, yards, loadout text), `1976_gbform.js` (open/close, the disguise, drawing), `1979_gbguns.js`
+  (weapons), `1982_gbstory.js` (Act IV step). Class ids `gbcaltrop`, `gbwindlass`, `gblariat`, `gbhuckster`, `gbjackdaw`, `gbthistle`.
+  The older hull id `gunboat` is the Heavy Bomber.
+- **Who sells them:** 24,000 cr at Contractor Rating 7. Caltrop, Windlass and Lariat at their power's station yards; the Huckster at
+  freeports and a pilot's own base (which asks no Rating, as for every hull there); the Jackdaw at Scrapheart Haven, the only hull it sells a contractor. The Thistle is not sold
+  (developer panel only). No AI spawns, buys or flies one. No makers' parts: the weapons are built in, with two utility slots
+  (landing kit and scanner fitted).
+
+| Grade 1 | Hull | Shield | Speed closed / open | Machine guns | Lasers | Swarm | Missiles | Torpedoes | Heavy cannon | Hold |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Caltrop | 543 | 301 | 246 / 187 | 95/s | 84/s | 4 | 4 | 2 | no | 24 t |
+| Windlass | 840 | 255 | 209 / 159 | 93/s | 59/s | 2 | 4 | 4 | yes | 40 t |
+| Lariat | 560 | 325 | 231 / 176 | 98/s | 101/s | 2 | 4 | 2 | no | 30 t |
+| Huckster | 560 | 255 | 197 / 150 | 139/s | 84/s | 6 | 8 | 6 | yes | 90 t |
+| Jackdaw | 680 | 240 | 220 / 167 | 100/s | 84/s | 3 | 4 | 3 | yes | 50 t |
+| Thistle | 1,221 | none | 221 / 168 | 122/s (acid) | none | 0 | 4 | 0 | yes (acid) | 30 t |
+
+- **Battle formation:** K opens it in 3 s and closes it in 2 s. Open: x0.76 speed, x1.2 target size, no afterburner; docking, landing
+  and jumping close it. The Caltrop's shield recharges half again as fast while open. Closed, the Windlass's, Lariat's and Jackdaw's
+  front machine guns and the Huckster's nose lasers fire at half strength; the Caltrop and Thistle have only their point defense.
+- **Heavy cannon:** 150 a hit, every 8 s, 1,150 m, 40 energy, at stations, outposts, works and capitals only. Point defense can't stop it.
+- **Point defense:** two turrets, open or closed, 600 m, 2 shots a second each, one in four stops a missile, swarm or torpedo.
+- **The Huckster closed** is sent to every other pilot as a Medium Hauler; it turns into the gunboat as it starts to open.
+- **Damage on the server:** its 30 ticks a second hold every ship's machine guns to about 91% and lasers to about 76% of the figures
+  shown, gunboats like the rest, so the comparisons between ships stand. Lasers also drain the reactor, as on any ship.
+- **Tests:** `tools/tests/persist_gunboats.py` (two pilots on the real server) and `persist_gunboats_yard.py`. `persist_stdgear.py` had
+  stopped starting since the test page lost its solo game (1820); it runs again and covers these hulls.
+- **Later:** AI pilots, Brood Thistles, makers' parts, and a war check when the AI flies them.
+### Colony income tapers with size, and three faults (Matt, 22 Dec 2026; persistent test copy only)
+Matt: "colonies seem to make a majority of the money not sure its balanced with depots/stations systems or even with each other type of colony." The analysis (report: https://claude.ai/artifact/TpTV65BwcFN7d3RBpoWqoE) found colony tax was 97% of the credits in his galaxy, and a full Metropolis paid 384,000 cr an hour against about 43,000 for a full Station and 18,000 for a Depot with 4 dredgers. Matt: "I'd like to raise station and depot income to close the gap with colonies somewhat. But for now merge in these fixes."
+- **Tax tapers** (`CBL.tax`): 1,200 cr an hour per 1,000 people for the first 25,000, 600 up to 80,000, 300 beyond. Per hour: Town (25,000) 30,000 as before, City (80,000) 63,000 (was 96,000), 120,000 people 75,000 (144,000), 200,000 99,000 (240,000), 320,000 135,000 (384,000). Tax rate, loyalty, unrest, a strike's pay and a Haven's share work on it as before; a colony's buying price follows it. The colony's Tax rate card gives the bands.
+- **Bazaar luxury trade** pays 30 (40) cr per 1,000 people for each rare good (was 70 (140)).
+- **Gas rigs:** a power's gas rig idled when its owner's stock of all the well's gases together was high, so Halcyon's 907 t of Helion stopped its rigs with no Solvene, and Med Supplies ran out in every power and colony from about hour 42. A rig now stops only when every gas in its well is stocked.
+- **Loyal bonus:** the extra tenth of tax was paid only while a colony was short of something; it is now paid when every need is stocked too.
+- **A base's own miners** (out of view) stopped at 400 t of anything in the store; only ore above what the base keeps back counts now. (The first merge, PR 355, missed this one: it reassigned `strategicTickBase`, which `TICK_H` had already captured. Fixed the same evening by wrapping `TICK_H.base`.)
+- **Raising base income (measured; 20 t built, see "Traders take 20 t a call at your bases"):** traders are the limit, at 10 t of each good a call (`DEP.lot`). Same galaxies, 24 h, average cr an hour at 10 / 20 / 30 t: Depot with no crews 10,800 / 11,700 / 11,700 (4 bases); 4 dredgers 10,800 / 18,200 / 25,200 (9); 6 dredgers 15,300 / 31,900 / 46,200 (5); Station with 5 buildings and 8 dredgers 40,600 / 53,600 / 54,200 (10; it already doubles the lot).
+- **Full galaxies** (6 each, 60 h, no player faction; colony money made): before 35.8M (12.4 to 67.2), rigs fixed alone 56.3M (29.0 to 91.4), taper and Bazaar alone 19.8M (5.9 to 27.8), all three 31.5M (24.1 to 43.9). Too few to judge faction balance; no war check was run. The Loyal bonus and miners' fix were not in these runs.
+- **Matt's galaxy, run on from hour 58:** on the old build every colony was still falling 8 hours on; on the new one Halcyon's and Varkesh's Med Supplies were back within an hour and their colonies regrew. Ostrova has no rigs left and stays short. Cindermoss Hold still breaks away unless it is brought Med Supplies and Catalyst.
+- `src/persist/1985_colbalance.js`; test `tools/tests/persist_colbalance.py` (through the galaxy server). No storyline step: a balance change and fixes, not a feature.
+### Traders take 20 t a call at your bases (Matt, 22 Dec 2026; persistent test copy only)
+Matt: "I'd like to raise station and depot income to close the gap with colonies somewhat." Of 10 t (as it was), 20 t and 30 t of each good a trader's call, he chose **20 t**. A Station's Cargo terminal still doubles it (40 t). It applies to what traders buy from a base and what they bring it.
+- **Expected** (24 h tests, average cr an hour, 10 t against 20 t): Depot with no crews 10,800 to 11,700; 4 dredgers 10,800 to 18,200; 6 dredgers 15,300 to 31,900; a Station with 5 buildings and 8 dredgers 40,600 to 53,600. The table is under "Colony income tapers with size".
+- 30 t was left out: it puts a 6-dredger Depot (46,200) close to a full Station (54,200), which gains nothing past 20 t.
+- The credits come from the powers' treasuries, as before. No war check was run.
+- `src/persist/1988_tradelot.js`; checked in `tools/tests/persist_colbalance.py` (through the galaxy server). No storyline step: a balance change.
+
+### Beacons last 4 hours, calmer AI scouts, and pay by risk (Matt, 22 Dec 2026; persistent test copy only)
+Matt: "Beacons should stay flipped a lot longer on the persistent server the rest of the timings are ok." and "Beacons should also increase pay based on risk". He approved the proposal below ("Merge it").
+- **Life:** a held beacon drops to neutral 4 hours after its lock ends (was 2 minutes; `BCN_FADE` in `src/persist/CONST.txt`). The 3-minute lock, the 10-second hold and the 10-minute limit on a pilot's pay are unchanged. A pilot in contested space now usually collects all 10 minutes (before, an unrenewed beacon lapsed after 5).
+- **AI scouts:** the longer life alone did little: AI scouts took half the beacons outside their power's own space within about 20 minutes, at 1 h, 4 h or 12 h alike. An AI scout now takes a held beacon only from a power it is hostile to, and less often (5% each 10 s, 2% beside a hostile station; was 22% and 8%), in view and out of view. Faction orders and capitals' scouts follow the hostile rule too. Neutral beacons, re-securing and pilots' own flips are as before.
+- **Pay by risk:** the flip bonus, the pay a minute and a mission's bounty are x1 in safe space (250 cr, 12 a minute, 250), x1.6 in deep or contested space (400, 19, 400), x2.5 in a pirate den, a hive or a Brood-held system (625, 30, 625). A mission against a held beacon still pays 1.4 times that. The power pays, as before.
+- **Screens:** the map panel shows what a flip pays in each system and times over an hour in hours; the map's marker pulses only in a beacon's last 10 minutes; a risky beacon mission says so on the board.
+- **Measured** (strategic-only galaxies, no pilots): median life of a beacon outside its power's space 20 minutes with the longer life alone, 81 minutes as built (a quarter past 3 h 19 min; 3 galaxies of 8 h). Beacons held 46 of 46 (was 30). Missions posted as often. No war check was run, so the effect on faction balance is not known.
+- `src/persist/1991_bcnpay.js`; tests `tools/tests/persist_bcnpay.py` (through the galaxy server) and `persist_beaconflip.py`. No storyline step: a balance change, not a feature.
+
 ### Economy ships: Bulk Freighter, Salvage ship, Mining barge (Matt, 22 Dec 2026; design and preview models, not built)
 Matt asked which economy vessels were missing and approved three, with "renders for each faction as well (unbound do not need any of them nor do Brood)". The full spec, with proposed numbers, is the doc https://claude.ai/artifact/2Ms3HrZVwY8SJHiyrCzMv3. Nothing is in the game yet; it goes in `src/persist/` once Matt agrees the spec.
 - **Bulk Freighter** (1,000 t, about 160 m, 2 point-defense guns, 90,000 cr): four super-heavy guard drones, the heaviest in the game. It can be boarded with troops and raided for goods and salvage; the Unbound can jam it and steal from its hold with their hooks.
