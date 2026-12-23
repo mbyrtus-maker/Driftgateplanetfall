@@ -26,11 +26,14 @@ function wprSend(H,dt){H.wpT=(H.wpT||0)-dt;if(H.wpT>0)return;H.wpT=1/WPR.hz;if(!
   const r2=v=>Math.round(v*100)/100;try{
     // (21 Dec 2026) sitting or lying (1898_furseats.js): the seat's place and the way it faces, and the pose
     const pp=typeof furPeerPose==='function'?furPeerPose(H):null,X=pp?pp.x:H.x,Z=pp?pp.z:H.z;
-    const m={t:'wpos',k:wprKey(H),x:r2(X),y:r2(H.y||0),z:r2(Z),yaw:r2(pp?pp.yaw:H.yaw||0)},A=wprAnchor(H.Pl,H.room);if(A){const r4=v=>Math.round(v*1e4)/1e4;m.r=String(H.room);m.rx=r4((X-A[0])/A[1]);m.rz=r4((Z-A[2])/A[3])}
+    const m={t:'wpos',k:wprKey(H),x:r2(X),y:r2(H.y||0),z:r2(Z),yaw:r2(pp?pp.yaw:H.yaw||0)},A=wprAnchor(H.Pl,H.room),B=typeof hbSpot==='function'?hbSpot(H.Pl,H.room):null;
+    // (23 Dec 2026) in a hangar bay: whose bay, and metres from its ship (2033_hangarbays.js)
+    if(B){m.r=hbRoomOut(String(H.room));m.rx=r2(X-B[0].x);m.rz=r2(Z-B[0].z)}
+    else if(A){const r4=v=>Math.round(v*1e4)/1e4;m.r=String(H.room);m.rx=r4((X-A[0])/A[1]);m.rz=r4((Z-A[2])/A[3])}
     if(pp){m.ps=pp.ps;m.sy=pp.sy;if(pp.up)m.up=1}send(MP.host,m)}catch(e){}}
 function wprApply(m){const H=LR;if(!wprSite(H))return;if(m.k!==wprKey(H)){H.wpk=null;return}H.wpk={at:performance.now(),p:m.p||[]}}
 function wprLive(H,dt){const now=performance.now(),W0=H.wpw||(H.wpw={}),live=H.wpk&&now-H.wpk.at<WPR.stale*1000?H.wpk.p:[],seen={};
-  for(const r of live){let[pid,name,x,y,z,yaw,rm,rx,rz,ps,sy,up]=r;const A=rm!=null&&typeof rx==='number'&&typeof rz==='number'?wprAnchor(H.Pl,rm):null;if(A){x=A[0]+rx*A[1];z=A[2]+rz*A[3]}if(typeof x!=='number'||!isFinite(x)||!isFinite(z))continue;const f=lrFloorAt(H.Pl,x,z,y||0);if(!f)continue;seen[pid]=1;
+  for(const r of live){let[pid,name,x,y,z,yaw,rm,rx,rz,ps,sy,up]=r;const num=typeof rx==='number'&&typeof rz==='number';if(num&&typeof rm==='string'&&/^bay_/.test(rm)&&typeof hbPlace==='function'){const q=hbPlace(H.Pl,hbRoomIn(H.Pl,rm),rx,rz);if(!q)continue;x=q[0];z=q[1];rm=null}const A=rm!=null&&num?wprAnchor(H.Pl,rm):null;if(A){x=A[0]+rx*A[1];z=A[2]+rz*A[3]}if(typeof x!=='number'||!isFinite(x)||!isFinite(z))continue;const f=lrFloorAt(H.Pl,x,z,y||0);if(!f)continue;seen[pid]=1;
     let n=W0[pid];if(!n){let col=[.7,.8,.9];try{col=hexRGB(coCol(pid))}catch(e){}n=W0[pid]={pid,x,z,y:f.y,yaw,name:String(name||'pilot'),sub:'pilot',tint:mixC(col,[.8,.8,.8],.4),room:f.room,walker:1}}
     // a pilot sitting (ps 1) or lying (ps 2) on a seat sy m over the floor: the seated loop holds the hips .54 m over the body's
     // root, a body laid on its back lies .11 m over the mattress
@@ -53,7 +56,7 @@ function wprAt(P,k){if(!P||!P.docked||typeof k!=='string')return false;const a=k
   if(a[0]==='col')return P.docked==='col'&&String(P.colId)===a[1];return false}
 function wprHost(c,m){const P=S.pilots&&S.pilots[c.pid];if(!P)return;const n=v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<5000;
   if(!wprAt(P,m.k)||!n(m.x)||!n(m.z)){delete(MP.wpos||{})[c.pid];return}
-  const now=performance.now(),Wp=MP.wpos||(MP.wpos={});Wp[c.pid]={k:m.k,x:m.x,y:n(m.y)?m.y:0,z:m.z,yaw:n(m.yaw)?m.yaw:0,at:now,r:typeof m.r==='string'&&n(m.rx)&&n(m.rz)?m.r.slice(0,24):null,rx:m.rx,rz:m.rz,
+  const now=performance.now(),Wp=MP.wpos||(MP.wpos={});Wp[c.pid]={k:m.k,x:m.x,y:n(m.y)?m.y:0,z:m.z,yaw:n(m.yaw)?m.yaw:0,at:now,r:typeof m.r==='string'&&n(m.rx)&&n(m.rz)?m.r.slice(0,64):null,rx:m.rx,rz:m.rz,
     ps:m.ps===1||m.ps===2?m.ps:0,sy:n(m.sy)?clamp(m.sy,0,3):0,up:m.up?1:0};
   const p=[];for(const pid in Wp){if(pid===c.pid)continue;const q=Wp[pid],Q=S.pilots[pid];if(now-q.at>WPR.stale*1000||q.k!==m.k||!Q||!wprAt(Q,q.k)){if(now-q.at>WPR.stale*4000)delete Wp[pid];continue}
     const e=q.r?[pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw,q.r,q.rx,q.rz]:[pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw];if(q.ps){while(e.length<9)e.push(null);e.push(q.ps,q.sy,q.up)}p.push(e)}
