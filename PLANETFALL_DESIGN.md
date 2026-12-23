@@ -11234,3 +11234,15 @@ Matt asked which economy vessels were missing and approved three, with "renders 
 - **Open for Matt:** wrecks lasting 30 minutes (5 today), whether ancient wrecks need a Salvage ship too, and whether a pilot keeps a freighter or barge they board.
 - **Models** (`tools/previews/econships.py`, turned in `econships_view.html`): Halcyon Roc, Skua, Skimmer (replaced the Spoonbill, which Matt found silly); Varkesh Stronghold, Pincer, Anvil; Ostrova Megalith, Reliquary, Crucible; Freehold Overland (a slim backbone with the containers in the open, after Matt found a bare truss too little structure and a full hull too much), Gleaner, Sluice. Arms, claws and every drone are separate parts that move. Checked: no loose pieces, the arms clear the hull folded, halfway and open, and coplanar faces are lifted apart.
 - **Mining barge rework (Matt, 22 Dec 2026: "Rework Varkesh not to be a square… not to have an off-center cockpit"):** the Anvil is an armoured spearhead (ore maw at the point, one furnace, shoulders round the pads); the Sluice's cockpit is a pod on the centreline, on an arch over the ore ramp. A parked Heavy Miner clears the deck by 3.7 m (Anvil) and 4.2 m (Sluice).
+
+### Economy ships in the game
+Built 23 Dec 2026, persistent copy only, after Matt's "ok approved all econ ships". The agreed numbers are in the design doc (https://claude.ai/artifact/2Ms3HrZVwY8SJHiyrCzMv3); the pictures are in "Economy ships" above. Three classes, each with a hull for Halcyon, Varkesh, Ostrova and the Freehold line, none for the Unbound or the Brood:
+
+| Class | Hulls | Hull / shield | Speed | Hold | Price | Gate |
+|---|---|---|---|---|---|---|
+| Salvage ship `salvor` | Skua, Pincer, Reliquary, Gleaner | 700 / 350 | 150 m/s | 160 t | 22,000 cr | Contractor Rating 5 |
+| Bulk Freighter `bulkfr` | Roc, Stronghold, Megalith, Overland | 2,000 / 700 | 100 m/s | 1,000 t | 90,000 cr | Pilot level 10 |
+| Mining barge `mbarge` | Skimmer, Anvil, Crucible, Sluice | 1,700 / 600 | 95 m/s | 500 t | 75,000 cr | Pilot level 9 |
+
+- **Models:** `tools/econ_pack.py` packs the approved previews (`tools/previews/econships.py`) into `src/persist/1994_ecmodels.js`; they join the game's pack when the page loads. Salvage arms and the racked drones are drawn as their own parts, so arms swing and a drone in flight leaves its rack.
+- **Classes, prices, gates, guard drones and point defense:** `src/persist/1997_ecships.js`. Stats are exact at grade 1 whatever the line (no faction trait). Guard drones are the light drone times 1.5 (Salvage ship), 4 (barge) and 5 (freighter). No gate at your own yard, no Legend start in one.
