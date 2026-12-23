@@ -565,7 +565,7 @@ def anvil(S):
     for (x,y,z),_ in cg:cbox(M,(x,-.245,z),(.1,.06,.2),DARK,sh=1.3)
     mn=[((sx*(xat(z)+.12),-.02,z),(sx*(.35 if z>.4 else .5),.15 if z>.4 else -.05,.75 if z>.4 else .6)) for sx in (1,-1) for z in (.52,.24)]
     for (x,y,z),_ in mn:cbox(M,(x-np.sign(x)*.075,-.03,z),(.08,.05,.11),DARK,sh=1.3)
-    gd=[((sx*.22,-.345,z),(sx*dx,dy,dz)) for sx in (1,-1) for z,dx,dy,dz in ((.02,.6,-.2,.95),(-.45,1.15,.0,.1))]
+    gd=[((sx*.22,-.345,z),(sx*dx,dy,dz)) for sx in (1,-1) for z,dx,dy,dz in ((.02,.6,-.2,.95),(-.45,1.2,.5,-.1))]
     for (x,y,z),_ in gd:cbox(M,(x,y+.08,z),(.14,.08,.16),DARK,sh=1.25)
     pads(S,.42,.082,-.52,(.49,.03))
     barge_drones(S,cg,mn,gd,(1.0,1.0,1.0))
