@@ -16,7 +16,7 @@
 //  - Crews can be hired for one (it works the rocks near its base), your crews' and base miners unload on a company barge that is
 //    nearer than home, the overseer runs them, and a power's core station builds one from its warehouse as one of its miners.
 // All of its drones are drones from its bay (12: 4 guards, 4 mining, 4 cargo), refilled at docks as any drone bay.
-const MB={slow:30,padR:300,padN:2,pct:.8,rng:3000,rate:.1,hop:6,load:40,least:8,wait:90,line:6,xfer:20,hopT:70,park:260,ovK:4,aiKeep:3,want:200,crew:18,
+const MB={slow:30,padR:300,padN:2,pct:.8,rng:3000,rate:.1,hop:6,load:40,least:8,wait:90,line:6,xfer:20,hopT:70,park:260,ovK:4,want:200,crew:18,
   dr:{m:{hull:70,shield:60,spd:140},c:{hull:160,shield:80,spd:150}},pads:new Set(['dredger','freighter'])};
 const MBG={view:null,on:false,tab:'xfer',t:0,err:0,pin:null};
 function mbErr(e){if(MBG.err++<5)console.error(e)}
@@ -284,9 +284,9 @@ function mbAiThink(e,dt){const ai=e.ai,SE=W.stationEnt,b=SE||{x:0,y:0,z:0,r:0};e
 {const o=landCandidate;landCandidate=function(){return S&&S.player&&ecBig(S.player.cls)?null:o.apply(this,arguments)}}
 {const o=fitDo;fitDo=function(c,P,arg){const[g,,k]=String(arg).split(':'),I=k&&ITEMS[k];if(g==='u'&&ecBig(P.cls)&&(k==='land'||I&&I.part==='land'))return`A ${CLASSES[P.cls].name} is too big to land: no Landing kit fits it.`;return o.apply(this,arguments)}}
 
-// ---- the powers: a core station builds one from its warehouse, as one of its miners
+// ---- the powers: a core station flies the one from its slip (2015_ecslip.js) as one of its miners
 {const o=loadout;loadout=function(role,t,cls){return cls==='mbarge'?{...HULL_COST.mbarge,drone:12}:o.apply(this,arguments)}}
-{const o=mrKit;mrKit=function(st){try{if(st&&st.kind==='core'&&FAC_IDS.includes(st.owner)&&!(mrRoster(st.key)||{m:[]}).m.some(m=>m.c==='mbarge')){const h=S.econ.stock[st.owner],c=HULL_COST.mbarge;if(h&&S.T>1800&&Object.keys(c).every(k=>(h[k]||0)>=c[k]*MB.aiKeep)&&(h.drone||0)>=12+MR.droneKeep){const L={...c,drone:12};if(takeFrom(L,[h]))return{c:'mbarge',load:L}}}}catch(e){mbErr(e)}return o.apply(this,arguments)}}
+{const o=mrKit;mrKit=function(st){try{if(st&&st.kind==='core'&&FAC_IDS.includes(st.owner)&&!(mrRoster(st.key)||{m:[]}).m.some(m=>m.c==='mbarge')){const h=S.econ.stock[st.owner],Q=ecsOf(st.owner);if(h&&Q.barge&&takeFrom({drone:12},[h])){const L={...Q.barge,drone:12};Q.barge=null;return{c:'mbarge',load:L}}}}catch(e){mbErr(e)}return o.apply(this,arguments)}}
 // (a full roster lets a docked miner go: its kit comes back to the store it was built from)
 function mbCoreTick(){for(const key in S.mrs||{}){const st=mrSite(key),ro=S.mrs[key];if(!st||st.kind!=='core'||ro.m.length<mrTarget(st)||ro.m.some(m=>m.c==='mbarge'))continue;const m=ro.m.find(x=>!x.live);if(!m)continue;const i=ro.m.indexOf(m);ro.m.splice(i,1);const k=mrKit(st);if(k&&k.c==='mbarge'){inv.addAll(S.econ.stock[st.owner],m.load);ro.m.push({id:ro.nid++,c:k.c,load:k.load,live:false,next:S.T+MR.build})}else{if(k)inv.addAll(S.econ.stock[st.owner],k.load);ro.m.splice(i,0,m)}}}
 {TICK_H.on(null,o=>function(){const x=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.unb&&!S.training&&S.T>=(S.mbCT||0)){S.mbCT=S.T+300;mbCoreTick()}}catch(e){mbErr(e)}return x},'2009_mbarge');}

@@ -9,8 +9,8 @@
 //    an AI's: 3 companies defend it, and it is held dark while they fight. The winner keeps ship and cargo (a prize crew flies it
 //    to your nearest base, or your home station, where it is berthed), takes what cargo fits their own hold, or scuttles it.
 //  - Destroyed, it leaves a wreck as a capital ship does, with its cargo and its hull in it.
-//  - The powers build theirs from their own warehouse (HULL_COST) and send them for ore at far depots that have plenty waiting.
-const BF={mk:.09,crew:300,gar:3,dark:20,free:300,ai:{n:2,min:180,room:300,hops:2,keep:3},ovK:4};
+//  - The powers build theirs from their own warehouse (2015_ecslip.js) and send them for ore at far depots that have plenty waiting.
+const BF={mk:.09,crew:300,gar:3,dark:20,free:300,ai:{n:2,min:180,room:300,hops:2},ovK:4};
 const BFC={cap:null};   // the capture of a pilot's ship, while playerDeath runs
 function bfErr(e){console.error(e)}
 {const o=isHaulCls;isHaulCls=function(c){return c==='bulkfr'||o.apply(this,arguments)}}
@@ -119,8 +119,7 @@ const BFH={on:0,id:null,t:0};
 {const o=hostRecv;hostRecv=function(L,m){if(m&&m.t==='pghk'){const c=MP.cl[L.peer],e=c&&MP.rp[c.pid];if(c&&c.ready){MP.pghk=MP.pghk||{};if(m.id&&e)MP.pghk[c.pid]={id:String(m.id),t:worldOf(e).t};else delete MP.pghk[c.pid]}return}return o.apply(this,arguments)}}
 
 // ---- the powers' Bulk Freighters: ore from far depots with plenty waiting
-function bfReady(f){const pool=spTrPool(f);if((pool.bulkfr||0)>0)return true;let n=0;for(const id in S.trHull||{})if(S.trHull[id].f===f&&S.trHull[id].cls==='bulkfr')n++;if(n>=BF.ai.n)return false;
-  const st=S.econ.stock[f],c=HULL_COST.bulkfr;if(!st||Object.keys(c).some(k=>(st[k]||0)<c[k]*BF.ai.keep))return false;takeFrom(c,[st]);pool.bulkfr=1;return true}
+function bfReady(f){return(spTrPool(f).bulkfr||0)>0}
 function bfRoom(f,id,ds,base){try{const h=HOP[id]&&HOP[id][FAC_HOME(f)];return h>=BF.ai.hops&&rawMass(ds)>=BF.ai.min&&bfReady(f)?BF.ai.room:base}catch(e){return base}}
 // (its goods ride in its hold, where a hook can reach them, not in the kit list an AI ship is broken up from)
 {const o=spawnTrader;spawnTrader=function(t){const e=o.apply(this,arguments);try{if(e&&t.cls==='bulkfr'){e.cargo=e.load;e.load={}}const H=e&&t.cls==='bulkfr'&&S.trHull&&S.trHull[t.id];if(H&&H.kit.drone>0){e.load.drone=(e.load.drone||0)+H.kit.drone;delete H.kit.drone;deployDrones(e)}}catch(err){bfErr(err)}return e}}

@@ -2,14 +2,14 @@
 // ============================================================ Salvage ships flown by the powers and by your crews (Matt, 23 Dec 2026; persistent galaxy only)
 // "Powers build their own Salvage ships and send them; AI miners stop working wrecks" and "companies can hire crews for all three".
 // See PLANETFALL_DESIGN.md, "Economy ships in the game: salvage".
-//  - A power keeps up to SVR.n Salvage ships at its home station, each built from its own warehouse (HULL_COST.salvor) when there is
-//    a wreck to work and stock to spare. One goes to each wreck within SVR.hops jumps that isn't in an enemy's system, but only
+//  - A power keeps up to SVR.n Salvage ships at its home station, each built on its slip from its own warehouse
+//    (2015_ecslip.js). One goes to each wreck within SVR.hops jumps that isn't in an enemy's system, but only
 //    once the wreck is SVR.grace old and no pilot is on it: pilots have first go.
 //  - A hired crew in a Salvage ship on salvage (its Haul order) does the same from your base, at once, and brings it to your store.
 //  - The ship is real all the way: it flies the lanes gate to gate, shows in any open system on its way, cuts at a pilot's rate
 //    in view and out of view, carries what it cut, unloads at its own store and goes back for the rest. Shot down, it spills
 //    its hold and its hull (S.svRuns; counted in the ledger).
-const SVR={n:2,hops:5,crewHops:4,grace:300,every:30,hop:45,keep:3,min:12,quiet:60};
+const SVR={n:2,hops:5,crewHops:4,grace:300,every:30,hop:45,min:12,quiet:60};
 CREW_HULLS.push('salvor');DEP.haul.salvor=ECX.k.salvor.hold;
 function svRuns(){return S.svRuns=S.svRuns||[]}
 function svRunOf(id){return svRuns().find(r=>String(r.id)===String(id))||null}
@@ -33,7 +33,7 @@ function svrEnt(r){for(const k in WORLDS)for(const e of WORLDS[k].ents)if(e.svRu
 function svrTick(){const T=S.T;
   // the powers: build and send
   if(T>=(S.svT||0)){S.svT=T+SVR.every;for(const f of FAC_IDS){const st=S.econ.stock[f],home=FAC_HOME(f),R=S.stations[home];if(!st||!R||R.owner!==f)continue;const F=svrFind(f,home,SVR.hops,SVR.grace);if(!F)continue;const mine=svRuns().filter(r=>r.f===f&&!r.crew);let r=mine.find(x=>x.state==='dock');
-      if(!r){if(mine.length>=SVR.n)continue;const c=HULL_COST.salvor;if(Object.keys(c).some(k=>(st[k]||0)<c[k]*SVR.keep))continue;takeFrom(c,[st]);r={id:S.nextId++,own:f,f,cls:'salvor',home,kit:{...c},load:{},state:'dock',sector:home,path:[home],leg:0};svRuns().push(r)}
+      if(!r)continue;   // built on the slip (2015_ecslip.js)
       r.home=home;svrGo(r,F)}}
   for(const r of svRuns().slice()){if(r.live){if(svrEnt(r))continue;r.live=false;
       // a galaxy loaded with the ship out: its hull went into the hold with the rest, so take it back out
