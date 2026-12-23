@@ -4,7 +4,7 @@
 // the gunboat classes for each faction" ... "Merge it all into game. No Ai Pilots yet and no maker parts for it other than standard
 // loadout stuff." The agreed numbers are in PLANETFALL_DESIGN.md, "The gunboats in the game".
 //  - Six classes: Halcyon Caltrop, Varkesh Windlass, Ostrova Lariat, Freeport Huckster, Unbound Jackdaw, Brood Thistle. Pilots and,
-//    since 23 Dec 2026, the makers' CEOs (2051_ceoships.js); no other AI flies one. (The older hull id `gunboat` is the Heavy Bomber and is not one of these.)
+//    since 23 Dec 2026, the makers' CEOs (2054_ceoships.js); no other AI flies one. (The older hull id `gunboat` is the Heavy Bomber and is not one of these.)
 //  - Each is sold at its own faction's yards for credits: the Caltrop, Windlass and Lariat at that power's stations, the Huckster at
 //    the freeports and at a pilot's own base, the Jackdaw at Scrapheart Haven. The Thistle is not sold (developer panel only).
 //  - The weapons are built in and can't be changed: the hull has no weapon slots, two utility slots, and its makers' parts come

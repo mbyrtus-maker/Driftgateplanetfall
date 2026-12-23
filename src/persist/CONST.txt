@@ -25,5 +25,5 @@ rule:`Every kit rides only in a ${esc(hh)}'s hold ( => rule:`Every kit rides onl
 cls:invMass(load)>60?'bulker':'freighter',T0:S.T}; => cls:String(key).startsWith('out:')&&invMass(load)>120?'bulkfr':invMass(load)>60?'bulker':'freighter',T0:S.T};
 if(d>(t.teth&&t.teth.until>W.t&&t.teth.by===e?400:JAM.hookR)*.8) => if(d>((t.teth&&t.teth.until>W.t&&t.teth.by===e?400:JAM.hookR)+(ecBig(t.cls)?t.st.radius:0))*.8)
 name=e.tok?e.tok.name:e.rec?e.rec.name:'the escort',side=bdTgtSide(e);delete P.bdSave => name=bfIs(e)?bfName(e):e.tok?e.tok.name:e.rec?e.rec.name:'the escort',side=bdTgtSide(e);delete P.bdSave
-# Matt, 23 Dec 2026: a CEO flies a Heavy Fighter, a gunboat or a corvette, not a shuttle. 2051_ceoships.js
+# Matt, 23 Dec 2026: a CEO flies a Heavy Fighter, a gunboat or a corvette, not a shuttle. 2054_ceoships.js
 The CEO flies a light shuttle from => The CEO flies their own armed ship (a Heavy Fighter, a gunboat or a corvette) from

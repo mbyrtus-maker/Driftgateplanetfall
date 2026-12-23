@@ -1,4 +1,4 @@
-# The makers' CEOs in a Heavy Fighter, a gunboat or a corvette, on the galaxy server (Matt, 23 Dec 2026; src/persist/2051_ceoships.js).
+# The makers' CEOs in a Heavy Fighter, a gunboat or a corvette, on the galaxy server (Matt, 23 Dec 2026; src/persist/2054_ceoships.js).
 # Every CEO has one of the three; the trip to a freeport flies it, armed from the store it leaves; a pilot sees the right hull and the
 # CEO's name; an AI gunboat opens battle formation at a hostile, fires every weapon it has, closes again and runs when hurt; the
 # Huckster is a Medium Hauler until it opens; the artifact errand flies it too; the ledger stays exact, a lost trip included.

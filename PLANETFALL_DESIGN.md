@@ -11474,6 +11474,14 @@ Matt, after "A corvette's crew walk its bridge": "Fix the upper walk around on t
 - **Their own look.** Every pilot on a corvette's deck, walking or seated, is drawn in the Character look they picked (1853_charlook.js: body, armour and helmet colours, helmet style), helmet on its head bone as the stations draw it; a pilot who never picked one wears a pilot's flight suit. A crew member in a gunner's seat replaces that seat's AI crew figure (1790_cvseatcrew.js) on the pilot's screen; on a crew member's screen the pilot sits at their gunner's seat, or at the helm while they are not up and walking.
 - Tested in `tools/tests/persist_cvcrewwalk.py` (climb up, the pilot climbs and sees them upstairs, climb down, the seated crew member in their own look).
 
+### A scout's transponder shows the power it runs intel for (Matt, 23 Dec 2026; persistent test copy only)
+Matt: "When a scout chooses a faction to run Intel for his transponder shows him as that faction regardless of the hull he has." Until now other pilots saw such a scout as `[I]` or as their company, with the hull's own name, and the galaxy map and Pilots online list coloured them by the hull's power. `src/persist/2051_xpdrintel.js`:
+- **Who:** a pilot sworn to nobody, flying a scout hull, whose intel work goes to a power (`intelFor`: the power picked under "Intel work for" in the Jobs tab, or the power whose intel job they selected). It ends when they pick nobody, their standing falls below what intel work needs, or they fly another kind of ship.
+- **What other pilots see:** that power's colour (ship marker, radar, Contacts, target panel, map, Pilots online), its letter (`[H]`, `[V]`, `[O]`) in place of `[I]` or the company's name, and its name for the hull (a Varkesh Wolfhound running intel for Ostrova reads as an Oracle). It comes before the company's colours. The scout's guard drones show the same.
+- **Display only:** who is hostile to whom, standing, docking rights and the ship's own 3D model are unchanged. The server works it out and sends it with each ship.
+- The Jobs tab's "Intel work for" line says what your transponder shows.
+- Test: `tools/tests/persist_xpdrintel.py` (two guests on the galaxy server). No storyline step: Act I's intel step already has the pilot pick a power there.
+
 ### The Character look panel is a mirror (Matt, 23 Dec 2026; persistent test copy only)
 Matt: "in the loadout screen where you're choosing your look rather than a stick figure make it like a mirror where you are
 actually seeing your walk around look." The drawing beside the Character look choices is replaced by your own walk-around
@@ -11492,4 +11500,4 @@ Matt: "Let CEOs fly the gunboats. As AI." and "They can choose between heavy fig
 - **Economy:** a power's CEO flies a hull built from that power's stores, kept in its merchant fleet's pool between trips (short of materials, the trip takes a merchant hull's place as before). Missiles, pods and torpedoes come from the store it leaves and go back at the end; shot down, they spill as salvage. A freeport maker's hull is not counted, as before.
 - **The contract** on a CEO still pays 5,000 cr, for a target that now shoots back.
 - Power leaders keep their ships. No other AI flies a gunboat, so no war check was run: these ships fight only in systems with a pilot in them.
-- `src/persist/2051_ceoships.js`, small changes in `1976_gbform.js` and `1979_gbguns.js` (AI ships count); test `tools/tests/persist_ceoships.py` (through the galaxy server). No storyline step: AI behaviour, nothing new for a pilot to do.
+- `src/persist/2054_ceoships.js`, small changes in `1976_gbform.js` and `1979_gbguns.js` (AI ships count); test `tools/tests/persist_ceoships.py` (through the galaxy server). No storyline step: AI behaviour, nothing new for a pilot to do.

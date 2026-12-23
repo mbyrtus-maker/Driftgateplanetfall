@@ -1,4 +1,4 @@
-//@src persist/2051_ceoships.js
+//@src persist/2054_ceoships.js
 // ============================================================ the makers' CEOs choose a Heavy Fighter, a gunboat or a corvette (Matt, 23 Dec 2026; persistent galaxy only)
 // Matt: "Let CEOs fly the gunboats. As AI." and "They can choose between heavy fighter gunboat and corvette".
 //  - Every CEO picks one of the three when the board names them (CEOS.w: how much each trait leans to each) and keeps it. The gunboat is
