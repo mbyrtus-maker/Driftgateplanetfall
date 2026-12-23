@@ -1,4 +1,4 @@
-//@src persist/2057_visityard.js
+//@src persist/2063_visityard.js
 // ============================================================ Stations sell hulls to visitors, and a base wears its owner's colour (Matt, 23 Dec 2026; persistent galaxy only)
 // Matt: "Alex can't purchase hulls at Dusk lanes station - Ship - Hulls nothin shows" / "And it shows as Crimson for him rather
 // than the color i chose." Alex is a visitor (no company) at Matt's Station.
@@ -38,7 +38,7 @@ function vydYard(R){return!!(R&&R.owner==='player'&&R.hull>0&&isPSta(R)&&hasB(R,
   const pr=hullOwned(P,arg)?0:Math.max(0,Math.floor(hullPrice(arg)-vchOf(P,arg))),was=P.cls,r=o.apply(this,arguments);
   if(P.cls===arg&&was!==arg&&pr>0&&String(dockErr||'').startsWith('✓')){const O=baseOwnerP(R);if(O&&O!==P){P.credits-=pr;ctPay(O,pr);const what=`${P.name||'A visitor'} bought a ${CLASSES[arg].name}`;eco(R,'hulls sold',pr,what);
     keyFeed(R.pid||'me',`${what} at ${R.name}: ${fmt(pr)} cr to your ${coFunded(O)?'company treasury':'credits'}.`,'good')}}
-  return r},'2057_visityard');}
+  return r},'2063_visityard');}
 // ---- the Hulls view with no yard behind it
 // does this station sell hulls to a pilot who only visits it?
 function vydSells(R,P){try{if(vydYard(R))return true;if(!R||R.hull<=0||!(R.owner==='neutral'||FAC_IDS.includes(R.owner))||hostile('player',R.owner)||bdDark(R.sid))return false;
@@ -60,4 +60,4 @@ function vydHtml(c,P){const L=vydNear(P,3),ks=YARD_IDS.filter(k=>k!==P.cls&&!/^g
 {RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(dockTab!=='ship'||!P||!P.docked||S.unb||S.training)return r;const c=dockCtx(),B=$('dBody');
   if(c&&c.visitYard&&B)for(const n of B.querySelectorAll('.note'))if(/paid to the station's faction/.test(n.textContent))n.textContent=n.textContent.replace("paid to the station's faction",`paid to ${drOwnerName(S.stations[P.sector])}'s company`);
   if(!c||c.hulls||!B||B.querySelector('.vyd'))return r;
-  const d=document.createElement('div');d.className='vyd';d.innerHTML=vydHtml(c,P);B.insertBefore(d,B.firstChild)}catch(e){console.error(e)}return r},'2057_visityard');}
+  const d=document.createElement('div');d.className='vyd';d.innerHTML=vydHtml(c,P);B.insertBefore(d,B.firstChild)}catch(e){console.error(e)}return r},'2063_visityard');}

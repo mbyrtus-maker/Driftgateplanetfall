@@ -1,4 +1,4 @@
-# A visitor at another pilot's Station (2057_visityard.js; Matt, 23 Dec 2026: "Alex can't purchase hulls at Dusk lanes station -
+# A visitor at another pilot's Station (2063_visityard.js; Matt, 23 Dec 2026: "Alex can't purchase hulls at Dusk lanes station -
 # Ship - Hulls nothin shows" / "it shows as Crimson for him rather than the color i chose"). Two guests on the real galaxy server:
 # Clue owns a Cobalt company with a Station; Clie, with no company, flies there and docks: first with no Orbital Shipyard there,
 # then with one, where Clie buys a hull and the price reaches the company's treasury.

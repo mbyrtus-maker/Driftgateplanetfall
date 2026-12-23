@@ -61,6 +61,8 @@ let fails=[];const chk=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefine
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:1280,height:760}});const errs=[];
   pg.on('pageerror',e=>errs.push(String(e)));pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push('console: '+m.text().slice(0,300))});
   await pg.goto(GAME+'?name=Tester',{waitUntil:'domcontentloaded'});await pg.waitForFunction('window.__dg&&__dg.ev("MDL.ready")',null,{timeout:120000});
+  // (a solo game, which the test page refuses without a galaxy code since 1820_nosolo.js)
+  await pg.evaluate(c=>__dg.ev(c),"(typeof nsBlock==='function'&&(nsBlock=function(){return false}),1)");
   await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.waitForTimeout(1500);
   await pg.waitForFunction('window.__dg&&__dg.ev("!!(S&&S.player)")',null,{timeout:30000});const ev=c=>pg.evaluate(c=>__dg.ev(c),c);
   await ev("(()=>{htLock=function(){};return 1})()");

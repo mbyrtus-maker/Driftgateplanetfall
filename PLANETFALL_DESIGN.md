@@ -2874,7 +2874,7 @@ Build: stages 1 to 4 as listed, then the soak (target: AI-only galaxy at 4 h, mo
 - **Every AI ship rolls a trait** when it launches: fighters, scouts, bombers, miners, haulers and capital captains, of the powers, the Unbound, the Compact, your crews and the independents. The Brood are a swarm and have none.
 - **Pilots who come back learn from their death:** aces (who return after a while) and independent pilots (who rebuy a hull). **Losses stay final** for everyone else: a faction's ordinary ships, your depot's crews and capital ships keep the trait they launched with until they are lost.
 - Persistent pilots keep their trait across live and off-screen: aces, independents, your crews, the powers' convoys, scouts and capital ships carry it on their record.
-- **No friendly fire and no collision damage** in the game, so neither is a cause of death.
+- **No friendly fire and no collision damage** in the game, so neither is a cause of death. *Superseded for pilots on the persistent copy (23 Dec 2026): see "Pilots can shoot each other".*
 
 **How a trait is rolled:** from the role's own pool most of the time (about 4 in 5) and the universal pool otherwise, weighted so **Steady** and the milder traits are common and the extreme ones (Coward-like Skittish, Duelist, Lone Wolf, Kamikaze-ish, Glory Seeker) are rare. A squadron should feel mostly competent with a few standout personalities.
 
@@ -11529,6 +11529,43 @@ afford. The Shares screen now says why it bought nothing at its last look (no ma
 last hour, the shares cost more than the fund, the fund is spent) and when it looks next (`src/persist/1961_ovshares.js`,
 `ovshNext`). Test: `tools/tests/persist_ovshares.py` (22 checks, all pass).
 
+### Pilots can shoot each other (Matt, 23 Dec 2026; persistent copy only)
+Matt: "Pilots can't shoot each other, until they belong to he same company or faction they should be able to shoot each other."
+Read as: any two pilots can shoot each other **unless** they share a company or a faction.
+- **Why they couldn't:** a round asks whether the two sides are hostile, and every contractor flies the same side (`neutral`). The
+  contractor's right to fire on anyone (`hostAt`) left other pilots out, so rounds passed through them.
+- **Who is safe from whom:** a company's owner and members; a declared faction's founder and members (and their companies'
+  members); pilots sworn to the same power. Between those, guns, missiles and flak do nothing. Mining charges still hurt everyone near.
+- **Three hits, as for every other ship** (`1289_hitflip.js`): hits 1 and 2 do damage but are taken as a mistake, and both pilots are
+  told. The 3rd makes the two hostile to each other until 90 s after the last hit between them, or until one is shot down.
+- **While hostile:** both can lock each other (missiles, swarms, T and Q), and a corvette's AI gunners, a turret nobody mans, point
+  defence and guard drones join in. They never start it: an AI gunner's stray round does nothing to a pilot who isn't hostile. A pilot
+  sitting in a Weapons Bay seat can open fire.
+- **No bounty and no standing** for shooting a pilot; the winner's kill count goes up. The loser's cargo spills as in any death, and
+  the after action report names who did it. Docked pilots can't be hit. Company crews, capitals and stations don't join in.
+- **On screen:** a hostile pilot has red brackets, a red row in Contacts and "hostile pilot" in the target panel; any pilot you may
+  shoot shows the gun lead when targeted.
+- `src/persist/2060_pvp.js`; test `tools/tests/persist_pvp.py` (two guests on the galaxy server). No storyline step: it needs a second
+  pilot, and the story shouldn't send pilots at each other.
+
+### A warrant's target stays gone when it jumps, and fights when you come close (Matt, 23 Dec 2026; persistent copy only)
+Matt: "Alex took a warrant job for Vesna Kroll he appeared to jump systems then teleported back into the system we were in and
+killed Alex." and "Target of warrant keeps running when Alex gets close". Vesna Kroll is a wanted outlaw (a Warlord under Ostrova's
+letter of marque), not a maker's CEO, so PR 378 has no part in it.
+- **The teleport.** An outlaw's place moved only on its spree's timetable (`922_outlaws.js`). When its ship jumped out by itself,
+  the timetable still had it in the system, so within 10 s a new ship appeared there with full hull and a full wing. Reproduced on
+  `main` through the galaxy server with two pilots.
+- **The running.** An outlaw went for a warrant holder only for 300 s after its ship was made. A pilot who came up later, and stood
+  neutral with the flag it flies (Alex with Ostrova), was nobody to it: after 150 s with nobody to shoot it left for a gate, right
+  past the pilot. The teleport then brought it back, over and over. Reproduced the same way.
+- **Now** (`src/persist/2057_outlawgate.js`): the gate its ship leaves by is where it goes. It keeps its damage and losses until it
+  is home, takes the gates on its route, docks at its own station or hulk and sets out from there. Pilots in the system are told
+  where it jumped. It turns on a warrant holder (a Cutthroat or a Duelist: any pilot) within 5 km for as long as they are near, even
+  on its way to a gate, and its timetable waits for the fight.
+- **Who runs.** Losing its wing, or a cautious leader of the power whose flag it flies, no longer sends an outlaw home. Only a Turncoat
+  breaks off, below 60% hull; it runs home gate by gate and can be chased.
+- Test: `tools/tests/persist_outlawgate.py` (two guests through the real galaxy server). No storyline step: nothing new to do.
+
 ### Stations sell hulls to visitors, and a base wears its owner's colour for them (Matt, 23 Dec 2026; persistent copy only)
 Matt: "Alex can't purchase hulls at Dusk lanes station - Ship - Hulls nothin shows" and "it shows as Crimson for him rather than
 the color i chose." Reproduced on a copy of the server's galaxy, as Alex, docked at Matt's Dusk Lanes Station.
@@ -11548,5 +11585,5 @@ the color i chose." Reproduced on a copy of the server's galaxy, as Alex, docked
   flight and its shield were Crimson for Alex. On a guest's screen `'player'` now reads as the colour of the company holding the
   system in view (its base, or the colony on that planet). A company member's own marker is the company's colour too (it was
   Crimson as well). Meshes built for that side are rebuilt when the colour changes. Graphics only.
-- `src/persist/2057_visityard.js`; test `tools/tests/persist_visityard.py` (two guests through the real galaxy server). No storyline
+- `src/persist/2063_visityard.js`; test `tools/tests/persist_visityard.py` (two guests through the real galaxy server). No storyline
   step: nothing new for a pilot to do.

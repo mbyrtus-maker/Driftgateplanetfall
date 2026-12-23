@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'429f21760f',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'888ee8fb77',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -61262,7 +61262,199 @@ function ceoStand(e,dt){const ai=e.ai;if(NET.cl||e.gj||ai.arrived||jamDark(e))re
 // how squarely the nose points at where a shell would meet it (1: dead on)
 function gbNose(e,t){const p=leadPoint(e,t,BATT.spd),x=p.x-e.x,y=p.y-e.y,z=p.z-e.z;qRot(e.q,0,0,1,_f);return(x*_f.x+y*_f.y+z*_f.z)/(hyp(x,y,z)||1)}
 
-//@src persist/2057_visityard.js
+//@src persist/2057_outlawgate.js
+// ==== A wanted outlaw that jumps out is gone from the system (Matt, 23 Dec 2026: "Alex took a warrant job for Vesna Kroll he
+// appeared to jump systems then teleported back into the system we were in and killed Alex."; persistent test copy only)
+// An outlaw's place (C.sector) moved only on its spree's timetable (922_outlaws.js, olwTick). When its ship broke off and jumped
+// through a gate (150 s with nobody to shoot, a wing cut down to two, a cautious leader's or a skittish pilot's break-off), the
+// timetable still had it prowling here, so the next strategic tick made it a new ship, whole, with a full wing, 1.5 to 3.5 km from
+// the pilots. Now the ship and the record agree:
+//   * the gate a ship leaves by is the way its outlaw goes: broken off, it runs for home gate by gate and does not turn to fight;
+//     on its timetable, it takes the gate of its next leg, and the timetable waits until the ship has jumped, docked or died;
+//   * it keeps its damage and its losses (C.hurt: hull, shield, wingmen left) from system to system until it is home;
+//   * home, it docks at the station that harbours it (or its hulk) instead of jumping away, and it sets out from there;
+//   * at another station of its sponsor's it can shelter: it stays in for OLG.hide s, then moves on;
+//   * it no longer runs from a fight it is winning ("Target of warrant keeps running when Alex gets close", Matt, the same day). It
+//     went for a warrant holder only for 300 s after its ship was made; a pilot who came later and stood neutral with its flag was
+//     nobody to it, and after 150 s it left. Now it turns on a warrant holder (a Cutthroat or Duelist: any pilot) within OLG.near,
+//     even on its way to a gate, and its timetable waits for the fight. Losing its wing, or its sponsor's cautious leader, no longer
+//     sends it home: only its own pilot trait breaks it off (a Turncoat below 60% hull);
+//   * pilots in the system are told where it jumped, so a hunter can follow.
+const OLG={near:5000,hide:300,shT:60,lifeMax:100,hopRun:20};
+function olgRec(e){return e&&e.type==='ship'&&(e.outId||e.outW)&&!NET.cl&&S&&S.outl?olwById(e.outId||e.outW):null}
+function olgOut(C){return!!C&&C.st!=='dead'&&C.st!=='caught'}
+function olgHome(C){C.st='home';C.run=null;C.hurt=null;C.hideT=0;C.sector=olwHome(C);C.next=S.T+rnd(OUT.rest[0],OUT.rest[1])}
+function olgNote(C,x){C.hurt={h:clamp(x.e.hull/(x.e.st.hull||1),.02,1),s:clamp((x.e.shield||0)/(x.e.st.sCap||1),0,1),w:C.wN==null?9:C.wN,T:S.T}}
+function olgLeaving(e){return e.role==='leave'||e.role==='flee'}
+// the system its ship makes for: the next leg on the timetable (olGo), else one jump toward home
+function olgTo(C,e){const sid=W.sid;if(C.sector!==sid)return C.sector;const r=C.run;if(e.olGo&&r&&r.path[r.leg]===sid&&r.path[r.leg+1])return r.path[r.leg+1];const h=olwHome(C);return h===sid?null:trPath(sid,h)[1]||null}
+function olgGate(e){const C=olgRec(e);if(!olgOut(C))return null;const to=olgTo(C,e);return to?(GATES[W.sid]||[]).find(g=>g.to===to&&!S.gateDown[gateKey(W.sid,to)])||null:null}
+{const o=nearestGate;nearestGate=function(e){return olgGate(e)||o.apply(this,arguments)}}
+{const o=fleeGate;fleeGate=function(e){return olgGate(e)||o.apply(this,arguments)}}
+// once it runs, it runs: a ship a pilot has fought turned back on any pilot within HF.near m (1289_hitflip.js), so a broken-off
+// outlaw circled the pilots instead of making for the gate
+{const o=hfTarget;hfTarget=function(e){if(e&&(e.outId||e.outW)&&olgLeaving(e))return null;return o.apply(this,arguments)}}
+// leaving on the timetable, not breaking off
+{const o=olwLeave;olwLeave=function(C){const x=olwEnt(C);if(x)for(const m of x.w.ents)if(m.alive&&(m===x.e||m.outW===C.id)&&!olgLeaving(m))m.olGo=1;return o.apply(this,arguments)}}
+// whom it goes for: the nearest pilot in flight holding its warrant (a Cutthroat or a Duelist: any pilot its flag would let it hit)
+function olgMark(C,w,e){const any=olwTr(C).hunt;let b=null,bd=OLG.near;for(const P of allPilots()){if(!P||P.docked||P.sector!==w.sid)continue;const k=pkeyOf(P);if(!(C.hunt||{})[k]&&!(any&&(!C.marq||P.sworn!==C.marq)))continue;
+  const p=pilotEntIn(w,k);if(!p||!p.alive||p.landed||(p.isPlayer&&w.dead)||inW(w,()=>mHid(p,e)))continue;const d=d3(p,e);if(d<bd){bd=d;b=p}}return b}
+// go for them: the whole wing, back from the way to the gate too, unless it has broken off
+function olgFight(C,x){if(olgLeaving(x.e)&&!x.e.olGo)return false;const T=olgMark(C,x.w,x.e);if(!T)return false;const role=olwSide(C)==='pirate'?'pirate':'raider';
+  for(const m of x.w.ents)if(m.alive&&m.ai&&(m===x.e||m.outW===C.id)){if(olgLeaving(m)){if(!m.olGo)continue;m.role=role;m.olGo=0;m.gj=null}m.ai.hunt=T;m.ai.huntUntil=x.w.t+30}return true}
+// a wing cut down to two is not a reason to run (08_world.js groupsUpdate), nor is its sponsor's leader's caution (106_leaders.js)
+{const o=groupsUpdate;groupsUpdate=function(){const L=[];if(!NET.cl)for(const id in W.groups){const g=W.groups[id];if(g.members.some(m=>m.outId||m.outW)){L.push([g,g.n0]);g.n0=0}}try{return o.apply(this,arguments)}finally{for(const[g,n]of L)g.n0=n}}}
+let OLG_TH=false;
+{const o=leadP;leadP=function(){const p=o.apply(this,arguments);return OLG_TH&&p&&p.breakoff?Object.assign({},p,{breakoff:0}):p}}
+// before the timetable runs: note the damage, and hold it while the ship is still in the system
+{const o=olwTick;olwTick=function(){if(olwOn()&&!NET.cl&&S.outl)for(const C of olwLive())try{const x=olwEnt(C),r=C.run;
+    if(C.st==='home'){C.hurt=null;continue}
+    if(!x||!r||x.w.sid!==C.sector)continue;olgNote(C,x);
+    if(!r.run&&olgFight(C,x)){if(r.k==='prowl')r.until=Math.max(r.until,S.T+20);else r.next=Math.max(r.next,S.T+20);continue}
+    if(r.k!=='prowl'&&S.T>=r.next&&(r.k==='home'||r.leg<r.path.length-1)){if(!olgLeaving(x.e))olwLeave(C);r.next=S.T+1}}catch(e){console.error(e)}
+  return o.apply(this,arguments)}}
+// its ship has left the system: through a gate, or in at a dock
+function olgGone(C,e){const sid=W.sid,h=olwHome(C),gated=!!(e.gj&&e.gj.t>=GATE_HOLD),to=gated?e.gj.g.to:null,r=C.run;olgNote(C,{e,w:W});
+  if(!gated){if(sid===h)olgHome(C);else{C.hideT=S.T+OLG.hide;C.run={k:'home',path:trPath(sid,h),leg:0,next:C.hideT}}return}
+  olwSeen(C,sid,true);C.sector=to;
+  if(e.olGo&&r&&r.path[r.leg]===sid&&r.path[r.leg+1]===to){r.leg++;r.next=S.T+(r.run?OLG.hopRun:OUT.hop)}
+  else C.run={k:'home',run:1,path:[sid].concat(trPath(to,h)),leg:1,next:S.T+OLG.hopRun};
+  const hp=Math.round(C.hurt.h*100);for(const P of allPilots())if(P&&!P.docked&&P.sector===sid)keyFeed(pkeyOf(P),`☠ ${olwLabel(C)} has jumped out to ${DEF[to].name}${hp<100?`, hull at ${hp}%`:''}.`,(C.hunt||{})[pkeyOf(P)]?'warn':'info')}
+{const o=despawn;despawn=function(e){let C=null;try{C=e&&e.alive&&e.outId&&!e.outW&&!e.killed?olgRec(e):null;if(C&&(!olgOut(C)||C.st!=='out'||C.sector!==W.sid))C=null}catch(x){}
+  if(C)try{olgGone(C,e)}catch(x){console.error(x)}return o.apply(this,arguments)}}
+// the next ship: not while it shelters; with the hull, shield and wing it left with; from its own dock when it sets out
+{const o=olwLiveSpawn;olwLiveSpawn=function(C){if((C.hideT||0)>S.T)return null;return o.apply(this,arguments)}}
+// (wingmen left: those not shot down, whichever of them jumped first)
+{const o=killShip;killShip=function(e){try{if(e&&e.outW&&!NET.cl){const C=olgRec(e);if(C&&C.wN>0)C.wN--;if(C&&C.hurt&&C.wN!=null)C.hurt.w=Math.min(C.hurt.w,C.wN)}}catch(x){}return o.apply(this,arguments)}}
+let OLG_W=null;
+{const o=olwTr;olwTr=function(){const t=o.apply(this,arguments);return OLG_W==null?t:Object.assign({},t,{wing:Math.min(t.wing|0,OLG_W)})}}
+{const o=olwWing;olwWing=function(C,arrive){const H=C.hurt,r=C.run;OLG_W=H?H.w:null;let g;try{g=o.apply(this,arguments)}finally{OLG_W=null}if(!g)return g;C.wN=g.members.length-1;
+  try{const e=g.members[0];if(H){e.hull=e.st.hull*H.h;e.shield=e.st.sCap*Math.min(1,H.s+(S.T-H.T)/OLG.shT)}
+    const D=!arrive&&W.sid===olwHome(C)&&olgDock(C);if(D){const q=rdir(),R=D.r+160;g.members.forEach((m,i)=>{m.x=D.x+q.x*R+i*45;m.y=D.y+q.y*60+i*12;m.z=D.z+q.z*R;faceInstant(m,q.x||1,0,q.z)})}
+    if(r&&r.run)for(const m of g.members){m.role='leave';m.olGo=1;m.ai.hunt=null;m.ai.tgt=null}}catch(x){console.error(x)}return g}}
+// home: the station that harbours it, or its hulk
+function olgDock(C){if(C.lair)return C.lair.sid===W.sid?{x:C.lair.x,y:C.lair.y,z:C.lair.z,r:C.lair.R}:null;const T=W.stationEnt;return T&&C.home&&C.home.sid===W.sid?{x:T.x,y:T.y,z:T.z,r:(T.st&&T.st.radius)||170}:null}
+{const o=npcThink;npcThink=function(e,dt){const C=e&&e.alive&&(e.outId||e.outW)?olgRec(e):null;if(!olgOut(C)||e.role==='drone')return o.apply(this,arguments);
+  if(e.outId&&!e.outW&&(e.olgT||0)<=W.t){e.olgT=W.t+1;const r=C.run;if(C.st==='out'&&r&&!r.run&&C.sector===W.sid)olgFight(C,{e,w:W})}
+  // its own trait's break-off (343_ptraits.js), which a ship already fighting a pilot never reached (1289_hitflip.js)
+  if(!olgLeaving(e)||e.olGo){const P=ptP(e);if(P&&P.brk&&!P.stay&&e.hull<e.st.hull*P.brk&&(e.ai.tgt||W.t-(e.lastHit||-99)<10)){e.role='leave';e.olGo=0;e.ai.tgt=null;e.ai.hunt=null}}
+  // on its spree it stays as long as its timetable says, whoever is or isn't there to shoot
+  if(!olgLeaving(e))e.life=Math.min(e.life,OLG.lifeMax);
+  else if(W.sid===olwHome(C)&&(C.sector===W.sid)&&!jamDark(e)&&!(e.olGo&&C.run&&C.run.k==='out')){const D=olgDock(C);if(D){e.ai.t-=dt;e.life+=dt;e.mining=null;e.gj=null;e.boosting=e.role==='flee';steer(e,D.x,D.y,D.z,dt,true,1.2);faceTo(e,D,dt);
+    if(d3(e,D)<D.r+90)despawn(e);return}}
+  OLG_TH=true;try{return o.apply(this,arguments)}finally{OLG_TH=false}}}
+
+// ============================================================ Pilots can shoot each other (Matt, 23 Dec 2026; persistent galaxy only)
+// Matt: "Pilots can't shoot each other, until they belong to he same company or faction they should be able to shoot each other".
+// Why they couldn't: whether a round hits asks if the two SIDES are hostile, and every contractor flies the same side ('neutral');
+// the contractor's right to fire on anyone (hostAt, 100_expansion.js) left out other pilots, so rounds passed through them.
+// Now, on the server:
+//   * a pilot's guns, lasers, missiles and blasts hit any other pilot's ship, except one of the same company (owner and members) or
+//     the same faction (a declared faction's founder and members, or pilots sworn to the same power). Between those nothing hurts;
+//   * it works as for every other ship (1289_hitflip.js): hits 1 and 2 do damage but may be a mistake, and both pilots are told. The
+//     3rd turns the two hostile to each other until PVP.foeT s after the last hit between them, or until one is shot down;
+//   * while hostile, each can lock the other (missiles, swarms, the T list), and what fights for them by itself joins in: a corvette's
+//     gunners, a bomber's turret, point defence against the other's missiles, guard drones. Before that they never start it: a
+//     round an AI gunner fired at something else does nothing to a pilot who isn't hostile. A gunner's seat with a pilot in it can;
+//   * no bounty and no standing either way. Docked pilots can't be hit (they aren't in space).
+// A pilot's screen marks a hostile pilot in red (brackets, contacts, target panel) and shows the gun lead on any pilot it may shoot.
+const PVP={need:3,gap:.75,forget:20,foeT:90,aff:{},affT:1000};
+let PVP_CUR=null,PVP_SEAT=0;
+function pvpErr(e){if(!PVP.err)PVP.err=console.error(e)||1}
+// the pilot key of a pilot's own ship, or null
+function pvpKey(e){return!e||e.type!=='ship'?null:e.isPlayer?NET.me||'me':e.rp||null}
+// the pilot a guard drone flies for
+function pvpMom(e){return e&&e.role==='drone'&&e.mom?pvpKey(e.mom):null}
+// everything a pilot belongs to: their own company, the one they joined, their declared faction (or their company's), their power
+function pvpAff(k){const now=performance.now(),c=PVP.aff[k];if(c&&c.S===S&&now-c.t<PVP.affT)return c.s;const s=new Set(['co:'+k]);
+  try{const P=S.pilots&&S.pilots[k]||(isMe(k)?S.player:null),o=cmMemberOf(k);if(o)s.add('co:'+o);
+    for(const Q of[P,o&&S.pilots&&S.pilots[o]]){if(!Q)continue;const F=facFounder(Q);if(F)s.add('co:'+(F===P?k:pkeyOf(F)))}
+    if(P&&P.sworn)s.add('sw:'+P.sworn)}catch(e){pvpErr(e)}
+  PVP.aff[k]={t:now,s,S};return s}
+function pvpMates(a,b){if(a===b)return true;const A=pvpAff(a);for(const x of pvpAff(b))if(A.has(x))return true;return false}
+// the pairs at each other's throats: 'a|b' -> until (S.T). A galaxy restart forgets them
+function pvpPair(a,b){return a<b?a+'|'+b:b+'|'+a}
+function pvpMap(){if(PVP.S!==S){PVP.S=S;PVP.f={}}return PVP.f}
+function pvpFeud(a,b){if(!a||!b||a===b)return false;const t=pvpMap()[pvpPair(a,b)];return!!t&&t>S.T&&!pvpMates(a,b)}
+// two ships: is o hostile to pilot ship e
+function pvpFoe(e,o){const a=pvpKey(e),b=pvpKey(o);if(!a||!b)return false;return NET.cl?e.isPlayer&&hfMineFoe(o):pvpFeud(a,b)}
+function pvpTell(k,t){try{if(!t)return;if(NET.host&&!isMe(k))netMsg(k,'flash',t,true);else if(k===(NET.me||'me'))flash(t,true)}catch(e){pvpErr(e)}}
+function pvpName(k){const P=S.pilots&&S.pilots[k]||(isMe(k)?S.player:null);return P&&P.name||'a pilot'}
+// guard drones of both pilots go for the other's ship (e.hfFoe, as any ship a pilot provoked: 1289_hitflip.js)
+function pvpDrones(e,k){for(const d of e.drones||[])if(d.alive&&d.role==='drone'&&!d.cvMine&&!d.mbm)(d.hfFoe||(d.hfFoe={}))[hfKey(k)]=S.T+PVP.foeT}
+function pvpHit(s,e,a,b){const f=pvpMap(),p=pvpPair(a,b);
+  if(f[p]>S.T){f[p]=S.T+PVP.foeT;pvpDrones(s,b);pvpDrones(e,a);return}
+  const N=e.pvN||(e.pvN={});let R=N[a];if(R&&S.T-R.t>PVP.forget)R=null;if(!R)R=N[a]={n:0,t:-99};if(S.T-R.t<PVP.gap)return;R.n++;R.t=S.T;
+  if(R.n<PVP.need){pvpTell(a,`Careful: you hit ${pvpName(b)}, another pilot (${R.n} of ${PVP.need}). ${R.n>=PVP.need-1?'One more hit':'A third hit'} and you are hostile to each other.`);
+    if(R.n===1)pvpTell(b,`⚠ ${pvpName(a)} hit your ship.`);return}
+  delete N[a];if(s.pvN)delete s.pvN[b];f[p]=S.T+PVP.foeT;pvpDrones(s,b);pvpDrones(e,a);
+  pvpTell(a,`⚠ You attacked ${pvpName(b)}: you are hostile to each other now.`);pvpTell(b,`⚠ ${pvpName(a)} is attacking you. You can lock and fire back (${kb('tgtH')} targets them).`);
+  hfPush(a,S.pilots&&S.pilots[a],true);hfPush(b,S.pilots&&S.pilots[b],true)}
+// k's fights are over: its drones (let go as it died, so named here) and the others' forget them
+function pvpEnd(k,mine){for(const p in pvpMap())if(p.split('|').includes(k))delete PVP.f[p];
+  for(const d of mine)if(d.hfFoe)for(const x in d.hfFoe)if(S.pilots&&S.pilots[x])delete d.hfFoe[x];
+  for(const d of W?W.ents:[])if(d.hfFoe&&pvpMom(d))delete d.hfFoe[hfKey(k)]}
+
+// ---- who a round, beam or blast can hit
+{const o=hostAt;hostAt=function(side,src,e){try{if(src&&e&&hfOn()){const b=pvpKey(e)||pvpMom(e),a=b&&(pvpKey(src)||pvpMom(src));
+  if(a&&a!==b){if(pvpMates(a,b))return false;if(pvpKey(e))return pvpKey(src)?true:pvpFeud(a,b)}}}catch(err){pvpErr(err)}return o.apply(this,arguments)}}
+// a round an AI gunner fired (a corvette's gunner, a turret nobody mans), not one a pilot fired
+function pvpAuto(at){return!!(at&&at.tur&&!at.gk&&!at.pvS&&!(at.mg&&at.src&&at.src.cls!=='corvette'))}
+{const o=damageShip;damageShip=function(e,dmg,srcSide,at){let a=null,b=null,s=null;
+  try{if(!NET.cl&&at&&at.src&&e&&e.alive&&hfOn()){s=at.src;b=pvpKey(e);const m=b||pvpMom(e);a=m&&(pvpKey(s)||pvpMom(s));if(a&&m&&a!==m){if(pvpMates(a,m))return;if(b&&pvpAuto(at)&&!pvpFeud(a,b))return}}}catch(err){pvpErr(err)}
+  const r=o.apply(this,arguments);
+  // the ship that hit you is the one your drones and helpers look to
+  try{if(a&&b&&a!==b&&e.alive&&pvpFeud(a,b)){e._atk=s;e._atkT=W.t}}catch(err){pvpErr(err)}return r}}
+// a hit that did damage counts
+{const o=dmgRec;dmgRec=function(e,src,at,d){const r=o.apply(this,arguments);try{if(d>0&&!NET.cl&&at&&at.src&&hfOn()){const b=pvpKey(e),a=b&&pvpKey(at.src);if(a&&a!==b&&!pvpMates(a,b))pvpHit(at.src,e,a,b)}}catch(err){pvpErr(err)}return r}}
+// shot down: the fight between them is over; the one who fired the last round is told and counts the kill
+{const o=killShip;killShip=function(e,src,at){let a=null,b=null;try{if(!NET.cl&&e&&e.alive&&hfOn()){b=pvpKey(e);a=b&&at&&at.src?pvpKey(at.src)||pvpMom(at.src):null}}catch(err){pvpErr(err)}
+  const w=W,dr=b?(e.drones||[]).slice():[],r=o.apply(this,arguments);try{if(b){inW(w,()=>pvpEnd(b,dr));if(a&&a!==b){const P=S.pilots&&S.pilots[a];if(P)P.kills=(P.kills||0)+1;keyFeed(a,`✔ You shot down ${pvpName(b)}.`,'good')}}}catch(err){pvpErr(err)}return r}}
+
+// ---- lock, T list and missiles: a pilot hostile to you is in the list the server already sends each pilot (hfFoesOf)
+{const o=hfFoe;hfFoe=function(e,k){const b=pvpKey(e);if(b&&k)return pvpFeud(b,isMe(k)?NET.me||'me':k);return o.apply(this,arguments)}}
+{const o=hfFoesOf;hfFoesOf=function(pid){const r=o.apply(this,arguments);try{const P=S.pilots&&S.pilots[pid],w=P&&WORLDS[P.sector];if(w)for(const e of w.ents)if(e.rp&&e.rp!==pid&&e.alive&&pvpFeud(e.rp,pid))r.push(String(e.id))}catch(err){pvpErr(err)}return r}}
+// T looked only for hostile sides: the nearest ship hostile to you by its hits counts too (Q's list already had it)
+{const o=targetNearest;targetNearest=function(mode){if(mode!=='hostile'||!W||!W.player)return o.apply(this,arguments);let b=null;try{b=hostileList().find(e=>hfMineFoe(e))||null}catch(err){pvpErr(err)}if(!b)return o.apply(this,arguments);
+  const was=W.tgt,f=hostileTargets().filter(t=>t.ref!==b&&hostile('player',t.ref.side||t.ref.fac));if(f.length)o.apply(this,arguments);if(!f.length||W.tgt===was||!W.tgt||d3(b,W.player)<d3(W.tgt.ref,W.player))W.tgt={kind:'ship',ref:b}}}
+// the swarm key and the Gannet's barrage asked for a hostile side: a ship hostile to you by its hits counts too
+{const o=fireSwarm;fireSwarm=function(){const T=NET.cl&&W&&W.tgt&&W.tgt.kind==='ship'?W.tgt.ref:null;if(!T||!hfMineFoe(T)||hostile('player',T.side))return o.apply(this,arguments);
+  const sd=T.side;T.side='brood';try{return o.apply(this,arguments)}finally{T.side=sd}}}
+
+// ---- what fights by itself: only at a pilot already hostile to its own
+{const o=hostE;hostE=function(a,e){if(PVP_CUR&&e&&(e.rp||e.isPlayer)&&e!==PVP_CUR)try{if(pvpFoe(PVP_CUR,e))return true;const x=pvpKey(PVP_CUR),y=pvpKey(e);if(x&&y&&pvpMates(x,y))return false}catch(err){pvpErr(err)}return o.apply(this,arguments)}}
+function pvpAs(fn){return function(e){if(!e||!pvpKey(e))return fn.apply(this,arguments);const c=PVP_CUR;PVP_CUR=e;try{return fn.apply(this,arguments)}finally{PVP_CUR=c}}}
+turretAI=pvpAs(turretAI);turretPick=pvpAs(turretPick);launchSwarm=pvpAs(launchSwarm);ganTargets=pvpAs(ganTargets);
+{const o=cvFoe;cvFoe=function(e,t){const a=pvpKey(e),b=a&&pvpKey(t);if(!b||a===b)return o.apply(this,arguments);
+  try{if(!t.alive||t.inJump||mHid(t,e)||t.isPlayer&&(S.player.docked||W.dead)||pvpMates(a,b))return false;if(PVP_SEAT||pvpFoe(e,t))return true}catch(err){pvpErr(err)}return o.apply(this,arguments)}}
+{const o=cvMslFoe;cvMslFoe=function(e,S0,R){const r=o.apply(this,arguments);if(r||!pvpKey(e))return r;let best=null,bd=R;try{for(const m of W.missiles){if(!m||m.harp||m.jt||!m.src||m.src===e||!(m.tgt===e||pvpFoe(e,m.src)))continue;const d=d3(m,S0);if(d<bd&&cvArc(S0,m.x,m.y,m.z)){bd=d;best=m}}}catch(err){pvpErr(err)}return best}}
+// flak bursts near a pilot only once hostile, or when a pilot in the seat fired it
+{const o=cvgnFlakFire;cvgnFlakFire=function(e,i,S0,dir,fuse,gas,seat){const s=o.apply(this,arguments);if(s&&seat)s.pvS=1;return s}}
+{const o=cvgnFlakFoe;cvgnFlakFoe=function(s,t){if(s&&s.src&&!s.pvS&&!PVP_SEAT)try{const a=pvpKey(s.src),b=a&&pvpKey(t);if(b&&a!==b&&!pvpFoe(s.src,t))return false}catch(err){pvpErr(err)}return o.apply(this,arguments)}}
+// a pilot in a Weapons Bay seat shoots whoever is under the sight; the Payload Bay's launchers still want a hostile
+{const o=cvSeatFire;cvSeatFire=function(p,G){if(!G||G.k!=='weapons'||!W)return o.apply(this,arguments);const n=W.shots.length,c=PVP_SEAT;PVP_SEAT=1;try{return o.apply(this,arguments)}finally{PVP_SEAT=c;for(let i=n;i<W.shots.length;i++)W.shots[i].pvS=1}}}
+// away from the helm, the corvette's AI pilot evades a hostile pilot as it does any attacker
+{const o=aiplFoe;aiplFoe=function(e){return e&&e.rp&&e.alive?hfMineFoe(e):o.apply(this,arguments)}}
+{const o=aiplAttacker;aiplAttacker=function(p,A){const r=o.apply(this,arguments);if(r||!(A.hitT!=null&&W.t-A.hitT<6))return r;let b=null,bd=2600;for(const e of W.ents)if(e.rp&&e!==p&&hfMineFoe(e)){const d=d3(e,p);if(d<bd){bd=d;b=e}}return b}}
+
+// ---- a pilot's screen
+// may my guns hit this ship's pilot
+function pvpOpen(e){const p=W&&W.player;return!!(p&&e&&e!==p&&e.rp&&hfOn()&&!pvpMates(pvpKey(p),e.rp))}
+{const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{const c=octx,p=W&&W.player;if(!c||!p||!running||S.player.docked||W.dead||W.bridge||W.cvBr||W.jump||LR||!hfOn())return r;
+  const T=W.tgt&&W.tgt.kind==='ship'&&validTgt(W.tgt)?W.tgt.ref:null;c.save();c.setTransform(DPR,0,0,DPR,0,0);
+  for(const e of W.ents){if(!e.rp||!e.alive||e===p||!hfMineFoe(e)||!seenShip(e))continue;const P=proj(e.x,e.y,e.z);if(P.behind||P.x<0||P.y<0||P.x>VW||P.y>VH)continue;const q=Math.max(12,projR(P.d,e.st.radius*1.3))+6;
+    c.strokeStyle='#ff5d4f';c.lineWidth=2;c.beginPath();for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,1]]){c.moveTo(P.x+x*q,P.y+y*(q-9));c.lineTo(P.x+x*q,P.y+y*q);c.lineTo(P.x+x*(q-9),P.y+y*q)}c.stroke();
+    c.font='600 11px "Saira Semi Condensed",sans-serif';c.textAlign='center';c.fillStyle='#ff5d4f';c.fillText('HOSTILE PILOT',P.x,P.y-q-6)}
+  if(T&&!hostile('player',T.side)&&S.player.wpn!=='laser'&&!W.cvSeat&&(hfMineFoe(T)||pvpOpen(T))){const l=leadPoint(p,T,p.st.shotSpd||SHOT_SPD),L=proj(l.x,l.y,l.z);
+    if(!L.behind){c.strokeStyle=hfMineFoe(T)?'#ff5d4f':'#f0b24a';c.lineWidth=1.5;c.beginPath();c.moveTo(L.x,L.y-8);c.lineTo(L.x+8,L.y);c.lineTo(L.x,L.y+8);c.lineTo(L.x-8,L.y);c.closePath();c.stroke()}}
+  c.restore()}catch(err){pvpErr(err)}return r}}
+HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!W||!S||!hfOn())return r;const C=$('contacts');let n=0;
+  if(C)for(const b of C.querySelectorAll('.ct[data-cid]')){if(b.classList.contains('h'))continue;const e=W.ents.find(x=>String(x.id)===b.dataset.cid);if(e&&e.rp&&hfMineFoe(e)){b.classList.add('h');n++}}
+  if(n){const h=C.querySelector('.ctt'),B=h&&h.querySelector('b'),L=h&&h.querySelectorAll('span');if(B)B.textContent=`${(parseInt(B.textContent)||0)+n} hostile`;else if(L&&L[1])L[1].outerHTML=`<b>${n} hostile</b>`}
+  const T=W.tgt&&W.tgt.kind==='ship'&&validTgt(W.tgt)?W.tgt.ref:null,el=$('hTgt');if(T&&T.rp&&el){const t=el.querySelector('.ts'),x=t&&t.firstChild;
+    if(x&&x.nodeType===3&&/friendly\s*$/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/friendly\s*$/,hfMineFoe(T)?'hostile pilot':pvpOpen(T)?'not in your company or faction: your guns can hit them':'same company or faction')}}catch(err){pvpErr(err)}return r},'2060_pvp');
+
+//@src persist/2063_visityard.js
 // ============================================================ Stations sell hulls to visitors, and a base wears its owner's colour (Matt, 23 Dec 2026; persistent galaxy only)
 // Matt: "Alex can't purchase hulls at Dusk lanes station - Ship - Hulls nothin shows" / "And it shows as Crimson for him rather
 // than the color i chose." Alex is a visitor (no company) at Matt's Station.
@@ -61302,7 +61494,7 @@ function vydYard(R){return!!(R&&R.owner==='player'&&R.hull>0&&isPSta(R)&&hasB(R,
   const pr=hullOwned(P,arg)?0:Math.max(0,Math.floor(hullPrice(arg)-vchOf(P,arg))),was=P.cls,r=o.apply(this,arguments);
   if(P.cls===arg&&was!==arg&&pr>0&&String(dockErr||'').startsWith('✓')){const O=baseOwnerP(R);if(O&&O!==P){P.credits-=pr;ctPay(O,pr);const what=`${P.name||'A visitor'} bought a ${CLASSES[arg].name}`;eco(R,'hulls sold',pr,what);
     keyFeed(R.pid||'me',`${what} at ${R.name}: ${fmt(pr)} cr to your ${coFunded(O)?'company treasury':'credits'}.`,'good')}}
-  return r},'2057_visityard');}
+  return r},'2063_visityard');}
 // ---- the Hulls view with no yard behind it
 // does this station sell hulls to a pilot who only visits it?
 function vydSells(R,P){try{if(vydYard(R))return true;if(!R||R.hull<=0||!(R.owner==='neutral'||FAC_IDS.includes(R.owner))||hostile('player',R.owner)||bdDark(R.sid))return false;
@@ -61324,7 +61516,7 @@ function vydHtml(c,P){const L=vydNear(P,3),ks=YARD_IDS.filter(k=>k!==P.cls&&!/^g
 {RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(dockTab!=='ship'||!P||!P.docked||S.unb||S.training)return r;const c=dockCtx(),B=$('dBody');
   if(c&&c.visitYard&&B)for(const n of B.querySelectorAll('.note'))if(/paid to the station's faction/.test(n.textContent))n.textContent=n.textContent.replace("paid to the station's faction",`paid to ${drOwnerName(S.stations[P.sector])}'s company`);
   if(!c||c.hulls||!B||B.querySelector('.vyd'))return r;
-  const d=document.createElement('div');d.className='vyd';d.innerHTML=vydHtml(c,P);B.insertBefore(d,B.firstChild)}catch(e){console.error(e)}return r},'2057_visityard');}
+  const d=document.createElement('div');d.className='vyd';d.innerHTML=vydHtml(c,P);B.insertBefore(d,B.firstChild)}catch(e){console.error(e)}return r},'2063_visityard');}
 
 //@src 17_main.js
 // ============================================================ main loop
