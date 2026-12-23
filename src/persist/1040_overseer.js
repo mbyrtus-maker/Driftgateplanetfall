@@ -74,7 +74,7 @@ function ovDefend(P){const A=P.ov;
 // a hire that can't be made (no recruits, the hangar full) is reported once a base until it next succeeds
 function ovWhy(P,R,m){const A=P.ov,w=(A.why=A.why||{});if(w[R.sid]===m)return;w[R.sid]=m;ovLog(P,`${R.name}: couldn't hire. ${String(m)}`,'warn')}
 function ovHireCls(P,R){const rock=S.sectors[R.sid]&&S.sectors[R.sid].ast.some(a=>!a.rift&&!a.comet&&oreTotal(a)>0);
-  const L=rock?['dredger','prospector','skiff']:['bulker','freighter','courier'];return L.find(c=>CLASSES[c]&&hullRatingOK(P,c))||null}
+  const L=rock?['dredger','prospector','skiff']:[...((S.econ.treasury[P.co&&P.co.w]||0)>=hullPrice('bulkfr')*BF.ovK?['bulkfr']:[]),'bulker','freighter','courier'];return L.find(c=>CLASSES[c]&&hullRatingOK(P,c))||null}
 function ovEcon(P){if(S.T>=(P.ov.growT||0)){P.ov.growT=S.T+(ovHas(P,'Restless')?OV_G.every/2:OV_G.every);try{ovGrow(P)}catch(e){console.error(e)}}const A=P.ov,order=['hangar','defence','storage','forge','market','yard'].filter(k=>STA.B[k]),grow=ovHas(P,'Expansionist')||rgHas(P,'Industrious');
   for(const R of ovBases(P)){R.buy=R.buy||{};R.sell=R.sell||{};R.stock=R.stock||{};
     // laid-up crews: a standing order for Alloy Plate, and a supply job if no trader has brought it in 10 minutes
@@ -184,7 +184,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 //     is replaced by the next hull up;
 //   - only while the treasury holds the reserve plus 12 hours of wages plus the project's worth (Penny-pincher x2, Cautious x1.5,
 //     Expansionist x0.6). Every credit and good moves through the game's own actions, so the ledger stays exact.
-const OV_G={every:600,wageH:12,colHrs:6,colLow:2,colJobH:4,mine:['skiff','prospector','dredger'],haul:['courier','freighter','bulker'],
+const OV_G={every:600,wageH:12,colHrs:6,colLow:2,colJobH:4,mine:['skiff','prospector','dredger'],haul:['courier','freighter','bulker','bulkfr'],
   devOrder:['life','def','store','hangar','armor','prod'],kit:'kit_station'};
 // the overseer builds from the base's store only, never from the (offline) pilot's own hold
 function ovNoHold(P,fn){const c=P.cargo;P.cargo={};try{return fn()}finally{P.cargo=c}}
