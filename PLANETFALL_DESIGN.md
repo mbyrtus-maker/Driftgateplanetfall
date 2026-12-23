@@ -11283,3 +11283,15 @@ Built 23 Dec 2026, persistent copy only, after Matt's "ok approved all econ ship
 | Varkesh | 19.5 ± 0.8 | 22.2 ± 1.1 |
 
 Varkesh led before and leads by more now. The rise is borderline, not established: +5.2 in the first 12 galaxies, +1.6 in the 28 run after to check it. Nothing was tuned. Recheck with more galaxies before touching a dial.
+
+*Superseded: the powers never built one of these ships in that check (see the next section), so the "With the ships" column is a second sample of the galaxy without them, and Varkesh's rise was chance.*
+
+### The powers build their economy ships a little at a time (Matt, 23 Dec 2026)
+Matt: "These will be built by AI and utilized by AI as well I hope?" They weren't. Four 12-hour galaxies on the merged build: no power built a single Salvage ship, Bulk Freighter or Mining barge. A power built one only with three times its plate and coil in the warehouse, and a power spends both as fast as it makes them (plate mostly 0 to 100, against 300 to 360 asked). There were also no wrecks to salvage: a capital destroyed in a system nobody has open turned to drifting dust at once. The tests had handed the powers their materials, so they missed it.
+- **The slip** (`src/persist/2015_ecslip.js`, `S.ecSlip`): from 30 minutes on, each power has one hull building at its home station. Every 30 s up to 3 plate, 2 conduit, 1 coil, 1 lattice and 1 drone go into it, never the warehouse's last few. Order: Salvage ship, Mining barge, Bulk Freighter, second Salvage ship, second Bulk Freighter. A lost ship is laid down again. A power that lost its home waits. On the ledger.
+- **Wrecks out of view:** a capital destroyed where nobody is leaves a wreck for 30 minutes, as in view. Pilots, crews and powers can all go and cut it.
+- **Overseers** hire one Salvage ship crew per base when there is a wreck within 4 jumps and the treasury holds 4 times the hull's price. (They hired barges, and freighters at bases with no rock, already.)
+- **Measured:** 4 galaxies, every power had 2 Salvage ships, 1 barge and 2 Bulk Freighters by hour 9. In 3 galaxies of 12 h: 89 to 173 wrecks, 24,000 to 50,000 t salvaged, 42 to 112 Bulk Freighter runs carrying 6,000 to 17,000 t. Ledger exact.
+- **Balance** (40 galaxies, 12 h, as above; the 80 without the ships in use are the two samples in the section before this): mean peak systems Varkesh 19.2 ± 0.6 (20.9), Halcyon 16.9 ± 0.5 (17.8), Ostrova 16.7 ± 0.7 (16.3), Brood 13.8 ± 0.2 (12.5). The Brood peaks about one system higher; the powers are no further apart. Nothing tuned.
+- Independent pilots don't fly these ships, and the Unbound and the Brood have none (by design).
+- Tests: `tools/tests/persist_ecslip.py` (new, gives the powers nothing), `persist_mbarge.py` PART 3 (failed one run in eight: the crew barge had not parked; cause not traced). `persist_overseer.py` had been stopped at the start page by the no-solo rule since 20 Dec; it launches again, and three of its checks are out of date with later rules (brand parts, pressed claims, the flip contract), failing the same without this change; a fourth, the plate order, passes or fails by galaxy.
