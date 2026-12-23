@@ -1,4 +1,4 @@
-# Training leads into the story (Matt, 23 Dec 2026; src/persist/2042_trstory.js), on the real galaxy server: a finished section
+# Training leads into the story (Matt, 23 Dec 2026; src/persist/2045_trstory.js), on the real galaxy server: a finished section
 # offers the next and the story, the start screen keeps the picks, the server pays the Training XP once and Act I opens for the
 # guest, the story box, journal card and Overview card show, and the first job completes the first step.
 #   CHROME=... python3 tools/tests/persist_trstory.py     (build the persistent copy first; DG_OUT=<folder> saves pictures)

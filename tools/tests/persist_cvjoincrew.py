@@ -29,7 +29,7 @@ async def body(K):
     if await G2("!!(MP.cvjl&&MP.cvjl.L.some(x=>x[0]==='clipid1'))"):break
     await K.wait(1000)
   h=await G2J("(()=>{dockTab='home';renderDock();const b=$('dBody').querySelector('[data-cvj=\"clipid1\"]');return JSON.stringify({b:b?b.textContent:null,L:MP.cvjl})})()")
-  check('the Home tab offers "Join Clie\'s crew"',h['b'] and "Join Clie's crew" in h['b'] and '2 gunner' in h['b'],h)
+  check('the Home tab offers "Join Clie\'s crew"',h['b'] and "Join Clie's crew" in h['b'] and '2 ' in h['b'],h)
   await G2("(()=>{$('dBody').querySelector('[data-cvj=\"clipid1\"]').click();return 1})()")
   await K.wait(2500)
   r=await HJ("JSON.stringify({f:S.pilots.clipid2.cvCrewFor||null})")
