@@ -14,7 +14,7 @@ async def main():
     await pg.goto(GAME+'?name=Tester',wait_until='domcontentloaded');await pg.wait_for_function('window.__dg&&__dg.ev("MDL.ready")',timeout=90000)
     await pg.evaluate("__dg.ev('nsBlock=function(){return false}')");await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(2000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
-    await ev("(()=>{WGD.clear();rgxSetQ('medium');undock();WGD.every=1;return 1})()");await pg.wait_for_timeout(9000)
+    await ev("(()=>{WGD.clear();WGD.watch();rgxSetQ('medium');undock();WGD.every=1;return 1})()");await pg.wait_for_timeout(9000)
     s=json.loads(await ev("JSON.stringify({checks:WGD.checks,f:WGD.f,off:WGD.off,state:WGD.state,err:WGD.err||null})"));print('  normal',s)
     ok(s['checks']>=2 and s['f']<.05 and not s['off'],'normal flight: checked, no white, nothing turned off')
     # the painted sky goes white on this "card", past the sky guard (as on Matt's)

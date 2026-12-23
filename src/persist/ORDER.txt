@@ -296,3 +296,4 @@
 2012_ecstory.js
 2015_ecslip.js
 2018_magload.js
+2021_hitch.js
