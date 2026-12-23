@@ -24,6 +24,7 @@ async def body(K):
   await pg.click('#trPick [data-trk="b1"]');await pg.wait_for_timeout(1500)
   await ev("(S.training.j=TRAIN[S.training.i].steps.length-1,trEnter(),1)");await pg.wait_for_timeout(800)
   await pg.click('#train [data-tr="ack"]');await pg.wait_for_selector('#train [data-trs="story"]',timeout=20000);await shot(pg,'1_section_complete')
+  k=await ev("document.querySelector('#dock .c-foot [data-act=launch] kbd').textContent+kb('act')");K.check('the Launch button names the key',k=='FF',k)
   t=await pg.inner_text('#train');K.check('a finished section offers the next one and the story','Contracts and standing' in t.replace('CONTRACTS AND STANDING','Contracts and standing') and 'Varga' in t,t)
   await pg.click('#train [data-trs="next:b2"]');await pg.wait_for_timeout(2500)
   r=json.loads(await ev("JSON.stringify({t:S.training.track,j:S.training.j,d:S.player.docked,run:running,x:$('train').innerText.slice(0,60)})"))

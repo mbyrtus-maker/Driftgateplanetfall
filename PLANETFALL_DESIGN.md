@@ -11351,6 +11351,12 @@ Matt sent the recording (a B-wing's wings deploying, 60.9 to 68.6 s of `B-Wing.w
 - **Mine:** the same tones, beats and rumble at 0.82 of the pitch (Matt asked for a lower tone), and each ship's own pitch on top (the Huckster 0.92 of that). Opening spins up fast and runs down long; closing winds up long and stops short (Matt: "unwinding or winding if going back"). The latch's knock ends both.
 - **Match:** the share of loudness in each of eight bands is within 5 dB of the clip's (within 2 dB in the loud ones), and the surge is as deep (0.31 against 0.30).
 
+### Swarm pods stay as they are (Matt, 23 Dec 2026)
+Matt: "I was killed by unbound my huckster's swarm missiles seemed to do 0 damage". On the galaxy server the pods launch and all eight
+micro-missiles hit, for 8.4 each (67 a pod, `SWARM_K` .35) against 160 for a pilot's missile (`LOAD.mslK`), and an Unbound ship's shields
+refill between volleys. His own fight was not seen. Pods refill together 30 s after the first is fired, on both guest and server.
+Offered 160 a pod for gunboats only, or for every ship; Matt chose "Leave it as it is". Nothing changed in the game.
+
 ### Gunboats: linked guns side by side, and a free-firing cannon (Matt, 23 Dec 2026; persistent galaxy only)
 - **Linked guns** (Matt: "some new visuals are needed, dual lasers, quad lasers, twin and quad machine guns close together firing simultaneously"): a twin's or quad's rounds and beams used to be drawn as wide as a single gun's and to meet in one point, so they read as one. Now each barrel has a thinner round or beam of its own, and barrels of one set (within 16 m of each other) fly side by side, about 4 m apart, all the way in; sets on opposite wings close in to a tight formation round the aim point (`gbAim`, `gbLkDraw` in `src/persist/1979_gbguns.js`). Other pilots see the same.
 - **The Huckster has two sets of four that take turns**, every barrel of a set together; it is not eight linked guns (Matt: "Its two four linked so the every other was correct").
@@ -11423,6 +11429,12 @@ Test: `tools/tests/persist_colorders.py` (real clicks in the four places), an Of
 Matt: "The troops should actually be in the streets as well". Only the Spaceport district had any, up to 8 pairs along the walls of a 90 m street, easily missed; a City's Exchange district and a Metropolis's Heights had none. Now (`ctrStreets` in `src/persist/1802_coltroops.js`) every open-air room of every district has squads of four marching its length (two on a narrow terrace) and armed sentries in pairs along both sides, the first where you walk in, under a "Troops deployed" sign. With 20 Troops: 20 on an Outpost's yard, 48 in the Spaceport district, 24 at the Exchange, 57 on the Heights; fewer with fewer Troops. They keep clear of stalls, benches, garden beds, doors, desks and barricades, and off the lanes people walk where they can. They appear and leave when the order is given. Looks only: no number changed.
 Test: `tools/tests/persist_coltroops.py` (Outpost, Town, Metropolis; `DG_OUT` for pictures).
 
+### A damaged capital burns at spots on its hull (Matt, 23 Dec 2026; persistent test copy only)
+Matt, with a picture of a huge white and orange fireball over a capital's hull beside its docking bay: "Not sure whats going on there", then "Damaged hull?". Right: it was his Destroyer Indomitable, at 664 of 2,845 hull (23%) in the galaxy's save. Any ship below 34% hull burns (phase 2's fire, `1670_gfxfx2.js`), but the flame was made for fighters: one card sized to the ship and pulled out to its bounding sphere. On a Destroyer that is 137 m across, hanging in front of the hull, bright enough to bloom to solid white. Not a blast, and nothing was being hit. Reproduced on the server path at the same hull.
+- **Now** (`src/persist/2039_capfire.js`) a corvette or anything bigger burns at several small fires: 5 below 34% hull, 8 below 22%, 12 below 12%. Each sits on a face of the ship's own model, turns with it, is hidden by the hull from the far side, and trails a little smoke (timed by the clock, not the frame rate). On a Destroyer each is 22 to 37 m across.
+- Fighters, gunboats and other small hulls burn as before. Medium and High only, display only: damage and repairs are unchanged.
+- Test: `tools/tests/persist_capfire.js` (a guest beside its own Destroyer at 90, 23 and 8% hull). No storyline step: a fix.
+
 ### Sound settings a new pilot starts with (Matt, 23 Dec 2026; persistent copy only)
 Matt, with his own Sound pop-up: "Should be default settings for new pilots".
 - **Now:** Effects on at 100%, Music on at 5% (was off, at 35%), Boarding music on, Graphics High, Sound quality Full (was Classic). Effects, Boarding music and High already were the defaults.
@@ -11438,4 +11450,5 @@ Matt: "Make sure the training takes people to the story afterwards. Smooth trans
 - **Training XP on the server:** the pilot's game says it trained (`trdone`), and the server pays the 600 XP and First Light once per pilot (`cnt.trained`), for pilots who trained after joining as well. The browser's word is trusted, as a new pilot's own record was before the server.
 - **On the server:** the story box shows in flight (the first two or three steps, then "+ N more on the Pilot page"; it gives up lines rather than run under the radar), act banners reach the pilot, and a story message that comes while docked waits for the launch.
 - **Overview story card:** the act, its next step with how to do it, XP and pay, and a button to it; between acts, how far the next is. Click its header to fold it (it shares the HUD box's fold). Act I's "Show me a job" picks a delivery the pilot can fill now. The job a button picked was also dropped on the board's first showing after docking (the Overview's older "Show me the job" too); fixed.
+- The dock's Launch button showed E while the key (and the first lesson) is F; it names the real key now.
 - `src/persist/2042_trstory.js`; test `tools/tests/persist_trstory.py`. `trainsec.py` pressed old keys and stopped short of today's bigger stations; fixed, and all six sections finish on the persistent copy (the Combat section's two live raiders are weakened in the test, as the game clock crawls there).

@@ -97,3 +97,5 @@ function trsHaul(c,P){try{const L=jobsList(c,P,[P.cargo],!!(c.contracts||P.sworn
 function trsShown(){try{jbDefKey=S.player.cls+'|'+jbDockN;if(typeof jobSub!=='undefined')jobSub='all'}catch(e){}}
 DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='nsjob')trsShown();if(act==='trsfold'){try{localStorage.setItem(STT.key,sttFold()?'0':'1')}catch(e){}renderDock();return}
   if(act==='trsjob'){const c=dockCtx(),P=S.player,A=stActs(P).find(A=>!stOf(P).acts[A.n]),j=c&&(A&&A.n===1&&!stOf(P).done.i_job&&trsHaul(c,P)||nsJob(c,P));dockTab='jobs';if(j){trsShown();jobFilter=JOB_TY[j.ty]?j.ty:'all';jobSel=j.id}renderDock();return}return o.apply(this,arguments)},'2042_trstory');
+// the dock's Launch button named E (its key before 8 Dec 2026) while the first lesson says to press F: it names the real key
+RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const k=document.querySelector('#dock .c-foot [data-act="launch"] kbd'),t=kb('act');if(k&&k.textContent!==t)k.textContent=t}catch(e){}return r},'2042_trstory');
