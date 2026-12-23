@@ -12,8 +12,10 @@
 //    a few texels are near white it is painted again, and if it is still white the game's own sky is used in that system
 //    for the rest of the session. Each finding goes to the console ("sky: …", and SKG holds the counts) so the cause can
 //    be traced further.
-// See "The painted sky never turns white" in PLANETFALL_DESIGN.md.
-const SKG={every:6,last:0,checks:0,white:0,redraws:0,off:{},log:[]};
+// Since 23 Dec 2026 the picture is checked only as it is painted, not every 6 s: each read-back makes the game wait for the
+// graphics card (a hitch), and the white shapes were never the sky (1856_fxclamp.js). SKG.watch() brings the repeat back.
+// See "The painted sky never turns white" and "Hitching" in PLANETFALL_DESIGN.md.
+const SKG={auto:false,watch(){SKG.auto=true;return 'sky guard on for this session'},every:6,last:0,checks:0,white:0,redraws:0,off:{},log:[]};
 rskyProg=function(){if(RSK.prog)return RSK.prog;
   const FS=RPL_HDR+'#define OCT 5\nuniform vec3 uSd,uNb,uT1,uT2,uT3;uniform vec4 uK;varying vec2 vU;'+RPL_NOISE
     +'float neb(vec3 d,vec3 o,float f){float mk=smoothstep(.47,.7,fb3(d*1.25+o));if(mk<=0.)return 0.;float w=fb3(d*2.3+o.yzx);float nb=fb(d*f+o.zxy+vec3(w*2.1)),fil=clamp(1.-abs(2.*fb(d*f*1.7+o+vec3(w*1.4))-1.),0.,1.);return mk*(smoothstep(.4,.82,nb)*.78+pow(fil,7.)*.3*smoothstep(.3,.6,nb));}'
@@ -39,4 +41,4 @@ function skgCheck(why){const key=RSK.key;if(!key||!RSK.tex||SKG.off[key])return;
 // for the frame: a system whose sky stayed white draws the game's own sky; every few seconds the picture is checked again
 {const o=draw3D;draw3D=function(){const sid=(typeof SCN!=='undefined'&&SCN&&SCN.sid)||'menu',key=sid+'/'+(RGX.q==='high'?2048:1024),off=!!SKG.off[key];const s0=RPL.skyOff;if(off)RPL.skyOff=1;
   try{return o.apply(this,arguments)}finally{if(off)RPL.skyOff=s0;
-    try{if(!off&&RGX.q!=='low'&&!RGX.srv&&W&&RSK.key===key&&Math.abs(W.t-SKG.last)>SKG.every)skgCheck('recheck')}catch(e){}}}}
+    try{if(SKG.auto&&!off&&RGX.q!=='low'&&!RGX.srv&&W&&RSK.key===key&&Math.abs(W.t-SKG.last)>SKG.every)skgCheck('recheck')}catch(e){}}}}
