@@ -37,15 +37,17 @@ async def body(K):
   await pg.keyboard.press('BracketLeft');await K.wait(400);a=await G("sttFold()&&$('hStory').classList.contains('fold')");await pg.keyboard.press('BracketLeft');await K.wait(400)
   check('[ folds the story and opens it again',a and not await G("sttFold()"))
   # ---- the readout
-  r=await J(f"{{row:$('hIco').textContent,lab:[...document.querySelectorAll('#hIco [aria-label]')].map(e=>e.getAttribute('aria-label')),fl:{vis}('hWpn'),cd:{vis}('hCds'),ammo:S.player.ammo,rack:S.player.rack+'/'+pRack(S.player),hold:Math.round(invMass(S.player.cargo))+'/'+W.player.st.cargo,bar:getComputedStyle($('bS')).fontSize,v:$('bS').querySelector('.v').textContent,sh:Math.round(W.player.shield)}}")
-  check('icons with the right numbers in place of the words',any(f"rounds {r['ammo']}"==x[-len(f"rounds {r['ammo']}"):] for x in r['lab']) and 'Missiles '+r['rack'] in r['lab'] and 'Hold, tonnes '+r['hold'] in r['lab'] and not r['fl'] and not r['cd'] and r['bar']=='0px' and 'ready' not in r['row'],r)
+  r=await J(f"{{row:$('hIco').textContent,lab:[...document.querySelectorAll('#hIco [aria-label],#hWp [role=img]')].map(e=>e.getAttribute('aria-label')),fl:{vis}('hWpn'),cd:{vis}('hCds'),ammo:S.player.ammo,rack:S.player.rack+'/'+pRack(S.player),hold:Math.round(invMass(S.player.cargo))+'/'+W.player.st.cargo,bar:getComputedStyle($('bS')).fontSize,v:$('bS').querySelector('.v').textContent,sh:Math.round(W.player.shield)}}")
+  check('icons with the right numbers in place of the words',f"Machine gun rounds {r['ammo']}, selected" in r['lab'] and 'Missiles '+r['rack']+', selected' in r['lab'] and 'Hold, tonnes '+r['hold'] in r['lab'] and not r['fl'] and not r['cd'] and r['bar']=='0px' and 'ready' not in r['row'],r)
   check('the hold chip is off the left edge',await G("[...$('hML').children].filter(e=>/^Hold/.test(e.textContent)).every(e=>!e.getClientRects().length)"))
   # low and reloading
-  r=await J("(()=>{const P=S.player,a=P.ammo,k=P.rack;P.ammo=20;P.rack=0;hudUpdate();const h=hcRow();P.ammo=a;P.rack=k;return h})()")
-  check('few rounds and an empty rack read red, with a reload bar and seconds','hcx bad" role="img" aria-label="Machine gun rounds 20"' in r and 'aria-label="Missiles 0/' in r and '<s>' in r and 's</small>' in r,r)
+  r=await J("(()=>{const P=S.player,a=P.ammo,k=P.rack;P.ammo=20;P.rack=0;hudUpdate();const h=hcParts().wp;P.ammo=a;P.rack=k;return h})()")
+  check('few rounds and an empty rack read red, with a reload bar and seconds','hwt on bad" role="img" aria-label="Machine gun rounds 20, selected"' in r and 'aria-label="Missiles 0/' in r and '<s>' in r and '</small>' in r,r)
   # every hull draws a row, with nothing thrown and no leftover words
-  r=await J("(()=>{const P=S.player,c0=P.cls,out={};for(const k of Object.keys(CLASSES)){if(!FAC(P.faction).hulls[k])continue;P.cls=k;try{hudUpdate();out[k]=hcRow().replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ').trim()}catch(e){out[k]='ERR '+e.message}}P.cls=c0;hudUpdate();return out})()")
+  r=await J("(()=>{const P=S.player,c0=P.cls,out={};for(const k of Object.keys(CLASSES)){if(!FAC(P.faction).hulls[k])continue;P.cls=k;try{hudUpdate();const q=hcParts();out[k]=(q.wp+' | '+q.row).replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ').trim()}catch(e){out[k]='ERR '+e.message}}P.cls=c0;hudUpdate();return out})()")
   print(r);check('every hull draws a row',len(r)>10 and not any(v.startswith('ERR') or 'undefined' in v or 'NaN' in v for v in r.values()),r)
+  w=lambda k:r[k].split(' | ')[0]
+  check("a Bombard's cannon and a Vesper's railgun sit alone under Guns, a Lodestar's beam under Missiles",w('bombard').startswith('Guns') and 'Missiles' not in w('bombard') and '1200' not in w('vesper') and 'Missiles' in w('lodestar'),[w('bombard'),w('vesper'),w('lodestar')])
   # ---- a target, and the cockpit
   await G("(targetAhead(),W.tgt||cycleTarget(1),1)");await K.wait(600);await shot('3_target')
   await G("(W.tgt={kind:'ship',ref:W.ents.find(e=>e.type==='ship'&&!e.isPlayer&&e.alive)},1)");await K.wait(300);await shot('3b_ship_target')
@@ -59,8 +61,20 @@ async def body(K):
   print('corvette',await Hh("runAs('clipid1',()=>devCvMe('varkesh',['payload','weapons',null]))"));await K.wait(3000)
   if await G("!!S.player.docked"):await G("(undock(),1)");await K.wait(4000)
   await pg.keyboard.press('Digit2');await K.wait(1500);await shot('5_corvette')
-  r=await J("{sel:mslSel(S.player),x:[...document.querySelectorAll('#hIco .sel')].map(e=>e.getAttribute('aria-label')),row:[...document.querySelectorAll('#hIco [aria-label]')].map(e=>e.getAttribute('aria-label'))}")
+  r=await J("{sel:mslSel(S.player),x:[...document.querySelectorAll('#hWp .hwb:nth-child(2) .on')].map(e=>e.getAttribute('aria-label')),row:[...document.querySelectorAll('#hWp [role=img]')].map(e=>e.getAttribute('aria-label'))}")
   check('a corvette marks the launcher picked on key 2',r['sel']=='swarm' and len(r['x'])==1 and r['x'][0].startswith('Swarm'),r)
+  # ---- the two weapon boxes: key 1 and key 2 move the lit tile round every weapon aboard and back
+  lit=lambda n:J("(()=>{const b=document.querySelectorAll('#hWp .hwb')["+str(n)+"];return{on:[...b.querySelectorAll('.on')].map(e=>e.getAttribute('aria-label').replace(/ .*/,'')),n:b.querySelectorAll('.hwt').length,h:b.querySelector('em').textContent}})()")
+  for box,key,name,num in((0,'Digit1','Guns',2),(1,'Digit2','Missiles',3)):
+    a=await lit(box);seen=[a['on'][0]]
+    for _ in range(num):await pg.keyboard.press(key);await K.wait(450);seen.append((await lit(box))['on'][0])
+    check(f'{name}: a box with its key; the key lights each weapon in turn',a['n']==num and a['h']==f'{name} {key[-1]}' and len(set(seen))==num and seen[0]==seen[-1],[a,seen])
+  await shot('5b_boxes')
+  # ---- the Rating shares the Pilot level's line, and the Brood's count is gone (its warnings stay)
+  r=await J("(()=>{const a=$('hPxLv').querySelector('.pl').getBoundingClientRect(),b=$('hPxLv').querySelector('.cr').getBoundingClientRect(),n=$('hSec').getBoundingClientRect();return[a.top,b.top,a.right,b.left,b.bottom,n.top]})()")
+  check('the Rating is on the Pilot level line',abs(r[0]-r[1])<1 and abs(r[2]-r[3])<1.5,r)
+  r=await J("(()=>{const o=controlCounts;let a;controlCounts=function(){return{...o(),brood:6}};try{hudUpdate();a=$('hChips').textContent;HUC.on=false;hudUpdate();const b=$('hChips').textContent;HUC.on=true;hudUpdate();return[a,b]}finally{controlCounts=o;HUC.on=true}})()")
+  check("the Brood's count of systems is off the HUD",'Brood 6/' not in r[0] and 'Brood 6/' in r[1],r)
   await pg.set_viewport_size({'width':1180,'height':700});await K.wait(1200);await shot('6_small_window');check('the top buttons keep their icons in a small window',await G("getComputedStyle($('bQuit'),'::before').content!=='none'"))
   r=await J("(()=>{const a=$('hBL').getBoundingClientRect(),b=$('hBR').getBoundingClientRect(),s=$('hStory').getBoundingClientRect();return[a.right,b.left,s.bottom,a.top]})()");check('in a small window the readout clears the Command box',r[0]<=r[1],r)
   await G("(hcSet(false),1)");await K.wait(400);check('hcSet(false) brings the old readout back',await G(vis+"('hCds')&&"+vis+"('hFeedL')"));await G("(hcSet(true),1)")

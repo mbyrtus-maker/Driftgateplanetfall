@@ -11587,6 +11587,13 @@ collapse by hitting the hotkey. Should replace guns and missiles with icons alon
   system that writes to them still works. `hcSet(false)` in the console brings the old HUD back.
 - Test: `tools/tests/persist_hudclean.py` (a guest on the galaxy server). No storyline step: nothing new to do.
 
+### Guns and Missiles boxes on the flight HUD, one badge for level and Rating (Matt, 24 Dec 2026; persistent copy only)
+Matt: "You can remove the Brood counter from under Quiet space - Work rating into the Pilot Level line somehow. Make a more distinct Guns / Missiles section that you cycle through." All in `src/persist/2066_hudclean.js`.
+- **Guns and Missiles** left the icon row for two boxes under the bars, a tile for each weapon aboard (icon, count, a bar and seconds while it reloads). The picked weapon is lit and flashes once when you change it; the others are dim. Each box names the key that cycles it (1 and 2, or what you moved them to); a box with one weapon names no key. A weapon that draws on the reactor shows a bolt in place of a count. A Bombard's cannon and a Vesper's railgun are the only tile under Guns; a Gannet's launch cells and a Lodestar's beam, fired by the launch key, sit under Missiles, as does a gunship's heavy cannon.
+- **The icon row** keeps speed, flares, drones, mining tool and hold.
+- **The Rating** joins the Pilot level's badge on one line. **The Brood's count of systems** ("Brood 6/24 systems") is off the HUD, cockpit included; the map and the dock's Overview keep it, and the win clock's own warning still shows.
+- The cockpit view keeps its own dash and glass. Test: `tools/tests/persist_hudclean.py`.
+
 ### Stations sell hulls to visitors, and a base wears its owner's colour for them (Matt, 23 Dec 2026; persistent copy only)
 Matt: "Alex can't purchase hulls at Dusk lanes station - Ship - Hulls nothin shows" and "it shows as Crimson for him rather than
 the color i chose." Reproduced on a copy of the server's galaxy, as Alex, docked at Matt's Dusk Lanes Station.
