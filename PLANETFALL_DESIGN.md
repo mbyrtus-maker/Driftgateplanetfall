@@ -11696,3 +11696,10 @@ Matt: "Should probably remove explanatory small text in menu screens we will add
 - **Kept:** prices, amounts and states; why a button is locked or refused; what a building, module, part or perk does; what a job asks for; the story's how-to lines; hacking rules; warnings before something that can't be undone. Help and Training are whole.
 - **To bring a line back,** delete its entry from the `NC_CUT` list. The menus' own code is untouched and still writes the text; each menu is watched and the listed sentences are taken off before it is painted. Only text goes, never a button. An entry is a sentence's opening words, so a reworded line needs its entry reworded too.
 - The capital bridge's navigation side list keeps its lines: it compares what it wrote with the page every frame. No storyline step: nothing new for a pilot to learn.
+
+### Corvette jobs on your own base's board (Matt, 24 Dec 2026; persistent test copy only)
+Matt: "So corvettes are the most powerful, why does my galaxy have no corvette jobs right now?" `src/persist/2093_basecvj.js`, test `tools/tests/persist_basecvj.js` (a guest on the galaxy server).
+- **Why it read 0:** he was docked at his own Dusk Lanes Station. Corvette jobs are written by the power or freeport that owns the station you are docked at (`cvJobPool`), so a player's own Depot or Station had none, though its board lists every other kind of job. Checked on his save of that morning: all 37 power and freeport stations had 2 to 4 each; his two Stations had none. PR 387's Jobs tab change was not the cause.
+- **Now** a player's base lists the corvette jobs of the nearest station of each power that would hire you and of the nearest freeport, the very same jobs (same ids) as on those stations' boards. On his save: 13 at each of his Stations. Taking, dropping and pay are unchanged; data and ore are still reported at the issuer's stations.
+- **Left out there:** a job with a Troop landing, since its companies are loaded from the power's warehouse (the economy rule): take it at the power's station.
+- The corvette job you are on stays on your base's board, to read or drop.
