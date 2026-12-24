@@ -26,7 +26,7 @@ async def main():
     pg=await (await b.new_context(viewport={'width':1400,'height':860})).new_page();errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     await pg.goto(GAME+'?name=Tester',wait_until='domcontentloaded');await pg.wait_for_function('window.__dg&&__dg.ev("MDL.ready")',timeout=60000)
-    await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(2500)
+    await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("c=>__dg.ev(c)","(nsBlock=function(){return false},1)");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(2500)
     lines=(await pg.evaluate('c=>__dg.ev(c)',CHECK)).split('\n');await b.close()
   bad=[l for l in lines if ('NOT' in l or 'SHORT' in l or 'ledger exact' not in l or ('std[]' not in l and not l.startswith('load-it')))]
   for l in lines:print(('FAIL ' if l in bad else 'PASS ')+l)
