@@ -11689,3 +11689,10 @@ Matt: "The top paragraph isn't even right. Just put Three powers, one alien, clo
 - **Controls** are a short list with the pilot's own key bindings: WASD + Shift, left click guns, middle click or C missiles, M map, F interact, H help. All already worked that way.
 - The invitation text is gone. What a join is doing, or why it failed, now shows by the buttons, and says Join Galaxy where it said Launch.
 - Test: `tools/tests/persist_startclean.py` (the galaxy server: a new pilot, each listed key, the same pilot back; ledger exact). `sigserver.js` no longer dies when a browser drops a refused connection.
+
+### How-it-works text taken off the menus (Matt, 24 Dec 2026; persistent test copy only)
+Matt: "Should probably remove explanatory small text in menu screens we will add it back if it's needed." `src/persist/2090_notecut.js`; test `tools/tests/persist_notecut.py` (through the real galaxy server).
+- **Gone:** the paragraphs and half-sentences that only explain how a screen or a system works, on the dock, Company, the map, the start screen, a capital's bridge consoles and the on-foot panels.
+- **Kept:** prices, amounts and states; why a button is locked or refused; what a building, module, part or perk does; what a job asks for; the story's how-to lines; hacking rules; warnings before something that can't be undone. Help and Training are whole.
+- **To bring a line back,** delete its entry from the `NC_CUT` list. The menus' own code is untouched and still writes the text; each menu is watched and the listed sentences are taken off before it is painted. Only text goes, never a button. An entry is a sentence's opening words, so a reworded line needs its entry reworded too.
+- The capital bridge's navigation side list keeps its lines: it compares what it wrote with the page every frame. No storyline step: nothing new for a pilot to learn.
