@@ -89,7 +89,7 @@ RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!S.unb&&
 // and brand systems the unbranded system at theirs, so a ship can carry plain parts and systems at grades 2 to 5. They keep
 // their grade (and the components it holds); they are named Unbranded with their grade, and only grade 0 is Standard.
 function sgUnbName(kind,g){return`Unbranded ${(WPN[kind]||UTIL[kind]||{name:kind}).name.replace(/^./,x=>x.toLowerCase())} G${g}`}
-const SG_UNB_TXT=g=>`Unbranded, grade ${g}: no maker and no traits (a former company-brand part). Only grade 0 parts are Standard.`;
+const SG_UNB_TXT=g=>`Unbranded, grade ${g}: no maker and no traits. Only grade 0 parts are Standard.`;
 function sgUnbSlots(P){const F=fitOf(P),o=[];for(const g of['w','u']){const A=g==='w'?F.w:F.u,G=(g==='w'?F.g:F.ug)||[],I=(g==='w'?F.wi:F.ui)||[];(A||[]).forEach((k,i)=>{const gr=G[i]||1;if(k&&!I[i]&&gr>1&&PART[k])o.push({key:`${g}:${i}`,g,i,k,gr})})}return o}
 {const o=ldSlotHtml;ldSlotHtml=function(c,P,g,i){let h=o.apply(this,arguments);try{if(!rdOn())return h;const s=sgUnbSlots(P).find(x=>x.g===g&&x.i===i);if(!s)return h;const I=ITEMS[PART[s.k]];
   h=h.replace(`<b>${esc(I.name)}</b>`,`<b>${esc(sgUnbName(s.k,s.gr))}</b>`).replace(esc(I.trTxt||''),esc(SG_UNB_TXT(s.gr)))}catch(e){console.error(e)}return h}}
