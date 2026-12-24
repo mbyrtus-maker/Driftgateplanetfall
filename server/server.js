@@ -6,7 +6,7 @@
 //   node server.js --galaxy my-galaxy-code [--name Server] [--game published|local|<url or path>] [--data ./data]
 //                  [--update-mins 1] [--backup-mins 1] [--log news|all] [--on-win new|stop] [--sig wss://host:port/path] [--mqtt url,url] [--ice none] [--pick ask|no]
 'use strict';
-const fs=require('fs'),path=require('path'),http=require('http'),crypto=require('crypto');
+const fs=require('fs'),path=require('path'),http=require('http'),crypto=require('crypto'),{fork}=require('child_process');
 let chromium;try{({chromium}=require('playwright'))}catch(e){console.error('Playwright is not installed. In this folder run:  npm install  then  npx playwright install chromium');process.exit(1)}
 
 // ---------------------------------------------------------------- settings (config.json, then the command line)
@@ -80,7 +80,9 @@ const INJECT=`(()=>{MP.server=true;
   return 1})()`;
 
 // ---------------------------------------------------------------- one run of the host page
-let browser=null,page=null,stopping=false,isPersist=false,restoreReq=null,resetReq=false,switchReq=null;
+// live: this page is running the galaxy that latest.json belongs to, so there is something to save. False while a page loads, and from
+// the moment latest.json is archived or replaced (a reset, a switch, a restore, a won galaxy)
+let browser=null,helper=null,page=null,live=false,stopping=false,isPersist=false,restoreReq=null,resetReq=false,switchReq=null;
 const ev=(code)=>page.evaluate(c=>window.__dg.ev(c),code);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // a new published build: the page's text, fetched fresh past every cache; null when it can't be read
@@ -120,11 +122,12 @@ async function runHost(){
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});window.requestAnimationFrame=()=>0});
   s=JSON.parse(await ev('srvStatus()'));
   log(`Hosting “${cfg.galaxy}” (galaxy ${s.gid}). Invite link: ${PUBLISHED}${/^test/.test(cfg.game)?"test/":""}?galaxy=${encodeURIComponent(cfg.galaxy)}`);
-  await backup(page,'started');
+  live=true;await backup(page,'started');
   // the watch loop: status, backups, a finished galaxy, a dead page
   let lastB=Date.now(),lastLog=0,lastT=-1,stuck=0,known='',lastU=Date.now(),newSeen=null;
   while(!stopping){await sleep(5000);if(stopping)break;
     if(resetReq){resetReq=false;await backup(page,'before reset');let gid='galaxy';try{gid=JSON.parse(await ev('srvStatus()')).gid}catch(e){}
+      if(stopping)break;live=false;
       const f=path.join(ARCH,`${gid}-reset-${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.json`);if(fs.existsSync(LATEST))fs.renameSync(LATEST,f);
       const nm=curName();if(nm&&fs.existsSync(f)){fs.copyFileSync(f,galFile(nm));log(`It is also kept as “${nm}” (type load ${nm} confirm to go back to it).`)}setName('');
       log(`The galaxy is archived in ${f}. Starting a brand-new galaxy on the same code…`);
@@ -132,13 +135,13 @@ async function runHost(){
       try{await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(/\.mp\./.test(k))localStorage.removeItem(k)})}catch(e){}
       throw Object.assign(new Error('reset'),{retry:1,fresh:true})}
     // a switch to another named galaxy, or a brand-new named one: the running galaxy is saved and kept under its name first
-    if(switchReq){const q=switchReq;switchReq=null;await backup(page,'before switching galaxy');
+    if(switchReq){const q=switchReq;switchReq=null;await backup(page,'before switching galaxy');if(stopping)break;live=false;
       {const cur=keepRunning();if(cur)log(`The running galaxy is kept as “${cur}”.`)}
       try{await ev('(()=>{for(const c of readyCl())send(c.L,{t:"hostquit"});return 1})()');await sleep(800)}catch(e){}
       try{await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(/\.mp\./.test(k))localStorage.removeItem(k)})}catch(e){}
       if(q.file){fs.copyFileSync(q.file,LATEST);log(`Loading galaxy “${q.name}”…`)}else{if(fs.existsSync(LATEST))fs.unlinkSync(LATEST);log(`Starting a brand-new galaxy called “${q.name}”…`)}
       setName(q.name);throw Object.assign(new Error('switch'),{retry:1,fresh:true})}
-    if(restoreReq){const f=restoreReq;restoreReq=null;{const a=ckInfo(f),b=ckInfo(LATEST);if(a&&b&&a.gid!==b.gid){setName('');log('That hourly save is from another galaxy: the running galaxy has no name now (type name <name>).')}}fs.copyFileSync(f,LATEST);log('Restoring the galaxy from '+path.basename(f)+'…');throw Object.assign(new Error('restore'),{retry:1,fresh:true})}
+    if(restoreReq){const f=restoreReq;restoreReq=null;live=false;{const a=ckInfo(f),b=ckInfo(LATEST);if(a&&b&&a.gid!==b.gid){setName('');log('That hourly save is from another galaxy: the running galaxy has no name now (type name <name>).')}}fs.copyFileSync(f,LATEST);log('Restoring the galaxy from '+path.basename(f)+'…');throw Object.assign(new Error('restore'),{retry:1,fresh:true})}
     // a developer pilot's "Reset galaxy" in the developer panel (942_devadmin.js) asks for the same reset as the command
     if(isPersist){try{if(await ev('(()=>{const r=PERSIST.req;PERSIST.req=null;return r==="resetgalaxy"})()')){log('Reset galaxy, asked from the developer panel.');resetReq=true;continue}}catch(e){}}
     try{s=JSON.parse(await ev('srvStatus()'))}catch(e){throw Object.assign(new Error('Lost the game page: '+e.message),{retry:5})}
@@ -153,7 +156,7 @@ async function runHost(){
         if(on){try{await ev(`(()=>{allFeed(${JSON.stringify('The galaxy server restarts on a new build of the game in one minute. When it asks, reload your page and rejoin.')},'warn');return 1})()`)}catch(e){}
           for(let i=0;i<12&&!stopping;i++)await sleep(5000);if(stopping)break}
         throw Object.assign(new Error('Restarting on the new build of the game.'),{retry:1})}}
-    if(s.won){const f=path.join(ARCH,`${s.gid}-won-by-${s.won}-${new Date().toISOString().slice(0,10)}.json`);
+    if(s.won&&!stopping){live=false;const f=path.join(ARCH,`${s.gid}-won-by-${s.won}-${new Date().toISOString().slice(0,10)}.json`);
       if(fs.existsSync(LATEST))fs.renameSync(LATEST,f);log(`The galaxy was won by ${s.won}. Its last save is kept in ${f}.`);
       {const nm=curName();if(nm&&fs.existsSync(f))fs.copyFileSync(f,galFile(nm));setName('')}
       if(cfg.onWin==='stop'){stopping=true;break}
@@ -186,7 +189,15 @@ async function pickGalaxy(){if(cfg.pick==='no'||!process.stdin.isTTY)return;
       setName(name)}
     return}}finally{rl.close()}}
 
-async function closePage(){if(!page)return;try{await page.context().close()}catch(e){}page=null}
+async function closePage(){live=false;if(!page)return;try{await page.context().close()}catch(e){}page=null}
+// the hidden browser, on a console of its own so that Ctrl+C in the server window reaches only the server (see browser.js)
+const BROWSER={headless:true,...(cfg.chrome?{executablePath:cfg.chrome}:{}),handleSIGINT:false,handleSIGTERM:false,handleSIGHUP:false,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--autoplay-policy=no-user-gesture-required','--mute-audio']};
+async function startBrowser(){
+  const h=helper=fork(path.join(__dirname,'browser.js'),[],{stdio:['ignore','ignore','ignore','ipc'],windowsHide:true,detached:process.platform!=='win32'});
+  const ws=await new Promise((res,rej)=>{h.once('message',m=>m.ws?res(m.ws):rej(new Error(m.error)));h.once('error',rej);h.once('exit',c=>rej(new Error('The hidden browser did not start (code '+c+').')));h.send(BROWSER)});
+  browser=await chromium.connect(ws)}
+async function stopBrowser(){const h=helper;helper=null;try{if(browser)await browser.close()}catch(e){}
+  if(h&&h.exitCode===null&&h.signalCode===null){const done=new Promise(r=>h.once('exit',r));if(h.connected)h.disconnect();await Promise.race([done,sleep(5000)])}}
 async function main(){
   await pickGalaxy();adminConsole();
   if(cfg.game==='published')gameURL=PUBLISHED;
@@ -195,16 +206,20 @@ async function main(){
     if(!fs.existsSync(f)){console.error('No test build at '+f+' (run: python3 tools/build.py --persist)');process.exit(1)}local=await startLocal(f,path.join(__dirname,'..'));gameURL=local.url}
   else if(cfg.game==='local'||!/^https?:/.test(cfg.game)){const f=path.resolve(cfg.game==='local'?path.join(__dirname,'..','index.html'):cfg.game);
     if(!fs.existsSync(f)){console.error('No game file at '+f);process.exit(1)}local=await startLocal(f);gameURL=local.url}
-  browser=await chromium.launch({headless:true,...(cfg.chrome?{executablePath:cfg.chrome}:{}),handleSIGINT:false,handleSIGTERM:false,handleSIGHUP:false,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--autoplay-policy=no-user-gesture-required','--mute-audio']});
+  await startBrowser();
   log(`Driftgate galaxy server · code “${cfg.galaxy}” · saves in ${DATA}`);
-  while(!stopping){try{await runHost()}catch(e){if(stopping)break;
+  while(!stopping){try{if(!browser.isConnected()){log('The hidden browser closed. Starting it again.');await stopBrowser();await startBrowser()}await runHost()}catch(e){if(stopping)break;
       if(!e.fresh){if(page)await backup(page,'before restart');log(e.message)}
-      await closePage();const w=e.retry==null?30:e.retry;if(w)log(`Restarting in ${w} s…`);await sleep(w*1000)}}
+      if(stopping)break;await closePage();const w=e.retry==null?30:e.retry;if(w)log(`Restarting in ${w} s…`);await sleep(w*1000)}}
   await shutdown()}
 let downDone=false;
 async function shutdown(){if(downDone)return;downDone=true;stopping=true;
-  if(page){await backup(page,'shutting down');try{await ev('(()=>{const ck=hostSave();for(const c of readyCl()){if(ck)send(c.L,{t:"ckpt",ck});send(c.L,{t:"hostquit"})}return 1})()');await sleep(800)}catch(e){}}
-  await closePage();try{if(browser)await browser.close()}catch(e){}if(local)local.srv.close();log('Server stopped.');process.exit(0)}
+  const saved=!!(page&&live)&&await backup(page,'shutting down');
+  // never leave it unclear what is on disk
+  if(!saved){let at='There is no earlier save.';try{const n=Math.max(0,Math.round((Date.now()-fs.statSync(LATEST).mtimeMs)/1000));at=`The last save, from ${n<120?n+' s':Math.round(n/60)+' min'} ago, is kept.`}catch(e){}
+    log(live?'THE FINAL SAVE DID NOT WORK. '+at:'The galaxy was not running just now, so there is nothing new to save. '+at)}
+  if(page){try{await ev('(()=>{const ck=hostSave();for(const c of readyCl()){if(ck)send(c.L,{t:"ckpt",ck});send(c.L,{t:"hostquit"})}return 1})()');await sleep(800)}catch(e){}}
+  await closePage();await stopBrowser();if(local)local.srv.close();log('Server stopped.');process.exit(0)}
 // ---------------------------------------------------------------- admin console (type in the server window)
 const HELP='Commands: who · say <message> · kick <callsign> · ban <callsign> · unban <callsign> · release <callsign> (let the pilot join from a new device) · resetpilot <callsign> · resetpilots confirm · dev <callsign> (let a pilot use the developer tools, Ctrl+Alt+D) · undev <callsign> · dev (list them) · saves · restore <hourly save name> · resetgalaxy confirm (a brand-new galaxy on the same code; the old one is archived) · galaxies (the saved galaxies) · name <name> (name the running galaxy) · newgalaxy <name> confirm (keep the running galaxy under its name and start a brand-new one) · load <name> confirm (keep the running galaxy under its name and switch to a saved one) · help';
 function adminConsole(){if(process.stdin.isTTY||process.env.DG_ADMIN_STDIN){const rl=require('readline').createInterface({input:process.stdin});
@@ -249,5 +264,5 @@ function adminConsole(){if(process.stdin.isTTY||process.env.DG_ADMIN_STDIN){cons
       if(cmd==='who'&&!isPersist){log('Online: '+(JSON.parse(await ev('srvStatus()')).pilots.join(', ')||'nobody'));return}
       if(['say','who','kick','ban','unban','release','resetpilot','resetpilots','dev','undev'].includes(cmd)){log(await ev(`pstAdmin(${JSON.stringify(cmd)},${JSON.stringify(arg)})`));if(cmd!=='say'&&cmd!=='who'&&!(cmd==='dev'&&!arg))await backup(page);return}
       log('Unknown command. '+HELP)}catch(e){log('Command failed:',e.message)}})}}
-process.on('SIGINT',()=>{log('Stopping (saving first)…');shutdown()});process.on('SIGTERM',()=>shutdown());process.on('SIGHUP',()=>shutdown());
+process.on('SIGINT',()=>{log(downDone?'Still stopping: wait for “Server stopped.”':'Stopping (saving first)…');shutdown()});process.on('SIGTERM',()=>shutdown());process.on('SIGHUP',()=>shutdown());
 main().catch(e=>{console.error(e);process.exit(1)});

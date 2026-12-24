@@ -17,7 +17,8 @@ server introduces the browsers, then they talk directly over WebRTC. **You don't
 ## Running it
 - Double-click **`start-server.bat`** (or run `node server.js`). Leave the window open; closing it stops the galaxy.
 - The window prints the invite link, who is online, galaxy news, and a status line every 10 minutes.
-- To stop it, press **Ctrl+C** in the window. It saves first.
+- To stop it, press **Ctrl+C** once in the window and wait for "Server stopped." It saves first: "Saved the galaxy (shutting down
+  …)". If it was between galaxies (loading a new build, say) it tells you how old the last save is instead.
 - Your PC needs to stay awake. In Windows, set Power & sleep to "Never" while it is serving.
 
 **Invite link:** `https://mbyrtus-maker.github.io/Driftgateplanetfall/?galaxy=YOUR-CODE`. Pilots can also open the game and type

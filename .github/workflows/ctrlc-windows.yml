@@ -1,0 +1,22 @@
+# Temporary: runs the Ctrl+C test on Windows, against the server before and after the fix.
+name: Ctrl+C on Windows
+on:
+  push:
+    branches: [claude/project-thread-03kokp]
+jobs:
+  ctrlc:
+    strategy:
+      fail-fast: false
+      matrix:
+        server: [fixed, before]
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: npm ci && npx playwright install chromium
+        working-directory: server
+      - if: matrix.server == 'before'
+        run: git show origin/main:server/server.js | Out-File -Encoding utf8 server/server_before.js
+      - run: python tools/tests/persist_server_ctrlc.py "" server/${{ matrix.server == 'before' && 'server_before.js' || 'server.js' }}
+        env: {PYTHONIOENCODING: utf-8}
