@@ -44,13 +44,13 @@ function ascpRows(){const pc=ascpPfCounts(),n={...controlCounts(),...pc},V=S.vic
   return rows}
 function ascpRowNote(r){if(r.left!=null)return r.side==='brood'?`on the clock: a Devouring in ${ascpT(r.left)}`:`on the clock: Hegemon in ${ascpT(r.left)}`;
   if(r.why)return`held back: ${r.why[0]}`;if(S.hegemon===r.side)return'the Hegemon';return''}
-// the dock's Overview card
-function ascpCard(){const rows=ascpRows(),need=ASC.need,tot=SECTOR_DEFS.length;let h=`<div class="rcard"><div class="h3" style="margin:0">Ascendancy · hold ${need} systems for ${ASC.hold/3600} hours</div>`;
+// the dock's Overview card (24 Dec 2026, Matt: how a side's count is made is off the card; only the last Ascendancy, or that there is none yet)
+function ascpCard(){const rows=ascpRows(),need=ASC.need;let h=`<div class="rcard"><div class="h3" style="margin:0">Ascendancy · hold ${need} systems for ${ASC.hold/3600} hours</div>`;
   for(const r of rows){const c=ascpCol(r.side),note=ascpRowNote(r);
     h+=`<div style="display:flex;align-items:center;gap:8px;font-size:12.5px"><span style="width:64px;color:${c}">${esc(ascpShort(r.side))}</span><span style="flex:1;height:6px;background:rgba(255,255,255,.08);position:relative"><i style="display:block;height:6px;width:${Math.min(100,r.n/need*100)}%;background:${c}"></i>${r.left!=null?`<i style="position:absolute;left:0;bottom:-3px;height:2px;width:${Math.min(100,(1-r.left/ASC.hold)*100)}%;background:#ffd27a"></i>`:''}</span><span class="num" style="width:44px;text-align:right">${ascpNum(r.n)}/${need}</span></div>`;
     if(note)h+=`<div class="note" style="margin:0 0 3px 72px;font-size:11.5px;color:${r.left!=null?'#ffd27a':r.why?'#ff9a7a':'var(--faint)'}">${esc(note)}</div>`}
   const last=(S.asc||[]).filter(a=>a.kind==='ascendancy').slice(-1)[0];
-  h+=`<div class="note" style="margin:4px 0 0">${S.hegemon?`Hegemon: <b>${esc(ascpName(S.hegemon))}</b>. `:last?`Last Ascendancy: ${esc(ascpName(last.side))} at hour ${Math.round(last.T/3600)}. `:'No power has ascended yet. '}A side's count is the systems it holds (a declared player faction's: the Stations and Depots its head and company members own) (a colony in its own system adds ½; a system the Unbound are disrupting doesn't count), out of ${tot}. The Brood holding ${need} for ${ASC.hold/3600} hours starts a Devouring.</div>`;
+  h+=`<div class="note" style="margin:4px 0 0">${S.hegemon?`Hegemon: <b>${esc(ascpName(S.hegemon))}</b>.`:last?`Last Ascendancy: ${esc(ascpName(last.side))} at hour ${Math.round(last.T/3600)}.`:'No power has ascended yet.'}</div>`;
   {const C=typeof myCamp==='function'&&myCamp(),m=C&&C.mv;if(m)h+=`<div class="note" style="margin:4px 0 0">Campaign move: <b>${esc(m.title||'')}</b>.</div>`}
   return h+`</div>`}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);
