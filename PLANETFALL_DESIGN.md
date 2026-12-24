@@ -11674,3 +11674,12 @@ Matt: "why do I still have unbranded grade 5s?" (his Corvette's Loadout: every w
 - **Reset, once in each galaxy** (`dvsMigrate`): a developer pilot's grade 5 parts and systems with no maker, flown and stored, become Standard; the Foundry armour the menu raised on Matt's Corvette goes back to grade 2. Maker systems he already had stay (Granite reactor G5, Foundry cargo hold G5). What was fitted is kept in `S.dvg5[pilot]`. Booked through `devLedger`.
 - The Loadout no longer calls every unbranded part "a former company-brand part" (`1532_stdgrade0.js`).
 - Test: `tools/tests/persist_server_devstd.js` (a developer guest on the galaxy server).
+
+### A shorter start screen, with one way in: Join Galaxy (Matt, 24 Dec 2026; persistent test copy only)
+Matt: "The top paragraph isn't even right. Just put Three powers, one alien, closed economy, live feeds and whatever you wish to do... Remove the lines underneath each design and just put the bonuses there. Remove number 5 entirely. Remove Leaderboard. Remove Playtest. Change Join … to just say Join Galaxy. Remove continue saved pilot. Remove the instructions under the swift." `src/persist/2087_startclean.js`, start screen only.
+- **The freeport cards** show their design line's strengths and weakness (from `hullLineHtml`, for the hull of the role picked) in place of where the freeport lies. Step 5 is gone: each role has one starting hull, so the ship follows from freeport and role.
+- **Gone:** Continue saved pilot, Leaderboard (its link under Legend too) and Playtest. The sandbox still opens with `?playtest=1`.
+- **Returning pilots** use Join Galaxy: the server gives this browser's pilot back whatever is picked. When this browser has a pilot on that galaxy, the line by the buttons says so.
+- **Controls** are a short list with the pilot's own key bindings: WASD + Shift, left click guns, middle click or C missiles, M map, F interact, H help. All already worked that way.
+- The invitation text is gone. What a join is doing, or why it failed, now shows by the buttons, and says Join Galaxy where it said Launch.
+- Test: `tools/tests/persist_startclean.py` (the galaxy server: a new pilot, each listed key, the same pilot back; ledger exact). `sigserver.js` no longer dies when a browser drops a refused connection.
