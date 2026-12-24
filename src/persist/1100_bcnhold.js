@@ -26,7 +26,7 @@ function bhdSide(P){P=P||S.player;if(!P)return null;return P.sworn||intelFor(P)}
 // why a beacon in reach won't flip, for a contractor (a sworn pilot keeps the chip it had); null when nothing stops it
 function bhdWhy(P){if(P.sworn||S.unb||S.training)return null;
   const j=P.job,jf=j&&j.kind==='scout'?j.by:null,want=FAC_IDS.includes(jf)?jf:P.intelFor;
-  if(!want)return['Beacon: pick a power under "Intel work for" at a station\'s Jobs tab, then hold within '+BCN_R+' m to flip it for them','warn'];
+  if(!want)return['Beacon: pick a power under "Intel work for" at a station\'s Jobs tab (Scout or Corvette), then hold within '+BCN_R+' m to flip it for them','warn'];
   if(standOf(want,P)<STAND.dock)return[`Beacon: your standing with ${FAC(want).short} is too low for intel work (it needs Neutral or better)`,'bad'];
   return null}
 {const o=beaconChip;beaconChip=function(){const r=o.apply(this,arguments);try{const P=S.player,B=S.beacons&&S.beacons[W.sid],p=W.player;
