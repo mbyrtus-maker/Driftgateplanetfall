@@ -27,3 +27,5 @@ if(d>(t.teth&&t.teth.until>W.t&&t.teth.by===e?400:JAM.hookR)*.8) => if(d>((t.tet
 name=e.tok?e.tok.name:e.rec?e.rec.name:'the escort',side=bdTgtSide(e);delete P.bdSave => name=bfIs(e)?bfName(e):e.tok?e.tok.name:e.rec?e.rec.name:'the escort',side=bdTgtSide(e);delete P.bdSave
 # Matt, 23 Dec 2026: a CEO flies a Heavy Fighter, a gunboat or a corvette, not a shuttle. 2054_ceoships.js
 The CEO flies a light shuttle from => The CEO flies their own armed ship (a Heavy Fighter, a gunboat or a corvette) from
+# Matt, 24 Dec 2026: no Continue saved pilot on the start screen, so leaving Training doesn't point at it. 2084_startclean.js
+$('ssum').innerHTML='<b>Saved.</b> Press <b>Continue saved pilot</b> to fly again.' => shipCard()
