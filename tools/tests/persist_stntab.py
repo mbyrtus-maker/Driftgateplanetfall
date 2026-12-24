@@ -42,7 +42,7 @@ async def body(K):
   chk('Clie docks at her Station',await fly(K.G,'clipid1'),sid);await K.wait(1500)
   # ---- the owner
   v=await view(K.G);await shot(K.C,'1_dock','#dock')
-  chk('no Station tab; the rest are there',v['tabs']==['Overview','Trade','Jobs','Ship','Allegiance','Company','Pilot'],v['tabs'])
+  chk('no Station tab; the rest are there',v['tabs']==['Overview','Ship','Jobs','Trade','Allegiance','Company','Pilot'],v['tabs'])
   chk('the line under the title is gone',v['sub']=='none',v['sub'])
   await K.G("(()=>{dockTop(DOCK_TOP.findIndex(g=>g[0]==='pilot'));return 1})()");chk('number keys follow the tabs: 7 is Pilot',await K.G("dockTab==='pilot'&&DOCK_TOP[6][0]==='pilot'"),'')
   await K.G("(()=>{dockClick('tab','home');uxGo('overview:summary');return 1})()")
