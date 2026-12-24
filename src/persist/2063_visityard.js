@@ -48,7 +48,7 @@ function vydNear(P,n){const d={[P.sector]:0},q=[P.sector],L=[];while(q.length&&L
 function vydWhy(c,P){const R=P.docked==='station'?S.stations[P.sector]:null;
   if(R&&(bdDark(R.sid)||(R.owner==='neutral'&&fpDark(R.sid))))return`${R.name} is knocked out, so its yard is shut until it is back.`;
   if(c.drGuest)return`${R.name} belongs to ${drOwnerName(R)}, and ${R.pst?'it has no Orbital Shipyard':'a Depot sells no hulls to visitors'}. You can repair and rearm here.`;
-  if(R&&R.owner==='player')return R.pst?`${R.name} has no Orbital Shipyard yet. Build one (Station → Build & upgrade) to sell yourself hulls here.`:`${R.name} has no hull line yet: it needs Production level 2, and life support that isn't short.`;
+  if(R&&R.owner==='player')return R.pst?`${R.name} has no Orbital Shipyard yet. Build one (Company → Holdings → Build & upgrade) to sell yourself hulls here.`:`${R.name} has no hull line yet: it needs Production level 2, and life support that isn't short.`;
   if(R&&FAC_IDS.includes(R.owner))return`${R.name} is a depot without a hull line. ${FAC(R.owner).short}'s home station sells hulls.`;
   return'No hulls are sold at this dock.'}
 function vydHtml(c,P){const L=vydNear(P,3),ks=YARD_IDS.filter(k=>k!==P.cls&&!/^gb/.test(k)&&!DOCKS_ONLY.includes(k)),pr=k=>hullOwned(P,k)?0:hullPrice(k)-vchOf(P,k),nm=k=>`${esc(CLASSES[k].name)} (${pr(k)>0?fmt(pr(k))+' cr':'free'})`;
