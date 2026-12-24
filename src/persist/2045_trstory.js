@@ -13,6 +13,7 @@
 //  2. A trained pilot's game tells the server so ({t:'trdone'}); the server pays the Training XP once per pilot (cnt.trained).
 //  3. The story box and the journal's story card show for every pilot; act banners reach guests; a story message that comes
 //     while docked waits until you launch (the box is a flight box) and shows on the Overview meanwhile.
+//  (4 was taken off the Overview on 24 Dec 2026, 2084_overview2.js: the Pilot page has the story.)
 //  4. The dock's Overview opens with a story card: the act, its next step with how to do it, and a button to it; between acts,
 //     how far the next one is. Its header folds it, with the HUD box's own fold.
 const TRS={key:'dgplanetfall.school',go:'dgplanetfall.fromschool',ask:0,every:8000,live:0,radar:206};
@@ -70,7 +71,7 @@ function trsLive(f,self,args){if(!NET.cl)return f.apply(self,args);TRS.live++;tr
 // act banners for a guest: opened, and complete
 {const o=stSay;stSay=function(P,msg){const r=o.apply(this,arguments);try{if(!pxLocal(P)){const k=pkeyOf(P),t=String(msg),a=/^★ Story · Act (\w+): (.+?) opens\./.exec(t),b=/^★ Act (\w+) complete: (.+?)\. /.exec(t);if((a||b)&&!isMe(k))netMsg(k,'stact',a?'o':'c',(a||b)[1],(a||b)[2])}}catch(e){}return r}}
 {const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='msg'&&m.k==='stact'){const[k,n,name]=m.a||[],A=ACTS.find(A=>roman(A.n)===n),op=k==='o';
-    pxCelebrate({kind:'story',k1:op?`Story · Act ${n}`:`Act ${n} complete`,k2:String(name||''),k4:op?'Your next step is on the Overview when docked, and on your HUD in flight':(A&&A.next)||'The next act opens with your next Pilot levels'});return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+    pxCelebrate({kind:'story',k1:op?`Story · Act ${n}`:`Act ${n} complete`,k2:String(name||''),k4:op?'Your next step is on the Pilot page when docked, and on your HUD in flight':(A&&A.next)||'The next act opens with your next Pilot levels'});return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // a story message that came while docked waits for the launch
 HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{trsAsk();if(S&&S.player&&S.player.docked){const n=performance.now();for(const x of STTN)x.t=n}}catch(e){}return r},'2045_trstory');
 // ---- the Overview's story card

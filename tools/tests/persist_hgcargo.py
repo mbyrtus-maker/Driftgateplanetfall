@@ -1,4 +1,4 @@
-# A guest through the real galaxy server (pkit.py): Ship > Hangar shows the hold and no hangar cargo; Ship > Storage lists this
+# A guest through the real galaxy server (pkit.py): Ship > Storage shows the hold, Ship > Hangar neither it nor the hangar's cargo; Ship > Storage lists this
 # station's hangar (Store/Load) and every hold and hangar across the galaxy; parts offered for a slot say what gets better or
 # worse against the part fitted now (src/persist/1160_hgcargo.js; Matt, 12 Dec 2026).
 #   python3 tools/tests/persist_hgcargo.py     (build test/index.html first; SHOT=1 saves /tmp/hg_*.png)
@@ -7,11 +7,11 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pkit import pkit_run
 async def body(K):
   await K.wait(2000)
-  r=await K.G("(()=>{dockTab='upg';renderDock();return $('hcHold')?$('hcHold').textContent:'MISSING'})()")
+  r=await K.G("(()=>{dockTab='storage';renderDock();return $('hcHold')?$('hcHold').textContent:'MISSING'})()")
   K.check('an empty hold says so','Your hold' in r and 'The hold is empty' in r,r)
-  r=await K.G("(()=>{S.player.cargo.plate=3;dockTab='upg';renderDock();const t=$('hcHold')?$('hcHold').textContent:'MISSING';delete S.player.cargo.plate;return t})()")
+  r=await K.G("(()=>{S.player.cargo.plate=3;dockTab='storage';renderDock();const t=$('hcHold')?$('hcHold').textContent:'MISSING';delete S.player.cargo.plate;return t})()")
   K.check('the hold lists its goods with tonnes','Alloy Plate' in r and '9 / 14 t' in r,r)
-  r=await K.G("(()=>{dockTab='upg';renderDock();const B=$('dBody');return JSON.stringify({store:!!B.querySelector('[data-act=\"mv\"]'),txt:/Store entire hold|Stored elsewhere/.test(B.textContent)})})()")
+  r=await K.G("(()=>{dockTab='upg';renderDock();const B=$('dBody');return JSON.stringify({store:!!B.querySelector('[data-act=\"mv\"]')||!!$('hcHold'),txt:/Store entire hold|Stored elsewhere/.test(B.textContent)})})()")
   K.check('the Hangar view has no hangar cargo table','"store":false' in r and '"txt":false' in r,r)
   r=await K.G("(()=>{renderDock();return [...$('dTabs').querySelectorAll('button')].map(b=>b.dataset.arg+':'+b.textContent.trim()).join(',')})()")
   K.check('Ship has a Storage tab','storage:Storage' in r,r)
