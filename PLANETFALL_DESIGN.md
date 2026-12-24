@@ -11710,3 +11710,4 @@ On Matt's Windows PC, Ctrl+C ended with "Backup failed" (nothing was lost: the g
 - **Now** `server/browser.js` starts the browser from a process with its own hidden console, so only the server gets the Ctrl+C. The browser still closes when the server does, however it ends.
 - **While a galaxy is loading** (a new build, a switch, a reset) there is nothing to save, and a save then failed or could have put the old galaxy over the one just switched to. The server now leaves `latest.json` alone and says how old it is.
 - If a final save ever does fail, the window says so in capitals, with the age of the save that is kept. Pressing Ctrl+C again while it saves changes nothing.
+- **Checked on Windows** (a GitHub Windows machine, 24 Dec 2026): the old server failed the test with "Backup failed: … browser has been closed"; the fixed one passes both cases.
