@@ -11625,3 +11625,9 @@ Matt: "Targeted a pirate started shooting, got the message he wasn't locked and 
 - So that a missile can be fired, missiles and swarms lock any ship your guns can hit, hostile or not. The lock then says it isn't hostile and that firing makes it so. The lead marker shows on it too, amber until it is hostile.
 - Never: your own ships, crews and hired ships, and the pilots and crews of your company or faction. The server checks each launch and refuses those (the round isn't spent). Another company's capital ships can still not be attacked, as before.
 - A ship you made hostile stays so for its 90 s: hits after a 20 s lull no longer start a new count.
+
+### The Jobs tab: Current and Black Market, intel under Scout and Corvette (Matt, 24 Dec 2026; persistent test copy only)
+Matt: "Under 'Jobs' Just show 'Current' and 'Black Market', Move intel under Scout and corvette jobs." `src/persist/2078_jobstabs.js`, test `tools/tests/persist_jobstabs.py` (a guest on the galaxy server).
+- The dock's Jobs tab has two views: **Current** (the job board, was "Jobs") and **Black Market**. A sworn pilot's Hire pilots, the third view at their own power's stations, is now under Pilot.
+- The "Intel work for" line no longer stands above every job. It shows only with the Scout or Corvette type picked, under the type and filter buttons and above the list. What it does is unchanged. The guide's note, the story's intel step and the beacon hint say where it is.
+- `tools/tests/jobcats.py` starts again (it could not get past the test page's refusal of solo games). It then finds an older fault, not fixed here: survey jobs (`svj:`) are added after the board's filters, so they show under every Scout filter.

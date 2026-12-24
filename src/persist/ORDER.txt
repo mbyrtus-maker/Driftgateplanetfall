@@ -316,3 +316,4 @@
 2063_visityard.js
 2066_hudclean.js
 2069_keeplock.js
+2078_jobstabs.js
