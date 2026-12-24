@@ -317,3 +317,4 @@
 2066_hudclean.js
 2069_keeplock.js
 2072_stntab.js
+2078_jobstabs.js

@@ -11641,3 +11641,9 @@ Matt, of his Station's dock: remove the "Your station · level …" line entirel
 - **A pilot let in to run someone else's base** (by the owner, or a faction officer) sees it in their own Holdings while docked there, marked with the owner's name and not counted as theirs. With no company of their own, the Company tab's setup page has a "Run this base" button; a Recruit or Associate gets Holdings beside Members there.
 - **The line under the title** is hidden at your own Depots and Stations (Status has the level, system and buildings). It shows only while the base is knocked out, with the minutes left.
 - Test: `tools/tests/persist_stntab.py` (two guests on the galaxy server: owner, let-in pilot, Recruit, Officer, a colony, on foot; ledger exact). *Supersedes* "the dock's Manage tab" in the older sections above.
+
+### The Jobs tab: Current and Black Market, intel under Scout and Corvette (Matt, 24 Dec 2026; persistent test copy only)
+Matt: "Under 'Jobs' Just show 'Current' and 'Black Market', Move intel under Scout and corvette jobs." `src/persist/2078_jobstabs.js`, test `tools/tests/persist_jobstabs.py` (a guest on the galaxy server).
+- The dock's Jobs tab has two views: **Current** (the job board, was "Jobs") and **Black Market**. A sworn pilot's Hire pilots, the third view at their own power's stations, is now under Pilot.
+- The "Intel work for" line no longer stands above every job. It shows only with the Scout or Corvette type picked, under the type and filter buttons and above the list. What it does is unchanged. The guide's note, the story's intel step and the beacon hint say where it is.
+- `tools/tests/jobcats.py` starts again (it could not get past the test page's refusal of solo games). It then finds an older fault, not fixed here: survey jobs (`svj:`) are added after the board's filters, so they show under every Scout filter.
