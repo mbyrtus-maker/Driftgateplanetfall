@@ -66,6 +66,9 @@ function ldbShop(c,P,key){const L=ldbOffers(c,P,key),w=ldbWhere(c,P),[g,i]=key.s
   h=d.innerHTML+ldbShop(c,P,'sys:'+sl)}catch(e){console.error(e)}return h}}
 {const o=ldPartsHtml;ldPartsHtml=function(){return o.apply(this,arguments).replace(/Pick a slot on the ship to see its part[^<]*/,'Click any part or system on the ship to take it out, put in another of yours, or buy one this station sells for that slot.').replace(' Buy parts on the Market (Trade), then fit them here.','')}}
 // a corvette's sockets: the modules this market sells, one press to buy and fit
+// (Matt, 23 Dec 2026: "Remove the Fitting, moving etc line") the paragraph under Corvette modules is gone; a second Intel or Stealth
+// Suite is still refused with "One Intel Suite to a ship." (cvCanFit)
+{const o=cvFitHtml;cvFitHtml=function(){return o.apply(this,arguments).replace(/<p class="note cvf-note">Fitting, moving and removing[^<]*<\/p>/,'')}}
 // (the picks, for these and for the sockets' own Fit and Swap, are kept here by socket: 1505_formkeep.js puts a dropdown's pick back
 // after a redraw without telling its button, which then held the first module in the list, not the one showing)
 const LDB_PICK={};
@@ -88,5 +91,4 @@ try{const st=document.createElement('style');st.id='layoutBuy';st.textContent=`.
 // ---- the storyline: Act II's system step counts a system bought from the layout too, and a step for the layout itself
 try{const A=ACTS.find(a=>a.n===2),i=A?A.steps.findIndex(s=>s[0]==='ii_upg'):-1;
   if(i>=0&&!A.steps.some(s=>s[0]==='ii_layout'))A.steps.splice(i+1,0,['ii_layout','Buy a part straight into a slot of your ship\'s layout (Ship → Hangar)',300,P=>stCt(P,'ok:ldbuy')>=1]);
-  A2_HOW.ii_layout=()=>['Docked at a station that sells parts: open Ship (key 2), click any part or system on the ship\'s layout, and press Buy and fit on one under "For sale here for this slot". Counts on the purchase.',''];
-  A2_HOW.ii_upg=()=>['Docked at a station: Ship → Upgrades, and buy any maker\'s system; or click a system on the ship\'s layout (Ship → Hangar) and buy one there. Counts on the purchase.','']}catch(e){console.error(e)}
+  A2_HOW.ii_layout=()=>['Docked at a station that sells parts: open Ship (key 2), click any part or system on the ship\'s layout, and press Buy and fit on one under "For sale here for this slot". Counts on the purchase.','']}catch(e){console.error(e)}

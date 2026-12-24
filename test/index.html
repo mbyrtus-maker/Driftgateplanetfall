@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'8455556003',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'942633014b',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -51137,8 +51137,8 @@ TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{q21PfTick()}cat
 // "The Contractor Rating's grade locks, shown where you fit and buy" in PLANETFALL_DESIGN.md.
 // The rule (124_rating.js, GRADE_RATING): grade 1 any Rating, grade 2 at Rating 2, grade 3 at 4, grade 4 at 6, grade 5 at 8.
 // It gates fitting a part and installing a system, never buying, holding, selling or taking out.
-// - A Rating strip at the top of the Loadout and of the Market's Parts view: your Rating, the grades it fits (each grade 1 to 5
-//   ticked or locked with the Rating it needs) and how far the next unlock is.
+// - A strip at the top of the Loadout and of the Market's Parts view: "Grades you qualify for (raise rating to get more access)"
+//   (Matt, 23 Dec 2026: it should just say that), then each grade 1 to 5 ticked, or locked with the Rating it needs.
 // - Loadout: "Fit instead" rows and system rows above your cap are marked locked with the Rating they need and their button
 //   is disabled; the fitted part's panel says so too if it is above your cap (fitted before, it keeps working).
 // - Market: every part or system above your cap shows a lock and the Rating on its row, and its detail panel says plainly that
@@ -51146,10 +51146,9 @@ TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{q21PfTick()}cat
 function rlGrade(id){const I=ITEMS[id];return I&&(I.part||I.sys)?(I.grade||1):0}
 function rlLocked(P,id){const g=rlGrade(id);return g>1&&!S.unb&&g>gradeCap(P)}
 function rlNeed(g){return GRADE_RATING[g]||0}
-function rlStrip(P){const r=ratingOf(P),cap=gradeCap(P),nx=ratingNext(P),rp=P.rp||0;
+function rlStrip(P){const cap=gradeCap(P);
   const chips=[1,2,3,4,5].map(g=>{const ok=g<=cap;return`<span style="display:inline-block;padding:1px 7px;margin:0 4px 2px 0;border:1px solid ${ok?'var(--ok,#7ad9a7)':'#5a647c'};color:${ok?'var(--ok,#7ad9a7)':'var(--dim,#8a93a8)'};font-size:11px">${ok?'✓':'🔒'} G${g}${ok?'':` · Rating ${rlNeed(g)}`}</span>`}).join('');
-  const next=cap<5?` Grade ${cap+1} unlocks at Rating ${rlNeed(cap+1)}${nx?` (${fmt(Math.max(0,RATING.need[rlNeed(cap+1)]-rp))} rating points to go)`:''}.`:'';
-  return`<div class="rlstrip" style="border:1px solid var(--line,#26344a);padding:6px 10px;margin:0 0 10px;background:#0f1729"><b>Contractor Rating ${r}</b> <span class="note" style="margin:0">fits parts and installs systems up to <b>grade ${cap}</b>.${next} Buying, keeping, selling and taking out are never locked.</span><div style="margin-top:4px">${chips}</div></div>`}
+  return`<div class="rlstrip" style="border:1px solid var(--line,#26344a);padding:6px 10px;margin:0 0 10px;background:#0f1729"><b>Grades you qualify for</b> <span class="note" style="margin:0">(raise rating to get more access)</span><div style="margin-top:4px">${chips}</div></div>`}
 function rlTag(g,P){return`<span class="rltag" style="color:var(--danger,#ff7a7a);font-weight:600">🔒 needs Contractor Rating ${rlNeed(g)} (you're ${ratingOf(P)})</span>`}
 RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!S||S.unb||S.training||!rdOn())return r;const B=$('dBody'),P=S.player;if(!B||!P)return r;
   if(dockTab==='upg'){
@@ -61950,6 +61949,9 @@ function ldbShop(c,P,key){const L=ldbOffers(c,P,key),w=ldbWhere(c,P),[g,i]=key.s
   h=d.innerHTML+ldbShop(c,P,'sys:'+sl)}catch(e){console.error(e)}return h}}
 {const o=ldPartsHtml;ldPartsHtml=function(){return o.apply(this,arguments).replace(/Pick a slot on the ship to see its part[^<]*/,'Click any part or system on the ship to take it out, put in another of yours, or buy one this station sells for that slot.').replace(' Buy parts on the Market (Trade), then fit them here.','')}}
 // a corvette's sockets: the modules this market sells, one press to buy and fit
+// (Matt, 23 Dec 2026: "Remove the Fitting, moving etc line") the paragraph under Corvette modules is gone; a second Intel or Stealth
+// Suite is still refused with "One Intel Suite to a ship." (cvCanFit)
+{const o=cvFitHtml;cvFitHtml=function(){return o.apply(this,arguments).replace(/<p class="note cvf-note">Fitting, moving and removing[^<]*<\/p>/,'')}}
 // (the picks, for these and for the sockets' own Fit and Swap, are kept here by socket: 1505_formkeep.js puts a dropdown's pick back
 // after a redraw without telling its button, which then held the first module in the list, not the one showing)
 const LDB_PICK={};
@@ -61972,8 +61974,27 @@ try{const st=document.createElement('style');st.id='layoutBuy';st.textContent=`.
 // ---- the storyline: Act II's system step counts a system bought from the layout too, and a step for the layout itself
 try{const A=ACTS.find(a=>a.n===2),i=A?A.steps.findIndex(s=>s[0]==='ii_upg'):-1;
   if(i>=0&&!A.steps.some(s=>s[0]==='ii_layout'))A.steps.splice(i+1,0,['ii_layout','Buy a part straight into a slot of your ship\'s layout (Ship → Hangar)',300,P=>stCt(P,'ok:ldbuy')>=1]);
-  A2_HOW.ii_layout=()=>['Docked at a station that sells parts: open Ship (key 2), click any part or system on the ship\'s layout, and press Buy and fit on one under "For sale here for this slot". Counts on the purchase.',''];
-  A2_HOW.ii_upg=()=>['Docked at a station: Ship → Upgrades, and buy any maker\'s system; or click a system on the ship\'s layout (Ship → Hangar) and buy one there. Counts on the purchase.','']}catch(e){console.error(e)}
+  A2_HOW.ii_layout=()=>['Docked at a station that sells parts: open Ship (key 2), click any part or system on the ship\'s layout, and press Buy and fit on one under "For sale here for this slot". Counts on the purchase.','']}catch(e){console.error(e)}
+
+// ==== The Ship tab, tidied, and the dock's tab order (Matt, 23 Dec 2026; persistent galaxy only)
+//  1. Tabs: "Pilot should be number 5 move allegiance to 7": Overview, Ship, Jobs, Trade, Pilot, Company, Allegiance (keys 1 to 7).
+//  2. Ship → Hangar: "Ships here" and its berths come first, above the grades strip, a corvette's modules and the layout.
+//  3. The Upgrades view is gone ("Remove upgrades"). Only the screen: every system it sold is bought by clicking that system on the
+//     ship's layout (2081_layoutbuy.js), which now also says where a better one is sold when there is none here. A station's special
+//     upgrades are on the Overview. Installed upgrades stay as they are, and the old buy action ('shxup') still works.
+{const p=DOCK_TOP.findIndex(g=>g[0]==='pilot'),a=DOCK_TOP.findIndex(g=>g[0]==='allegiance');if(a>=0&&p>a)[DOCK_TOP[a],DOCK_TOP[p]]=[DOCK_TOP[p],DOCK_TOP[a]]}
+{const o=dockTabsX;dockTabsX=function(tabs){const r=o.apply(this,arguments);if(S&&!S.unb)for(let i=tabs.length-1;i>=0;i--)if(tabs[i][0]==='hgup')tabs.splice(i,1);return r}}
+// an old link to it opens the layout
+RDOCK_H.on(null,o=>function(){if(dockTab==='hgup'&&S&&!S.unb)dockTab='upg';const r=o.apply(this,arguments);
+  try{if(dockTab==='upg'&&S&&!S.unb){const B=$('dBody'),g=B&&B.querySelector(':scope > .shxgrid'),s=g&&g.children.length>1&&g.firstElementChild;if(s&&!s.querySelector('.ldwrap')){s.id='shHere';s.style.marginBottom='16px';B.insertBefore(s,B.firstChild)}}}catch(e){console.error(e)}return r},'2087_shiptidy');
+{const o=shxBerths;shxBerths=function(){return o.apply(this,arguments).replace('System grades and upgrades for each ship: the Upgrades view.','').replace(/<p class="note" style="margin:6px 0 0">\s*<\/p>/,'')}}
+// a system's panel: where a better one is sold, when none is here
+{const o=ldbShop;ldbShop=function(c,P,key){let h=o.apply(this,arguments);try{const[g,sl]=key.split(':'),t=(P.tiers||{})[sl]||1;if(g!=='sys'||t>=5||ldbOffers(c,P,key).some(x=>ITEMS[x.id].grade>t))return h;
+  let far=null;for(const sid in S.stations){const R=S.stations[sid];if(!R||sid===P.sector||R.owner==='player')continue;const st=mkStock(R);for(const id of ITEM_ORDER)if(ITEMS[id]&&ITEMS[id].sys===sl&&st[id]>0&&ITEMS[id].grade>(far?ITEMS[far.id].grade:t))far={id,at:R.name||(DEF[sid]||{}).name||sid}}
+  h+=`<div class="note ldbfar" style="margin:8px 0 0">${far?`Nothing better here. ${esc(ITEMS[far.id].name)} (grade ${ITEMS[far.id].grade}) is sold at ${esc(far.at)}.`:'No better one is on sale anywhere yet: makers raise grades through R&D.'}</div>`}catch(e){console.error(e)}return h}}
+// the storyline's words
+try{const s=ACTS.find(a=>a.n===2).steps.find(s=>s[0]==='ii_upg');if(s)s[1]='Buy a maker\'s system on your ship\'s layout (Ship → Hangar), weighing its pluses and minuses';
+  A2_HOW.ii_upg=()=>['Docked at a station that sells parts: open Ship (key 2), click a system on the ship\'s layout (the reactor, say), and press Buy and fit on one under "For sale here for this slot". Counts on the purchase.','']}catch(e){console.error(e)}
 
 //@src 17_main.js
 // ============================================================ main loop

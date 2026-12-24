@@ -43,7 +43,7 @@ async function sev(code){const n0=out.length;admin('eval '+code.replace(/\n/g,' 
   // the Loadout: a laser slot's Fit instead list
   const lo=await gev(A,`(()=>{const F=fitOf(S.player),i=F.w.indexOf('laser');dockTab='upg';ldSel='w:'+i;renderDock();const B=$('dBody'),s=B.querySelector('.rlstrip'),L=[...B.querySelectorAll('.ldopt')].find(r=>/G4/.test(r.textContent));return JSON.stringify({strip:s?s.innerText.replace(/\\s+/g,' '):'',row:L?L.innerText.replace(/\\s+/g,' '):'',dis:L?L.querySelector('button').disabled:null})})()`);
   console.log('  loadout:',lo);const L1=JSON.parse(lo);
-  ok(/Contractor Rating 5/.test(L1.strip)&&/up to grade 3/.test(L1.strip)&&/G4 · Rating 6/.test(L1.strip)&&/G5 · Rating 8/.test(L1.strip),'the Loadout strip shows Rating 5, grade 3, and grades 4 and 5 locked at Ratings 6 and 8');
+  ok(/^Grades you qualify for \(raise rating to get more access\)/i.test(L1.strip)&&/✓ G3/.test(L1.strip)&&!/Contractor|fits parts/i.test(L1.strip)&&/G4 · Rating 6/.test(L1.strip)&&/G5 · Rating 8/.test(L1.strip),'the Loadout strip says which grades you qualify for, ticks grade 3, and shows grades 4 and 5 locked at Ratings 6 and 8');
   ok(/needs Contractor Rating 6 \(you're 5\)/.test(L1.row)&&L1.dis===true,'the grade 4 laser row is locked with the Rating it needs, Fit disabled');
   await A.screenshot({path:path.join(OUTD,'ratinglocks_loadout.png')});
   const sy=await gev(A,`(()=>{dockTab='upg';ldSel='sys:power';renderDock();const B=$('dBody'),R=[...B.querySelectorAll('.ldopt')].find(r=>/G5/.test(r.textContent));return JSON.stringify({row:R?R.innerText.replace(/\\s+/g,' '):'',dis:R?R.querySelector('button').disabled:null})})()`);
