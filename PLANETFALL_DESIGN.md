@@ -11647,3 +11647,13 @@ Matt: "Under 'Jobs' Just show 'Current' and 'Black Market', Move intel under Sco
 - The dock's Jobs tab has two views: **Current** (the job board, was "Jobs") and **Black Market**. A sworn pilot's Hire pilots, the third view at their own power's stations, is now under Pilot.
 - The "Intel work for" line no longer stands above every job. It shows only with the Scout or Corvette type picked, under the type and filter buttons and above the list. What it does is unchanged. The guide's note, the story's intel step and the beacon hint say where it is.
 - `tools/tests/jobcats.py` starts again (it could not get past the test page's refusal of solo games). It then finds an older fault, not fixed here: survey jobs (`svj:`) are added after the board's filters, so they show under every Scout filter.
+
+### Ship on 2, Trade on 4, and buying a part straight into its slot (Matt, 24 Dec 2026; persistent test copy only)
+Matt: "Move Ship to number 2 in the station screen. Move trade to Number 4. In the ship layout you should be able to click on a part take it out, put one in from your parts, and also purchase one that the station has available for that slot." `src/persist/2081_layoutbuy.js`.
+- **The dock's tabs** are Overview 1, Ship 2, Jobs 3, Trade 4, Allegiance 5, Company 6, Pilot 7.
+- **A slot's panel** (Ship → Hangar, click a part, a system, or its dot on the hull) has Take out, "Put in one of yours", and now **For sale here for this slot**: everything this market has that the slot takes (Control Markers too), or your own base's Makers' shelf, with price, stock and what it changes against the part fitted now. **Buy and fit** does both; the part it replaces goes to your hangar or store. This replaces the 3 Nov 2026 rule that buying is only the Market's job. What your Contractor Rating can't fit is listed last, locked, and the server refuses it before any credits move.
+- **Corvettes:** each module socket has the same for the modules sold here.
+- **How:** the market's and the shelf's own buy actions, then the Loadout's own fit actions, run by the server for the pilot (`ldbuy`), so prices, dues, sales books and the ledger are theirs.
+- **Fixed on the way:** the part comparison took every new part as grade 1 (a grade 3 laser read as losing grades). A corvette socket's module dropdown could show one module while its button held the first in the list, after a timed redraw.
+- **Storyline:** Act II, "Buy a part straight into a slot of your ship's layout"; its maker's-system step counts a system bought this way.
+- Test: `tools/tests/persist_layoutbuy.py` (a guest on the galaxy server; ledger exact).
