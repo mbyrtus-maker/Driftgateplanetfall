@@ -4,6 +4,7 @@
 // create a new tab called storage and list all the cargo bays hold across the galaxy and your current storage. Also list current
 // cargo in your hangar. Need to be able to compare fitted parts on what's improving and decreasing as compared to what's
 // currently slotted as well."
+//  - (24 Dec 2026, Matt: "This should be on the overview screen and the storage screen", "Not the Hangar": the card moved there, 2084_overview2.js.)
 //  - Ship > Hangar (dockTab 'upg'): a "Your hold" card (tonnes used of capacity, each good, the bag's count) sits under the ship's layout (Matt: "Put underneath layout."); the
 //    hangar's cargo table that 526_shipux.js put below the loadout is gone.
 //  - Ship > Storage (dockTab 'storage', which 526 had folded into Hangar): this station's hold/hangar table (Store/Load, as
@@ -20,7 +21,7 @@ function hcHtml(P){const used=invMass(P.cargo||{});
   let h=`<div class="rcard" id="hcHold" style="margin:0 0 12px"><div class="h3" style="margin:0">Your hold · ${hcT(used)} / ${fmt(Math.round(hcCap(P)))} t</div>`;
   const rows=hcRows(P.cargo);h+=rows?`<div class="kv">${rows}</div>`:`<div class="note" style="margin:4px 0 0">The hold is empty.</div>`;
   try{const g=P.pg,n=g?((g.me||[]).length+(g.dr||[]).length):0;if(n)h+=`<div class="note" style="margin:6px 0 0">Bag: ${n} personal item${n===1?'':'s'} (no weight).</div>`}catch(e){}
-  return h+`<div class="note" style="margin:6px 0 0">Goods in your hangars: the Storage view.</div></div>`}
+  return h+`</div>`}
 function hcList(o,n){const ks=Object.keys(o||{}).filter(k=>o[k]>0&&ITEMS[k]).sort((a,b)=>mass(b)*o[b]-mass(a)*o[a]);return ks.slice(0,n||8).map(k=>`${fmt(o[k])} ${esc(ITEMS[k].name)}`).join(', ')+(ks.length>(n||8)?`, and ${ks.length-(n||8)} more`:'')}
 function hcGalaxy(P){let h=`<div class="h3" style="margin-top:18px">Across the galaxy</div><div class="tblw"><table class="t" id="hcAll"><thead><tr><th>Where</th><th class="r">Tonnes</th><th class="r">Value</th><th>What</th></tr></thead><tbody>`;
   const used=invMass(P.cargo||{});h+=`<tr><td><b>Your hold</b><span class="mass">the ship you fly · ${fmt(Math.round(hcCap(P)-used))} t free</span></td><td class="r num">${hcT(used)}</td><td class="r num">${fmt(Math.round(invValue(P.cargo||{})))}</td><td>${hcList(P.cargo)||'<span class="note">empty</span>'}</td></tr>`;
@@ -33,7 +34,7 @@ function hcGalaxy(P){let h=`<div class="h3" style="margin-top:18px">Across the g
 {const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{if(HC.on&&!S.unb&&!S.training&&typeof shxOK==='function'&&shxOK(c,P)&&!shxIn&&!tabs.some(t=>t[0]==='storage'))tabs.push(['storage','Storage'])}catch(e){console.error(e)}return r}}
 {DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='tab'&&arg==='storage'&&hcOK()&&shxOK(dockCtx(),S.player)){dockTab='storage';dockErr='';renderDock();return}return o.apply(this,arguments)},'1160_hgcargo');}
 {RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!hcOK()||typeof shxIn!=='undefined'&&shxIn)return r;const P=S.player,c=dockCtx(),B=$('dBody');if(!B||!c)return r;
-  if(dockTab==='upg'){const g=B.querySelector(':scope > .shxgrid');if(g)while(g.nextSibling)g.nextSibling.remove();if(!document.getElementById('hcHold'))B.insertAdjacentHTML('beforeend',hcHtml(P).replace('margin:0 0 12px','margin:18px 0 0'));hcCompare(B,P)}
+  if(dockTab==='upg'){const g=B.querySelector(':scope > .shxgrid');if(g)while(g.nextSibling)g.nextSibling.remove();hcCompare(B,P)}
   else if(dockTab==='storage'&&shxOK(c,P)){const kids=[...B.children],ci=kids.findIndex(e=>e.classList.contains('h3')&&/^Cargo/i.test(e.textContent));if(ci>0)kids.slice(0,ci).forEach(e=>e.remove());
     const h3=B.querySelector(':scope > .h3');if(h3&&/^Cargo/i.test(h3.textContent))h3.textContent=`Here at ${vaultName(P.vaultAt||P.sector)}`;
     for(const e of [...B.querySelectorAll('.h3')])if(/Stored elsewhere/i.test(e.textContent)){let n=e;while(n){const nx=n.nextSibling;n.remove();n=nx}break}

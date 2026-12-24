@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'942633014b',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'e10d33f621',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -46283,6 +46283,7 @@ try{const A4=ACTS.find(a=>a.n===4);if(A4&&!A4.steps.some(x=>x[0]==='iv_share'))A
 // create a new tab called storage and list all the cargo bays hold across the galaxy and your current storage. Also list current
 // cargo in your hangar. Need to be able to compare fitted parts on what's improving and decreasing as compared to what's
 // currently slotted as well."
+//  - (24 Dec 2026, Matt: "This should be on the overview screen and the storage screen", "Not the Hangar": the card moved there, 2084_overview2.js.)
 //  - Ship > Hangar (dockTab 'upg'): a "Your hold" card (tonnes used of capacity, each good, the bag's count) sits under the ship's layout (Matt: "Put underneath layout."); the
 //    hangar's cargo table that 526_shipux.js put below the loadout is gone.
 //  - Ship > Storage (dockTab 'storage', which 526 had folded into Hangar): this station's hold/hangar table (Store/Load, as
@@ -46299,7 +46300,7 @@ function hcHtml(P){const used=invMass(P.cargo||{});
   let h=`<div class="rcard" id="hcHold" style="margin:0 0 12px"><div class="h3" style="margin:0">Your hold · ${hcT(used)} / ${fmt(Math.round(hcCap(P)))} t</div>`;
   const rows=hcRows(P.cargo);h+=rows?`<div class="kv">${rows}</div>`:`<div class="note" style="margin:4px 0 0">The hold is empty.</div>`;
   try{const g=P.pg,n=g?((g.me||[]).length+(g.dr||[]).length):0;if(n)h+=`<div class="note" style="margin:6px 0 0">Bag: ${n} personal item${n===1?'':'s'} (no weight).</div>`}catch(e){}
-  return h+`<div class="note" style="margin:6px 0 0">Goods in your hangars: the Storage view.</div></div>`}
+  return h+`</div>`}
 function hcList(o,n){const ks=Object.keys(o||{}).filter(k=>o[k]>0&&ITEMS[k]).sort((a,b)=>mass(b)*o[b]-mass(a)*o[a]);return ks.slice(0,n||8).map(k=>`${fmt(o[k])} ${esc(ITEMS[k].name)}`).join(', ')+(ks.length>(n||8)?`, and ${ks.length-(n||8)} more`:'')}
 function hcGalaxy(P){let h=`<div class="h3" style="margin-top:18px">Across the galaxy</div><div class="tblw"><table class="t" id="hcAll"><thead><tr><th>Where</th><th class="r">Tonnes</th><th class="r">Value</th><th>What</th></tr></thead><tbody>`;
   const used=invMass(P.cargo||{});h+=`<tr><td><b>Your hold</b><span class="mass">the ship you fly · ${fmt(Math.round(hcCap(P)-used))} t free</span></td><td class="r num">${hcT(used)}</td><td class="r num">${fmt(Math.round(invValue(P.cargo||{})))}</td><td>${hcList(P.cargo)||'<span class="note">empty</span>'}</td></tr>`;
@@ -46312,7 +46313,7 @@ function hcGalaxy(P){let h=`<div class="h3" style="margin-top:18px">Across the g
 {const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{if(HC.on&&!S.unb&&!S.training&&typeof shxOK==='function'&&shxOK(c,P)&&!shxIn&&!tabs.some(t=>t[0]==='storage'))tabs.push(['storage','Storage'])}catch(e){console.error(e)}return r}}
 {DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='tab'&&arg==='storage'&&hcOK()&&shxOK(dockCtx(),S.player)){dockTab='storage';dockErr='';renderDock();return}return o.apply(this,arguments)},'1160_hgcargo');}
 {RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!hcOK()||typeof shxIn!=='undefined'&&shxIn)return r;const P=S.player,c=dockCtx(),B=$('dBody');if(!B||!c)return r;
-  if(dockTab==='upg'){const g=B.querySelector(':scope > .shxgrid');if(g)while(g.nextSibling)g.nextSibling.remove();if(!document.getElementById('hcHold'))B.insertAdjacentHTML('beforeend',hcHtml(P).replace('margin:0 0 12px','margin:18px 0 0'));hcCompare(B,P)}
+  if(dockTab==='upg'){const g=B.querySelector(':scope > .shxgrid');if(g)while(g.nextSibling)g.nextSibling.remove();hcCompare(B,P)}
   else if(dockTab==='storage'&&shxOK(c,P)){const kids=[...B.children],ci=kids.findIndex(e=>e.classList.contains('h3')&&/^Cargo/i.test(e.textContent));if(ci>0)kids.slice(0,ci).forEach(e=>e.remove());
     const h3=B.querySelector(':scope > .h3');if(h3&&/^Cargo/i.test(h3.textContent))h3.textContent=`Here at ${vaultName(P.vaultAt||P.sector)}`;
     for(const e of [...B.querySelectorAll('.h3')])if(/Stored elsewhere/i.test(e.textContent)){let n=e;while(n){const nx=n.nextSibling;n.remove();n=nx}break}
@@ -47383,13 +47384,13 @@ function ascpRows(){const pc=ascpPfCounts(),n={...controlCounts(),...pc},V=S.vic
   return rows}
 function ascpRowNote(r){if(r.left!=null)return r.side==='brood'?`on the clock: a Devouring in ${ascpT(r.left)}`:`on the clock: Hegemon in ${ascpT(r.left)}`;
   if(r.why)return`held back: ${r.why[0]}`;if(S.hegemon===r.side)return'the Hegemon';return''}
-// the dock's Overview card
-function ascpCard(){const rows=ascpRows(),need=ASC.need,tot=SECTOR_DEFS.length;let h=`<div class="rcard"><div class="h3" style="margin:0">Ascendancy · hold ${need} systems for ${ASC.hold/3600} hours</div>`;
+// the dock's Overview card (24 Dec 2026, Matt: how a side's count is made is off the card; only the last Ascendancy, or that there is none yet)
+function ascpCard(){const rows=ascpRows(),need=ASC.need;let h=`<div class="rcard"><div class="h3" style="margin:0">Ascendancy · hold ${need} systems for ${ASC.hold/3600} hours</div>`;
   for(const r of rows){const c=ascpCol(r.side),note=ascpRowNote(r);
     h+=`<div style="display:flex;align-items:center;gap:8px;font-size:12.5px"><span style="width:64px;color:${c}">${esc(ascpShort(r.side))}</span><span style="flex:1;height:6px;background:rgba(255,255,255,.08);position:relative"><i style="display:block;height:6px;width:${Math.min(100,r.n/need*100)}%;background:${c}"></i>${r.left!=null?`<i style="position:absolute;left:0;bottom:-3px;height:2px;width:${Math.min(100,(1-r.left/ASC.hold)*100)}%;background:#ffd27a"></i>`:''}</span><span class="num" style="width:44px;text-align:right">${ascpNum(r.n)}/${need}</span></div>`;
     if(note)h+=`<div class="note" style="margin:0 0 3px 72px;font-size:11.5px;color:${r.left!=null?'#ffd27a':r.why?'#ff9a7a':'var(--faint)'}">${esc(note)}</div>`}
   const last=(S.asc||[]).filter(a=>a.kind==='ascendancy').slice(-1)[0];
-  h+=`<div class="note" style="margin:4px 0 0">${S.hegemon?`Hegemon: <b>${esc(ascpName(S.hegemon))}</b>. `:last?`Last Ascendancy: ${esc(ascpName(last.side))} at hour ${Math.round(last.T/3600)}. `:'No power has ascended yet. '}A side's count is the systems it holds (a declared player faction's: the Stations and Depots its head and company members own) (a colony in its own system adds ½; a system the Unbound are disrupting doesn't count), out of ${tot}. The Brood holding ${need} for ${ASC.hold/3600} hours starts a Devouring.</div>`;
+  h+=`<div class="note" style="margin:4px 0 0">${S.hegemon?`Hegemon: <b>${esc(ascpName(S.hegemon))}</b>.`:last?`Last Ascendancy: ${esc(ascpName(last.side))} at hour ${Math.round(last.T/3600)}.`:'No power has ascended yet.'}</div>`;
   {const C=typeof myCamp==='function'&&myCamp(),m=C&&C.mv;if(m)h+=`<div class="note" style="margin:4px 0 0">Campaign move: <b>${esc(m.title||'')}</b>.</div>`}
   return h+`</div>`}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);
@@ -61047,6 +61048,7 @@ function cvcwHost(pid,m){const P=S.pilots[pid];if(!P)return;const R=MP.cvcrew&&M
 //  2. A trained pilot's game tells the server so ({t:'trdone'}); the server pays the Training XP once per pilot (cnt.trained).
 //  3. The story box and the journal's story card show for every pilot; act banners reach guests; a story message that comes
 //     while docked waits until you launch (the box is a flight box) and shows on the Overview meanwhile.
+//  (4 was taken off the Overview on 24 Dec 2026, 2084_overview2.js: the Pilot page has the story.)
 //  4. The dock's Overview opens with a story card: the act, its next step with how to do it, and a button to it; between acts,
 //     how far the next one is. Its header folds it, with the HUD box's own fold.
 const TRS={key:'dgpftest.school',go:'dgpftest.fromschool',ask:0,every:8000,live:0,radar:206};
@@ -61104,7 +61106,7 @@ function trsLive(f,self,args){if(!NET.cl)return f.apply(self,args);TRS.live++;tr
 // act banners for a guest: opened, and complete
 {const o=stSay;stSay=function(P,msg){const r=o.apply(this,arguments);try{if(!pxLocal(P)){const k=pkeyOf(P),t=String(msg),a=/^★ Story · Act (\w+): (.+?) opens\./.exec(t),b=/^★ Act (\w+) complete: (.+?)\. /.exec(t);if((a||b)&&!isMe(k))netMsg(k,'stact',a?'o':'c',(a||b)[1],(a||b)[2])}}catch(e){}return r}}
 {const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='msg'&&m.k==='stact'){const[k,n,name]=m.a||[],A=ACTS.find(A=>roman(A.n)===n),op=k==='o';
-    pxCelebrate({kind:'story',k1:op?`Story · Act ${n}`:`Act ${n} complete`,k2:String(name||''),k4:op?'Your next step is on the Overview when docked, and on your HUD in flight':(A&&A.next)||'The next act opens with your next Pilot levels'});return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+    pxCelebrate({kind:'story',k1:op?`Story · Act ${n}`:`Act ${n} complete`,k2:String(name||''),k4:op?'Your next step is on the Pilot page when docked, and on your HUD in flight':(A&&A.next)||'The next act opens with your next Pilot levels'});return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // a story message that came while docked waits for the launch
 HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{trsAsk();if(S&&S.player&&S.player.docked){const n=performance.now();for(const x of STTN)x.t=n}}catch(e){}return r},'2045_trstory');
 // ---- the Overview's story card
@@ -61975,6 +61977,62 @@ try{const st=document.createElement('style');st.id='layoutBuy';st.textContent=`.
 try{const A=ACTS.find(a=>a.n===2),i=A?A.steps.findIndex(s=>s[0]==='ii_upg'):-1;
   if(i>=0&&!A.steps.some(s=>s[0]==='ii_layout'))A.steps.splice(i+1,0,['ii_layout','Buy a part straight into a slot of your ship\'s layout (Ship → Hangar)',300,P=>stCt(P,'ok:ldbuy')>=1]);
   A2_HOW.ii_layout=()=>['Docked at a station that sells parts: open Ship (key 2), click any part or system on the ship\'s layout, and press Buy and fit on one under "For sale here for this slot". Counts on the purchase.','']}catch(e){console.error(e)}
+
+//@src persist/2084_overview2.js
+// ============================================================ the dock's Overview, tidied (Matt, 24 Dec 2026)
+// "Reorganize this, don't do story act 2 and journal. I don't need to see the company AI screen in the overview. Your standing
+// should be a graph like those on the right. Upgrades can go. Add a Walk Around button down near Launch, remove copy invite link,
+// remove Save & Quit since it's a persistent world." Persistent galaxy only; screens only, so the ledger is untouched.
+//  - Off the Overview, each still in its own place: the story (Pilot tab, HUD box in flight), the journal (Pilot -> Journal, J), the
+//    company and faction AI (Company -> AI), and the makers' Upgrades card (Overview -> News carries every new grade).
+//  - Left column, yours: what's ready now, jobs, your hold, your goods. Right column, the galaxy: your standing, Ascendancy,
+//    Between the powers.
+//  - "Your hold" (1160_hgcargo.js) is on the Overview and at the top of Storage, not on the Hangar page (Matt, the same day: "This
+//    should be on the overview screen and the storage screen", "Not the Hangar").
+//  - Your standing is a bar per power, from 0 in the middle: left of it is bad, right of it is good.
+//  - "Special upgrades here", only where the dock sells one (Matt, the same day: "If a station has a special upgrade you can purchase
+//    that should be in the overview screen"): the refits this freeport alone sells and your ship hasn't got, and up to three
+//    makers' systems on its shelf that beat what you fly and your Rating can fit. The orders are the ones there were: Refit's
+//    'refit' and the layout's 'ldbuy' (2081_layoutbuy.js), which the server runs.
+//  - The dock's foot has Walk around beside Launch, on every tab, in place of the "on foot" cards at the bottom of the Overview.
+//    A colony's hotel room keeps its own card (it has a price).
+//  - Copy invite link and Save & quit are gone from the dock. The server keeps every pilot: closing the page loses nothing.
+const OV2={on:0};
+for(const[get,set]of[[()=>trsCardHtml,f=>trsCardHtml=f],[()=>aiBarHtml,f=>aiBarHtml=f]]){const o=get();set(function(){return OV2.on?'':o.apply(this,arguments)})}
+{const o=jrAny;jrAny=function(){return OV2.on?false:o.apply(this,arguments)}}
+upnHtml=function(){return''};drCardHtml=function(){return''};cwCardHtml=function(){return''};lrCardHtml=function(){return''};
+// ---- your standing with each power: the same bars as Ascendancy, but from the middle (standing runs from -100 to +100)
+function ov2Stand(P){const row=f=>{const v=Math.max(-100,Math.min(100,standOf(f,P))),n=Math.round(v),c=sideCol(f);
+    return`<div class="ov2st" title="${esc(sideName(f))}: ${standName(v)}, ${n} of 100" style="display:flex;align-items:center;gap:8px;font-size:12.5px"><span style="width:64px;color:${c}">${esc(sideName(f))}</span><span style="flex:1;height:6px;background:rgba(255,255,255,.08);position:relative"><i style="position:absolute;top:0;height:6px;left:${v<0?50+v/2:50}%;width:${Math.abs(v)/2}%;background:${c}"></i><i style="position:absolute;left:50%;top:-3px;width:1px;height:12px;background:rgba(236,228,207,.55)"></i></span><span style="width:104px;display:flex;justify-content:space-between;gap:6px"><span style="color:${standCol(v)}">${standName(v)}</span><span class="num">${n>0?'+':n<0?'−':''}${Math.abs(n)}</span></span></div>`};
+  return`<div class="rcard ov2stand" style="margin:0 0 12px"><div class="h3" style="margin:0">Your standing</div>${STAND_POW.map(row).join('')}</div>`}
+// ---- what this dock sells that would better your ship
+function ov2Special(c,P){if(!c||!P||S.unb||S.training)return'';let h='';
+  const row=(name,desc,cr,act,arg,b)=>`<div class="ov2sp" style="display:flex;gap:12px;align-items:center;padding:6px 0"><span style="flex:1;min-width:0"><b>${esc(name)}</b><br><span class="note" style="margin:0">${desc}</span></span><button class="btn sm pri" type="button" style="flex:none" data-act="${act}" data-arg="${esc(arg)}" ${P.credits>=cr?'':'disabled title="Not enough credits"'}>${b} · ${fmt(cr)} cr</button></div>`;
+  const F=P.docked==='station'&&c.refit?fpOf(P.sector):null,rf=refitsOf(P);
+  if(F)for(const k of F.refits)if(REFITS[k]&&!rf[k])h+=row(REFITS[k].name,`${esc(REFITS[k].desc)}. Sold only here.`,REFITS[k].cr,'refit',k,'Fit');
+  if(rdOn()){const L=[];for(const sl in SYS_LINES){if(!SLOT[sl])continue;const t=(P.tiers||{})[sl]||1,o=ldbOffers(c,P,'sys:'+sl).find(o=>ITEMS[o.id].maker&&(ITEMS[o.id].grade||1)>t&&!rlLocked(P,o.id));if(o)L.push({o,sl,up:ITEMS[o.id].grade-t})}
+    for(const{o,sl}of L.sort((a,b)=>b.up-a.up||a.o.cr-b.o.cr).slice(0,3))h+=row(ITEMS[o.id].name,shxDeltaHtml(shxDelta(P,sl,o.id)),o.cr,'ldbuy',`sys:${sl}:${o.id}`,'Buy and fit')}
+  return h?`<div class="rcard ov2spec" style="margin-top:12px"><div class="h3" style="margin:0">Special upgrades here</div>${h}</div>`:''}
+function ov2Lay(h,P,c){const d=document.createElement('div');d.innerHTML=h;const G=d.querySelector('.dhome'),hold=hcOK()?hcHtml(P).replace('margin:0 0 12px','margin:12px 0 0'):'';
+  if(!G||G.children.length<2)return h+hold;const[L,R]=G.children;
+  for(const n of d.querySelectorAll(':scope>.note'))if(/^Your standing · /.test(n.textContent)){n.remove();R.insertAdjacentHTML('afterbegin',ov2Stand(P))}
+  L.insertAdjacentHTML('beforeend',ov2Special(c,P)+hold);
+  for(const c of [...R.children]){const t=c.querySelector('.h3');if(t&&t.textContent==='Your goods')L.appendChild(c)}
+  return d.innerHTML}
+{const o=homeHtml;homeHtml=function(c,P){let h;OV2.on++;try{h=o.apply(this,arguments)}finally{OV2.on--}
+  try{if(typeof h==='string')h=ov2Lay(h,P||S.player,c)}catch(e){console.error(e)}return h}}
+// ---- the dock's foot
+for(const b of document.querySelectorAll('#dock .c-foot [data-act="invite"],#dock .c-foot [data-act="quit"]'))b.remove();
+{const l=document.querySelector('#dock .c-foot [data-act="launch"]');if(l)l.insertAdjacentHTML('beforebegin','<button class="btn" id="dWalk" type="button" hidden>Walk around</button>')}
+// the walk this dock has: a Station or Depot, a colony, a Lair; none while you are already on foot or in a hotel room
+function ov2Walk(){if(!S||S.unb||!S.player||!S.player.docked||LR||HT||(CTX&&CTX!==NET.me))return'';const c=dockCtx();if(!c)return'';
+  if(c.lairRec||c.lairVisit)return lrOpenOK()?'lairwalk':'';if(c.kind==='station')return drOpenOK()?'depotwalk':'';return c.kind==='col'&&c.col&&cwOpenOK()?'colwalk':''}
+RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);
+  try{const B=$('dBody');if(dockTab==='storage'&&B&&hcOK()&&!$('hcHold'))B.insertAdjacentHTML('afterbegin',hcHtml(S.player))}catch(e){console.error(e)}
+  try{const b=$('dWalk'),a=ov2Walk();if(b){b.hidden=!a;if(a)b.dataset.act=a;else delete b.dataset.act}}catch(e){console.error(e)}return r},'2084_overview2');
+// the help's words for it
+try{for(const p of document.querySelectorAll('#help p')){if(/^Every new grade a maker launches is a headline/.test(p.textContent))p.textContent='Every new grade a maker launches is a headline in the news (Overview → News) and on the ticker. A dock that sells one better than what you fly shows it on its Overview, under Special upgrades here.';
+  else if(/^Overview shows what you can do here now/.test(p.textContent))p.innerHTML='<b>Overview</b> shows what you can do here now, any special upgrades sold here, your hold and goods, your standing with each power, and how near each side is to Ascendancy. Walk around, beside Launch, puts you on foot.'}}catch(e){console.error(e)}
 
 // ==== The Ship tab, tidied, and the dock's tab order (Matt, 23 Dec 2026; persistent galaxy only)
 //  1. Tabs: "Pilot should be number 5 move allegiance to 7": Overview, Ship, Jobs, Trade, Pilot, Company, Allegiance (keys 1 to 7).
