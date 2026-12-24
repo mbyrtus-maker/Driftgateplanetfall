@@ -38,10 +38,10 @@ async def body(K):
   K.check('the guest docks at its Station',d=='station',d)
   async def manage(sub='modules'):
     await K.G(f"(()=>{{dockTab='manage';coHSub={json.dumps(sub)};dockErr='';renderDock();return 1}})()");await K.wait(700)
-    return json.loads(await K.G("JSON.stringify({body:$('dBody').textContent,rows:[...document.querySelectorAll('#dBody .cltbl tbody tr')].map(r=>r.textContent),btn:[...document.querySelectorAll('#dBody [data-co=\"capbld\"]')].map(b=>b.dataset.arg)})"))
+    return json.loads(await K.G("JSON.stringify({body:$('coBody').textContent,rows:[...document.querySelectorAll('#coBody .cltbl tbody tr')].map(r=>r.textContent),btn:[...document.querySelectorAll('#coBody [data-co=\"capbld\"]')].map(b=>b.dataset.arg)})"))
   g=await manage()
   K.check('1. not declared: the limits table shows, marked Locked','Capital limits' in g['body'] and 'Locked' in g['body'] and len(g['rows'])==3,g['rows'])
-  await shot(K,'1_locked','#dock')
+  await shot(K,'1_locked','#company')
   await HJ("(()=>{S.pilots.clipid1.decl={name:'Test Free Company',T:S.T};return '1'})()");await K.wait(2500)
   await K.G("(()=>{coBSub='caps';return 1})()")
   g=await manage()
@@ -62,7 +62,7 @@ async def body(K):
   K.check('the guest sees Escort: Limit reached 3 of 3',esc and 'Limit reached: 3 of 3 Escorts' in esc[0],g['rows'])
   K.check('Destroyer: one in the slip',dst and 'in the slip' in dst[0],g['rows'])
   K.check('the Escort Lay down button gives way to the reason',f'{sid}:esc' not in g['btn'] and f'{sid}:car' in g['btn'],g['btn'])
-  await shot(K,'2_limits','#dock')
+  await shot(K,'2_limits','#company')
   # the Company screen draws the same
   await K.G(f"(()=>{{const el=$('company');el.hidden=false;coSec='holdings';coTab='holdings';coUxTab='holdings';coSel='D:'+{json.dumps(sid)};coHSub='modules';coBSub='caps';renderCompany();return 1}})()");await K.wait(800)
   b=await K.G("$('coBody').textContent")

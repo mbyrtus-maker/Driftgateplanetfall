@@ -1,7 +1,7 @@
 # One place to build and upgrade a base (Matt, 12 Dec 2026: "When I upgraded to a station, its very confusing the modules of a
 # depot can still be built but also station buildings can be built and what screens they are built on"), through the real
 # galaxy server (pkit.py). src/persist/1190_basebuild.js.
-# A guest owns a Depot with three modules; docked there, Manage → Status only reports and Manage → Build & upgrade holds the
+# A guest owns a Depot with three modules; docked there, Company → Holdings → Status only reports and Company → Holdings → Build & upgrade holds the
 # modules and the Station upgrade. The guest upgrades to a Station from that view; the same view then holds the Station's
 # buildings, its capital slips and the modules it kept from the Depot, which still work and still level up. A building and a
 # module are built from it, on the server, and the Company screen's Holdings shows the same two views.
@@ -42,30 +42,30 @@ async def body(K):
   await K.wait(2000)
   async def manage(sub):
     await K.G(f"(()=>{{dockTab='manage';coHSub={json.dumps(sub)};dockErr='';renderDock();return 1}})()");await K.wait(600)
-    return json.loads(await K.G("JSON.stringify({strip:[...document.querySelectorAll('#dcoBody .uxsub .cov')].map(b=>b.textContent),body:$('dBody').textContent})"))
-  g=await manage('status');await shot(K,'1_depot_status','#dock')
+    return json.loads(await K.G("JSON.stringify({strip:[...document.querySelectorAll('#coBody .uxsub .cov')].map(b=>b.textContent),body:$('coBody').textContent})"))
+  g=await manage('status');await shot(K,'1_depot_status','#company')
   if NEW:
     K.check('Manage has Status and Build & upgrade views',g['strip'][:2]==['Status','Build & upgrade'],g['strip'])
-    K.check('Status only reports: no build buttons',await K.G("!document.querySelector('#dcoBody [data-co=\"staup\"],#dcoBody [data-co=\"stabld\"],#dcoBody [data-co=\"pqdev\"],#dcoBody [data-act=\"dev\"]')"),'')
-    K.check('Status points to Build & upgrade',await K.G("!!document.querySelector('#dcoBody [data-co=\"hsub\"][data-arg=\"modules\"]')"),'')
-  g=await manage('modules');await shot(K,'2_depot_build','#dock')
+    K.check('Status only reports: no build buttons',await K.G("!document.querySelector('#coBody [data-co=\"staup\"],#coBody [data-co=\"stabld\"],#coBody [data-co=\"pqdev\"],#coBody [data-co=\"uxdev\"]')"),'')
+    K.check('Status points to Build & upgrade',await K.G("!!document.querySelector('#coBody [data-co=\"hsub\"][data-arg=\"modules\"]')"),'')
+  g=await manage('modules');await shot(K,'2_depot_build','#company')
   if NEW:
     K.check('a Depot\'s Build view holds its modules and the Station upgrade','Modules' in g['body'] and 'Upgrade to a Station' in g['body'],g['body'][:400])
     K.check('and says what happens to the modules','carry over' in g['body'].lower() or 'come with it' in g['body'].lower(),g['body'][:800])
   # upgrade to a Station from the Build view (the button the guest sees; before this change it sat on Status)
   if not NEW:await manage('status')
-  ok=await K.G("(()=>{const b=document.querySelector('#dcoBody [data-co=\"staup\"]');if(!b||b.disabled)return 'nobutton';b.click();return 'ok'})()")
+  ok=await K.G("(()=>{const b=document.querySelector('#coBody [data-co=\"staup\"]');if(!b||b.disabled)return 'nobutton';b.click();return 'ok'})()")
   K.check('the Upgrade to a Station button is there',ok=='ok',ok)
   await K.wait(3000)
   h=await HJ(f"(()=>{{const R=S.stations[{json.dumps(sid)}];return JSON.stringify({{pst:R.pst,dev:devOf(R),bld:R.bld}})}})()")
   K.check('the server upgrades it to a Station',h['pst']==1,h)
   K.check('the modules carry over',h['dev']['store']==1 and h['dev']['def']==1 and h['dev']['hangar']==1 and h['dev']['life']==1,h)
   await K.wait(1500)
-  g=await manage('status');await shot(K,'3_station_status','#dock')
+  g=await manage('status');await shot(K,'3_station_status','#company')
   if NEW:
-    K.check('the Station\'s Status has no build buttons',await K.G("!document.querySelector('#dcoBody [data-co=\"stabld\"],#dcoBody [data-co=\"capbld\"],#dcoBody [data-co=\"pqdev\"],#dcoBody [data-act=\"dev\"]')"),'')
+    K.check('the Station\'s Status has no build buttons',await K.G("!document.querySelector('#coBody [data-co=\"stabld\"],#coBody [data-co=\"capbld\"],#coBody [data-co=\"pqdev\"],#coBody [data-co=\"uxdev\"]')"),'')
     K.check('Status lists buildings and the modules it kept','buildings' in g['body'] and 'Modules kept from the Depot' in g['body'],g['body'][:600])
-  g=await manage('modules');await shot(K,'4_station_build','#dock')
+  g=await manage('modules');await shot(K,'4_station_build','#company')
   if NEW:
     b=g['body']
     K.check('the Station\'s Build view: buildings first, then the modules it kept',0<=b.find('Station buildings')<b.find('Modules kept from the Depot'),b[:900])
@@ -74,25 +74,25 @@ async def body(K):
     K.check('the building block is not repeated',b.count('Station buildings')==1,b.count('Station buildings'))
   # build the Shipyard from the view, then a module (storage level 2)
   if not NEW:await manage('status')
-  ok=await K.G("(()=>{const b=document.querySelector('#dcoBody [data-co=\"stabld\"][data-arg$=\":yard\"]');if(!b||b.disabled)return 'nobutton';b.click();return 'ok'})()")
+  ok=await K.G("(()=>{const b=document.querySelector('#coBody [data-co=\"stabld\"][data-arg$=\":yard\"]');if(!b||b.disabled)return 'nobutton';b.click();return 'ok'})()")
   K.check('the Shipyard button is there',ok=='ok',ok);await K.wait(3000)
   h=await HJ(f"(()=>{{const R=S.stations[{json.dumps(sid)}];return JSON.stringify({{bld:R.bld,lvl:staLvl(R)}})}})()")
   K.check('the server builds the Shipyard',h['bld']==['yard'],h)
   await manage('modules')
-  ok=await K.G("(()=>{const b=document.querySelector('#dcoBody [data-act=\"dev\"][data-arg=\"store\"],#dcoBody [data-co=\"pqdev\"][data-arg$=\":store\"]');if(!b||b.disabled)return 'nobutton';b.click();return 'ok'})()")
+  ok=await K.G("(()=>{const b=document.querySelector('#coBody [data-co=\"uxdev\"][data-arg$=\":store\"],#coBody [data-co=\"pqdev\"][data-arg$=\":store\"]');if(!b||b.disabled)return 'nobutton';b.click();return 'ok'})()")
   K.check('the Storage facility module can still be built at the Station',ok=='ok',ok);await K.wait(3000)
   h=await HJ(f"(()=>{{const R=S.stations[{json.dumps(sid)}];return JSON.stringify({{dev:devOf(R)}})}})()")
   K.check('the server builds the module at the Station',h['dev']['store']==2,h)
-  g=await manage('modules');await shot(K,'5_station_build_after','#dock')
+  g=await manage('modules');await shot(K,'5_station_build_after','#company')
   if NEW:K.check('the Shipyard shows as built, with capital ships under it','Capital ships' in g['body'],g['body'][:1500])
   # (Matt, 12 Dec 2026: "for the capital ships I knew what parts need to be made and whats ready"; 1280_capparts.js)
-  cp=json.loads(await K.G("JSON.stringify([...document.querySelectorAll('#dcoBody .bbcap')].map(d=>d.textContent))"))
+  cp=json.loads(await K.G("JSON.stringify([...document.querySelectorAll('#coBody .bbcap')].map(d=>d.textContent))"))
   K.check('each capital ship has its own parts block',len(cp)==3 and cp[0].startswith('Escort') and cp[2].startswith('Carrier'),[c[:60] for c in cp])
   K.check('a block counts ready parts and lists what each needs, store and hold',all('parts ready' in c and 'Needed' in c and 'Store' in c and 'Hold' in c for c in cp),cp[:1])
   K.check('a missing part says how many and that it is made on the Fabricate tab','Capital Keel' in cp[0] and 'missing' in cp[0] and 'Fabricate tab' in cp[0],cp[0][:600])
   K.check('a part on hand shows ready','ready' in cp[0].replace('parts ready',''),cp[0][:600])
-  await K.G("(()=>{const e=document.querySelector('#dcoBody .bbcap');if(e)e.scrollIntoView({block:'start'});return 1})()");await K.wait(300)
-  await shot(K,'8_capital_parts','#dock')
+  await K.G("(()=>{const e=document.querySelector('#coBody .bbcap');if(e)e.scrollIntoView({block:'start'});return 1})()");await K.wait(300)
+  await shot(K,'8_capital_parts','#company')
   # the Company screen's Holdings: the same views
   await K.G(f"(()=>{{const el=$('company');el.hidden=false;coSec='holdings';coTab='holdings';coUxTab='holdings';coSel='D:'+{json.dumps(sid)};coHSub='modules';renderCompany();return 1}})()");await K.wait(800)
   g=json.loads(await K.G("JSON.stringify({strip:[...document.querySelectorAll('#coBody .uxsub .cov')].map(b=>b.textContent),body:$('coBody').textContent})"))

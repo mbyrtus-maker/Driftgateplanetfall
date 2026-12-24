@@ -11633,6 +11633,15 @@ Matt: "Targeted a pirate started shooting, got the message he wasn't locked and 
 - Never: your own ships, crews and hired ships, and the pilots and crews of your company or faction. The server checks each launch and refuses those (the round isn't spent). Another company's capital ships can still not be attacked, as before.
 - A ship you made hostile stays so for its 90 s: hits after a 20 s lull no longer start a new count.
 
+### The dock's Station tab goes into the Company screen (Matt, 24 Dec 2026; persistent test copy only)
+Matt, of his Station's dock: remove the "Your station · level …" line entirely, "roll station into company if it isn't already and then remove the station tab." `src/persist/2072_stntab.js`, screens only (the orders are the same ones as before).
+- **The tab is gone.** Its one view, Manage, was Company → Holdings drawn a second time for the base you are docked at. The dock's tabs are Overview, Trade, Jobs, Ship, Allegiance, Company, Pilot (Pilot's key is now 7). An outpost's own page is a sub-tab of Overview.
+- **Moved into Holdings** (only Manage had them): Post a job at a Depot or Station, "Who can run this base" (its buttons did nothing on the Company screen before), an Officer building modules at the company base they are docked at, and how long a base is safe from strikes (on Status).
+- **Docking picks the base:** the base or colony you dock at is selected in Holdings and reads "docked here". Consoles and desks on foot, and every old link to Manage, open Holdings on the same view; on foot, closing it is back to walking.
+- **A pilot let in to run someone else's base** (by the owner, or a faction officer) sees it in their own Holdings while docked there, marked with the owner's name and not counted as theirs. With no company of their own, the Company tab's setup page has a "Run this base" button; a Recruit or Associate gets Holdings beside Members there.
+- **The line under the title** is hidden at your own Depots and Stations (Status has the level, system and buildings). It shows only while the base is knocked out, with the minutes left.
+- Test: `tools/tests/persist_stntab.py` (two guests on the galaxy server: owner, let-in pilot, Recruit, Officer, a colony, on foot; ledger exact). *Supersedes* "the dock's Manage tab" in the older sections above.
+
 ### The Jobs tab: Current and Black Market, intel under Scout and Corvette (Matt, 24 Dec 2026; persistent test copy only)
 Matt: "Under 'Jobs' Just show 'Current' and 'Black Market', Move intel under Scout and corvette jobs." `src/persist/2078_jobstabs.js`, test `tools/tests/persist_jobstabs.py` (a guest on the galaxy server).
 - The dock's Jobs tab has two views: **Current** (the job board, was "Jobs") and **Black Market**. A sworn pilot's Hire pilots, the third view at their own power's stations, is now under Pilot.
