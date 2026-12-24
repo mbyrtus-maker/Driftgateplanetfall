@@ -16,6 +16,6 @@
 // remembered from the last visit), and Launch joins the server.
 try{const st=document.createElement('style');st.textContent='#mpBox>.step,#mpBox>.mprow,#mpInv{display:none!important}';document.head.appendChild(st)}catch(e){console.error(e)}
 function pstJoinNote(){try{const s=$('mpStat');if(s&&/One of you creates a galaxy/.test(s.textContent)){const c=$('mpCode')&&$('mpCode').value.trim();
-  s.innerHTML=c?`You'll join the galaxy server <b>${esc(c)}</b>. Choose a callsign, freeport, role and ship, then press <b>Launch</b>.`:'Open the galaxy server\'s invite link to join it.'}}catch(e){console.error(e)}}
+  s.innerHTML=c?'':'Open the galaxy server\'s invite link to join it.'}}catch(e){console.error(e)}}
 {const o=showStart;showStart=function(){const r=o.apply(this,arguments);pstJoinNote();return r}}
 try{setTimeout(pstJoinNote,0);addEventListener('load',pstJoinNote)}catch(e){}

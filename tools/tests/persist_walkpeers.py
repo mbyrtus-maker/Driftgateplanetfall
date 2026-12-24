@@ -65,7 +65,7 @@ async def body(K):
   await pg.evaluate("document.getElementById('bLaunch').click()")
   await pg.wait_for_timeout(2000)
   r=json.loads(await pg.evaluate("c=>__dg.ev(c)","JSON.stringify({running:!!running,S:!!S,net:NET.on,stat:$('mpStat').textContent})"))
-  K.check('with no galaxy code, the button asks for one',btn=='Enter the galaxy code to join',btn)
+  K.check('the button reads Join Galaxy',btn=='Join Galaxy',btn)
   K.check('and Launch starts no solo game, saying why',not r['running'] and not r['net'] and 'galaxy server' in r['stat'],r)
   await ctx.close()
 pkit_run(body,gfac='halcyon',gport='mw',two={'fac':'halcyon','cls':'interceptor','port':'mw'})

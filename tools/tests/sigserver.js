@@ -9,7 +9,9 @@ function frame(text){const b=Buffer.from(text);const n=b.length;
   return Buffer.concat([h,b])}
 function sendTo(sock,o){try{sock.write(frame(JSON.stringify(o)))}catch(e){}}
 const srv=http.createServer((q,r)=>{r.writeHead(404);r.end()});
-srv.on('upgrade',(req,sock)=>{const u=new URL(req.url,'http://x');const id=u.searchParams.get('id');
+srv.on('upgrade',(req,sock)=>{
+  // a browser that drops a refused (ID-TAKEN) socket must not take the server down with it
+  sock.on('error',()=>{});const u=new URL(req.url,'http://x');const id=u.searchParams.get('id');
   const key=req.headers['sec-websocket-key'];const acc=crypto.createHash('sha1').update(key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+acc+'\r\n\r\n');
   if(!id||peers.has(id)){sendTo(sock,{type:'ID-TAKEN',payload:{msg:'ID is taken'}});setTimeout(()=>sock.end(),50);return}
