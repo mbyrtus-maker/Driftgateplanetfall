@@ -9984,6 +9984,7 @@ Matt: "I also can't remove my reactor" / "Or cargo hold or payload bay" / "oh so
 
 ### The Contractor Rating's grade locks, shown where you fit and buy (Matt, 14 Dec 2026; persistent test copy only)
 Matt: "Some parts still won't install. Does my rating have to be higher than 5?" (he chose to keep the rule: grade 1 any Rating, grade 2 at Rating 2, grade 3 at 4, grade 4 at 6, grade 5 at 8) and "Needs to be more clearly displayed". Built in `src/persist/1553_ratinglocks.js`; test `tools/tests/persist_server_ratinglocks.js` (a guest at Rating 5 on the galaxy server; screenshots).
+- *Superseded (Matt, 23 Dec 2026):* the strip now just says "Grades you qualify for (raise rating to get more access)" over the G1 to G5 chips.
 - **Rating strip** at the top of the Loadout (Ship → Hangar) and of the Market's Parts view: "Contractor Rating N fits parts and installs systems up to grade G", each grade 1 to 5 ticked or locked with its Rating, the rating points to the next unlock, and that buying, keeping, selling and taking out are never locked.
 - **Loadout:** Fit instead and Install rows above your cap say "🔒 needs Contractor Rating N (you're M)" with the button disabled; a fitted part above your cap says it works while fitted but needs that Rating to fit again.
 - **Market:** rows above your cap carry "🔒 Rating N"; the selected item's panel says you can buy, keep or sell it but not fit or install it until that Rating.
@@ -11650,14 +11651,19 @@ Matt: "Under 'Jobs' Just show 'Current' and 'Black Market', Move intel under Sco
 
 ### Ship on 2, Trade on 4, and buying a part straight into its slot (Matt, 24 Dec 2026; persistent test copy only)
 Matt: "Move Ship to number 2 in the station screen. Move trade to Number 4. In the ship layout you should be able to click on a part take it out, put one in from your parts, and also purchase one that the station has available for that slot." `src/persist/2081_layoutbuy.js`.
-- **The dock's tabs** are Overview 1, Ship 2, Jobs 3, Trade 4, Allegiance 5, Company 6, Pilot 7.
+- **The dock's tabs** are Overview 1, Ship 2, Jobs 3, Trade 4 (the rest: see "The Ship tab tidied, and Pilot on 5").
 - **A slot's panel** (Ship → Hangar, click a part, a system, or its dot on the hull) has Take out, "Put in one of yours", and now **For sale here for this slot**: everything this market has that the slot takes (Control Markers too), or your own base's Makers' shelf, with price, stock and what it changes against the part fitted now. **Buy and fit** does both; the part it replaces goes to your hangar or store. This replaces the 3 Nov 2026 rule that buying is only the Market's job. What your Contractor Rating can't fit is listed last, locked, and the server refuses it before any credits move.
-- **Corvettes:** each module socket has the same for the modules sold here.
+- **Corvettes:** each module socket has the same for the modules sold here. The "Fitting, moving and removing modules is free…" paragraph is gone (Matt, 23 Dec 2026); a second Intel or Stealth Suite is still refused with the reason.
 - **How:** the market's and the shelf's own buy actions, then the Loadout's own fit actions, run by the server for the pilot (`ldbuy`), so prices, dues, sales books and the ledger are theirs.
 - **Fixed on the way:** the part comparison took every new part as grade 1 (a grade 3 laser read as losing grades). A corvette socket's module dropdown could show one module while its button held the first in the list, after a timed redraw.
 - **Storyline:** Act II, "Buy a part straight into a slot of your ship's layout"; its maker's-system step counts a system bought this way.
 - Test: `tools/tests/persist_layoutbuy.py` (a guest on the galaxy server; ledger exact).
 
+### The Ship tab tidied, and Pilot on 5 (Matt, 23 Dec 2026; persistent test copy only)
+Matt: "Pilot should be number 5 move allegiance to 7", "Should be first" (Ships here), "Remove upgrades", then "If a station has a special upgrade you can purchase that should be in the overview screen." `src/persist/2087_shiptidy.js`; test `tools/tests/persist_layoutbuy.py`.
+- **Tabs:** Overview 1, Ship 2, Jobs 3, Trade 4, Pilot 5, Company 6, Allegiance 7.
+- **Ship → Hangar** opens with "Ships here" and its berths, above the grades strip, a corvette's modules and the layout.
+- **The Upgrades view is gone.** Everything it sold is bought by clicking that system on the layout, which now says where a better one is sold when there is none here. A station's special upgrades go on the Overview (`2084_overview2.js`). Installed upgrades are untouched. The list of berthed ships' system grades went with the view: fly a ship to see them.
 ### The dock's Overview, tidied (Matt, 24 Dec 2026; persistent test copy only)
 Matt: "Reorganize this, don't do story act 2 and journal. I don't need to see the company AI screen in the overview. Your standing should be a graph like those on the right. Upgrades can go. Add a Walk Around button down near Launch, remove copy invite link, remove Save & Quit since it's a persistent world." Then, the same day: "Your hold" "should be on the overview screen and the storage screen", "Not the Hangar"; "If a station has a special upgrade you can purchase that should be in the overview screen"; and of "No power has ascended yet.": "That's the only line you need there, the rest of that paragraph can go."
 - **Left column, yours:** Ready now, Jobs, Special upgrades here, Your hold, Your goods. **Right column, the galaxy:** Your standing, Ascendancy, Between the powers.

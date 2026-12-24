@@ -4,8 +4,8 @@
 // "The Contractor Rating's grade locks, shown where you fit and buy" in PLANETFALL_DESIGN.md.
 // The rule (124_rating.js, GRADE_RATING): grade 1 any Rating, grade 2 at Rating 2, grade 3 at 4, grade 4 at 6, grade 5 at 8.
 // It gates fitting a part and installing a system, never buying, holding, selling or taking out.
-// - A Rating strip at the top of the Loadout and of the Market's Parts view: your Rating, the grades it fits (each grade 1 to 5
-//   ticked or locked with the Rating it needs) and how far the next unlock is.
+// - A strip at the top of the Loadout and of the Market's Parts view: "Grades you qualify for (raise rating to get more access)"
+//   (Matt, 23 Dec 2026: it should just say that), then each grade 1 to 5 ticked, or locked with the Rating it needs.
 // - Loadout: "Fit instead" rows and system rows above your cap are marked locked with the Rating they need and their button
 //   is disabled; the fitted part's panel says so too if it is above your cap (fitted before, it keeps working).
 // - Market: every part or system above your cap shows a lock and the Rating on its row, and its detail panel says plainly that
@@ -13,10 +13,9 @@
 function rlGrade(id){const I=ITEMS[id];return I&&(I.part||I.sys)?(I.grade||1):0}
 function rlLocked(P,id){const g=rlGrade(id);return g>1&&!S.unb&&g>gradeCap(P)}
 function rlNeed(g){return GRADE_RATING[g]||0}
-function rlStrip(P){const r=ratingOf(P),cap=gradeCap(P),nx=ratingNext(P),rp=P.rp||0;
+function rlStrip(P){const cap=gradeCap(P);
   const chips=[1,2,3,4,5].map(g=>{const ok=g<=cap;return`<span style="display:inline-block;padding:1px 7px;margin:0 4px 2px 0;border:1px solid ${ok?'var(--ok,#7ad9a7)':'#5a647c'};color:${ok?'var(--ok,#7ad9a7)':'var(--dim,#8a93a8)'};font-size:11px">${ok?'✓':'🔒'} G${g}${ok?'':` · Rating ${rlNeed(g)}`}</span>`}).join('');
-  const next=cap<5?` Grade ${cap+1} unlocks at Rating ${rlNeed(cap+1)}${nx?` (${fmt(Math.max(0,RATING.need[rlNeed(cap+1)]-rp))} rating points to go)`:''}.`:'';
-  return`<div class="rlstrip" style="border:1px solid var(--line,#26344a);padding:6px 10px;margin:0 0 10px;background:#0f1729"><b>Contractor Rating ${r}</b> <span class="note" style="margin:0">fits parts and installs systems up to <b>grade ${cap}</b>.${next} Buying, keeping, selling and taking out are never locked.</span><div style="margin-top:4px">${chips}</div></div>`}
+  return`<div class="rlstrip" style="border:1px solid var(--line,#26344a);padding:6px 10px;margin:0 0 10px;background:#0f1729"><b>Grades you qualify for</b> <span class="note" style="margin:0">(raise rating to get more access)</span><div style="margin-top:4px">${chips}</div></div>`}
 function rlTag(g,P){return`<span class="rltag" style="color:var(--danger,#ff7a7a);font-weight:600">🔒 needs Contractor Rating ${rlNeed(g)} (you're ${ratingOf(P)})</span>`}
 RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!S||S.unb||S.training||!rdOn())return r;const B=$('dBody'),P=S.player;if(!B||!P)return r;
   if(dockTab==='upg'){

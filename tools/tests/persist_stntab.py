@@ -42,9 +42,9 @@ async def body(K):
   chk('Clie docks at her Station',await fly(K.G,'clipid1'),sid);await K.wait(1500)
   # ---- the owner
   v=await view(K.G);await shot(K.C,'1_dock','#dock')
-  chk('no Station tab; the rest are there',v['tabs']==['Overview','Ship','Jobs','Trade','Allegiance','Company','Pilot'],v['tabs'])
+  chk('no Station tab; the rest are there',v['tabs']==['Overview','Ship','Jobs','Trade','Pilot','Company','Allegiance'],v['tabs'])
   chk('the line under the title is gone',v['sub']=='none',v['sub'])
-  await K.G("(()=>{dockTop(DOCK_TOP.findIndex(g=>g[0]==='pilot'));return 1})()");chk('number keys follow the tabs: 7 is Pilot',await K.G("dockTab==='pilot'&&DOCK_TOP[6][0]==='pilot'"),'')
+  await K.G("(()=>{dockTop(DOCK_TOP.findIndex(g=>g[0]==='pilot'));return 1})()");chk('number keys follow the tabs: 5 is Pilot',await K.G("dockTab==='pilot'&&DOCK_TOP[4][0]==='pilot'"),'')
   await K.G("(()=>{dockClick('tab','home');uxGo('overview:summary');return 1})()")
   await K.C.click('#dTabs .mtab[data-arg="dcomp"]');await K.wait(600);await K.C.click('#coTabs [data-arg="holdings"]');await K.wait(600)
   v=await view(K.G);await shot(K.C,'2_holdings_status','#company')

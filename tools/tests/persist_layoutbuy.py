@@ -29,6 +29,11 @@ async def body(K):
   chk('Ship is 2 and Trade is 4',[x.split()[0].lower()+x.split()[-1] for x in t][:4]==['overview1','ship2','jobs3','trade4'],t)
   await K.C.keyboard.press('4');await K.wait(700);chk('key 4 opens Trade',await K.G("dockTopOf(dockTab)")=='trade')
   await K.C.keyboard.press('2');await K.wait(700);chk('key 2 opens Ship on the layout',await K.G("dockTab")=='upg')
+  chk('then Pilot 5, Company 6, Allegiance 7',[x.split()[0].lower()+x.split()[-1] for x in t][4:]==['pilot5','company6','allegiance7'],t)
+  v=json.loads(await K.G("JSON.stringify({subs:[...document.querySelectorAll('#dTabs .stab')].map(b=>b.dataset.arg),first:$('dBody').firstElementChild.innerText.slice(0,40),n:(($('dBody').innerText.match(/ships here/gi))||[]).length,up:/Upgrades view/.test($('dBody').innerText)})"))
+  chk('no Upgrades view under Ship','hgup' not in v['subs'] and 'upg' in v['subs'] and not v['up'],v)
+  chk('Ships here comes first, once',v['first'].lower().startswith('ships here') and v['n']==1,v)
+  chk('an old link to Upgrades opens the layout',await K.G("(()=>{dockClick('tab','hgup');return dockTab})()")=='upg')
   # ---- a weapon slot: click, take out, put your own back in
   h=await host();i=h['w'].index('laser')
   await click(f'#dBody .ldslot[data-arg="w:{i}"]');p=await panel();print(p['txt'][:1500])
@@ -61,6 +66,7 @@ async def body(K):
   await click(f'#dBody [data-act=ldbuy][data-arg="{b[0][0]}"]',3000);h=await host();chk('bought and installed',h['t']['power']==2 and bool(h['m'].get('power')),[h['t'],h['m'],await err()])
   p=await panel();chk('it can be taken out again',p['out'],p['txt'][:300])
   await K.ledger('after a system')
+  await click('#dBody .ldslot[data-arg="sys:engine"]');p=await panel();chk('a system with nothing better here says where, or that there is none','othing better here' in p['txt'] or 'No better one' in p['txt'] or any(ord(b[0][-1])>49 and '_g' in b[0] for b in p['buy']),p['txt'][-300:])
   # ---- refusals, sent straight to the server: nothing bought
   await K.Hh("(()=>{S.pilots.clipid1.credits=5;return 1})()");c0=await K.Hh("JSON.stringify([ledger().tot,S.pilots.clipid1.credits])")
   for a,why in ((f'w:{i}:{ids["l5"]}','the Rating lock'),(f'w:{i}:pt_torp','the wrong hull'),('u:0:pt_gun','the wrong slot'),('w:99:pt_gun','no such slot'),(f'w:{i}:pt_gun','no credits'),('w:0:nonsense','no such part')):
@@ -78,7 +84,11 @@ async def body(K):
       await K.wait(250);bad+=(await K.G("(()=>{const d=document.querySelector('#dBody .lbcv');return d.querySelector('button').dataset.arg===`cv:0:${d.querySelector('select').value}`})()"))is not True
     chk('its button always buys the one showing',bad==0,bad)
     await click('#dBody .lbcv button >> nth=0',3000);h=await host();chk('the module is bought and fitted','cv_'+str(h['cvm'][0])==v,[h['cvm'],await err()])
+  txt=await K.G("document.querySelector('#dBody .cvfit').innerText");chk('no "Fitting, moving and removing" line','moving and removing' not in txt and 'module mass' in txt.lower(),txt[:300]);await shot('6_corvette_bought.png')
+  r=await K.Hh("(()=>{let e;runAs('clipid1',()=>{const P=S.player,f=P.cvm.slice();P.cvm=['intel',null,null];dockErr='';dockAction('cvfit','1:intel');e=dockErr;P.cvm=f});return e})()")
+  chk('a second Intel Suite is refused, saying why','One Intel Suite to a ship' in r,r)
   await K.ledger('after the corvette')
+  chk('Ships here is above a corvette\'s modules too',(await K.G("$('dBody').firstElementChild.id"))=='shHere')
   # ---- your own base: the Makers' shelf (worked on the server)
   r=json.loads(await K.Hh("""(()=>{const P=S.pilots.clipid1,s0=P.sector,o={};const sid=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&PLANETS[id]&&!coOf(id)&&!DEF[id].home&&canBuildIn(id,'player'))[0];
     runAs('clipid1',()=>{let R;devLedger(()=>{R=depMake(P,sid,stationSite(sid),{},{fe:20});R.mkc={[%s]:1};P.tiers.power=1;P.sysm={}});P.sector=sid;P.docked='station';try{const c=dockCtx();o.of=ldbOffers(c,P,'sys:power').map(x=>x.id);const l0=ledger().tot,cr=P.credits,pay=o.of.length&&pbsPay(R,o.of[0],P);
