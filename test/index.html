@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'c7c4608f66',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'30614c4a75',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -61531,9 +61531,14 @@ function vydHtml(c,P){const L=vydNear(P,3),ks=YARD_IDS.filter(k=>k!==P.cls&&!/^g
 //  3. The ship readout is icons: shield, hull, energy, then one row for the gun, launchers, flares, drones, mining tool, hold.
 //     A launcher shows a bar and seconds only while it reloads. The dash of the cockpit view gets the same icons.
 //  4. Less text: button words, the hold chip, the galaxy code, the contacts and Command footers and the XP line are gone.
+//  5. (Matt, 24 Dec 2026: "Make a more distinct Guns / Missiles section that you cycle through.") The weapons left the icon row for
+//     two boxes of their own, Guns and Missiles, each with a tile for every weapon aboard. The picked one is lit, the others are
+//     dim, and the box names the key that cycles it (1 and 2). A box with a single weapon names no key: there is nothing to cycle.
+//  6. (the same message) The Rating sits on the Pilot level's line, one badge for both, and the Brood's count of systems is gone
+//     from under the system's name (the map and the dock's Overview keep it; the win clock's own warning still shows).
 // The old elements stay in the page and are still written (every ship system and the cockpit view work through them): this file
 // reads them as the cockpit does and hides them by style. hcSet(false) in the console brings the old HUD back.
-const HUC={on:true,nkey:'dgpftest.newsOpen',seen:null,msgT:9,msgN:3,dt:.15,t:0,row:'',msg:'',tab:'',
+const HUC={on:true,nkey:'dgpftest.newsOpen',seen:null,msgT:9,msgN:3,dt:.15,t:0,row:'',wp:'',pick:null,popT:0,msg:'',tab:'',
   // [icon, words]: what a label of the old readout becomes, by how it starts
   LAB:[[/^missiles/i,'missile','Missiles'],[/^(torp|bay torp)/i,'torp','Torpedoes'],[/^swarm/i,'swarm','Swarm pods'],[/^cells/i,'missile','Launch cells'],[/^(shell|cannon)/i,'shell','Cannon'],[/^rail/i,'laser','Railgun'],[/^beam/i,'laser','Beam'],
     [/^flares/i,'flare','Flares'],[/^distress/i,'distress','Distress call']]};
@@ -61576,16 +61581,20 @@ function hcNewsTop(){let n=0;for(const x of hcNewsLog())if(x.id>n)n=x.id;return 
 // the ship's own fresh messages (a freeport's advert for goods waits in the opened box)
 function hcMsgs(){const n=performance.now();return FEED.filter(f=>n-f.rt<HUC.msgT*1000&&!/^📦/.test(String(f.msg))).slice(-HUC.msgN).reverse()}
 function hcEls(){let b=$('hNwTab');if(b)return b;const at=$('hNews');b=document.createElement('button');b.id='hNwTab';b.type='button';b.addEventListener('click',()=>{hcNewsToggle();b.blur()});at.parentNode.insertBefore(b,at);
-  const m=document.createElement('div');m.id='hMsgs';at.parentNode.insertBefore(m,at);const r=document.createElement('div');r.id='hIco';$('hCds').parentNode.insertBefore(r,$('hCds'));return b}
+  const m=document.createElement('div');m.id='hMsgs';at.parentNode.insertBefore(m,at);const r=document.createElement('div');r.id='hIco';$('hCds').parentNode.insertBefore(r,$('hCds'));const w=document.createElement('div');w.id='hWp';r.parentNode.insertBefore(w,r);return b}
 // ---- the icon row, read from the old readout
 function hcIco(n,sz){return`<i class="hci" style="--m:var(--hc-${n});width:${sz||13}px;height:${sz||13}px"></i>`}
 function hcItem(ic,words,val,o){o=o||{};return`<span class="hcx${o.sel?' sel':''}${o.k?' '+o.k:''}" role="img" aria-label="${esc(words+(val?' '+val:''))}"${o.col?` style="color:${o.col}"`:''}>${ic?hcIco(ic):''}${val?`<b>${esc(val)}</b>`:''}${o.f!=null?`<s><i style="width:${Math.round(o.f*100)}%"></i></s><small>${esc(o.left||'')}</small>`:''}</span>`}
-function hcRow(){const P=S.player,p=W.player,out=[],tx=e=>e?e.textContent.replace(/\s+/g,' ').trim():'',C=CLASSES[P.cls]||{};
+// a weapon's tile: icon and count, a bar and seconds while it reloads; bolt: it draws on the reactor instead of a load
+function hcTile(t,on,pop){return`<span class="hwt${on?' on':''}${on&&pop?' pop':''}${t.k?' '+t.k:''}" role="img" aria-label="${esc(t.words+(t.val?' '+t.val:'')+(on?', selected':''))}"><span>${hcIco(t.ic,15)}${t.left?`<small>${esc(t.left)}</small>`:''}</span><b>${t.val?esc(t.val):t.bolt?hcIco('energy',10):'&nbsp;'}</b>${t.f!=null?`<s><i style="width:${Math.round(t.f*100)}%"></i></s>`:''}</span>`}
+function hcBox(name,key,L,pop){if(!L.length)return'';const one=L.length<2;return`<div class="hwb" aria-label="${name}"><em>${name}${one?'':` <kbd>${esc(kb(key))}</kbd>`}</em><div>${L.map(t=>hcTile(t,one||t.on,pop)).join('')}</div></div>`}
+// what the old readout says, sorted: guns, launchers and the rest of the row
+function hcParts(){const P=S.player,p=W.player,out=[],guns=[],msl=[],tx=e=>e?e.textContent.replace(/\s+/g,' ').trim():'',C=CLASSES[P.cls]||{};
   out.push(`<span class="hcx spd"><b>${esc(tx($('hSpd')))}</b></span>`);if(!P.fa)out.push(hcItem('','Flight assist off','ASSIST OFF',{k:'warn'}));
-  // guns
-  {const w=$('hWpn'),[g,m]=tx(w).split(' · MINING: '),n=/^(\d+) ROUNDS$/.exec(g);
-    if(n)out.push(hcItem('rounds','Machine gun rounds',n[1],{k:+n[1]<60?'bad':'gun'}));else if(g==='LASER')out.push(hcItem('laser','Laser selected','',{k:'las'}));else if(g==='JAM')out.push(hcItem('laser','Jam mode','JAM',{k:'las'}));
-    else if(g==='SHELL'||g==='RAILGUN'){}else if(g&&g!=='—')out.push(hcItem('rounds',g,g==='KINETIC'?'':g,{k:'gun'}));
+  // guns: every one fitted, the picked one lit
+  {const w=$('hWpn'),[g,m]=tx(w).split(' · MINING: '),n=/^(\d+) ROUNDS$/.exec(g),jam=g==='JAM',sig=P.cls==='bombard'||P.cls==='vesper',lz=P.wpn==='laser';
+    if(!sig){if(n||fitN(P,'gun'))guns.push({ic:'rounds',words:'Machine gun rounds',val:String(P.ammo||0),k:(P.ammo||0)<60?'bad':'',on:!jam&&!lz});
+      if(g==='LASER'||fitN(P,'laser'))guns.push({ic:'laser',words:'Laser',bolt:true,on:!jam&&lz});if(jam)guns.push({ic:'laser',words:'Jam mode',val:'JAM',on:true})}
     // launchers, flares and the distress call: a bar and seconds only while one comes back
     const opts=mslOpts(P),sel=mslSel(P);let any=false;
     for(const e of $('hCds').children){const u=[...e.querySelectorAll('u')],b=e.querySelector('i b');let l=(e.firstChild&&e.firstChild.nodeType===3?e.firstChild.textContent:'').trim();const mk=/^▸/.test(l);l=l.replace(/^▸\s*/,'');
@@ -61593,8 +61602,10 @@ function hcRow(){const P=S.player,p=W.player,out=[],tx=e=>e?e.textContent.replac
       if(q&&(q[1]==='distress'&&rdy||/\/0$/.test(val)))continue;const on=mk||(opts.length>1&&((sel==='rack'&&(q&&(q[1]==='missile'||q[1]==='torp'))&&!any)||(sel==='swarm'&&q&&q[1]==='swarm')));if(on)any=true;
       const pc=/^Rail (\d+%)$/.exec(l);
       if(!q){out.push(hcItem('',l+' '+st,(l+' '+st).trim(),{sel:mk}));continue}
-      out.push(hcItem(q[1],q[2],val||(pc?pc[1]:''),{sel:on,k:/^0\//.test(val)?'bad':rdy?'':'wait',f:rdy?null:clamp(parseFloat(b&&b.style.width)/100||0,0,1),left:rdy?'':st}))}
-    if(opts.includes('tracker'))out.push(hcItem('dart','Tracker darts',`${tagDarts(P)}/${TAG.n}`,{sel:sel==='tracker'}));
+      const f=rdy?null:clamp(parseFloat(b&&b.style.width)/100||0,0,1),k=/^0\//.test(val)?'bad':rdy?'':'wait';
+      if(q[1]==='flare'||q[1]==='distress')out.push(hcItem(q[1],q[2],val,{k,f,left:rdy?'':st}));
+      else(sig?guns:msl).push({ic:q[1],words:q[2],bolt:q[1]==='shell'||q[1]==='laser',val:val||(pc?pc[1]:''),k,f,left:rdy?'':st,on})}
+    if(opts.includes('tracker'))msl.push({ic:'dart',words:'Tracker darts',val:`${tagDarts(P)}/${TAG.n}`,k:tagDarts(P)?'':'bad',on:sel==='tracker'});
     // drones (and a Lodestar's beam)
     {const el=$('hMsl'),t=el.parentElement.style.display==='none'?'':tx(el),cv=/^(\d+) out · (\d+\/\d+)/.exec(t),dr=/drones (\d+\/\d+)/.exec(t);
       if(P.cls==='bombard'&&t){const c=t.split(' · ')[0];if(!/\/0$/.test(c))out.push(hcItem('charge','Charges',c))}
@@ -61602,20 +61613,24 @@ function hcRow(){const P=S.player,p=W.player,out=[],tx=e=>e?e.textContent.replac
       else if(C.drones&&/^\d+\/\d+$/.test(t)&&!isSigCls(P.cls))out.push(hcItem('drone','Drones out',t+' out'));}
     if(m){const c=/^CHARGES (\d+)/.exec(m);out.push(c?hcItem('charge','Mining: charges',c[1]):hcItem('drill','Mining: laser',''))}}
   {const h=Math.round(invMass(P.cargo)),cap=p.st.cargo||1,f=h/cap;out.push(hcItem('crate','Hold, tonnes',`${h}/${Math.round(cap)}`,{k:f>=.98?'bad':f>.7?'warn':''}))}
-  return out.join('')}
+  // a tile just picked flashes once
+  const pick=[P.cls,...guns.concat(msl).filter(t=>t.on).map(t=>t.words)].join(),now=performance.now();if(pick!==HUC.pick){if(HUC.pick!=null&&HUC.pick.split(',')[0]===P.cls)HUC.popT=now+450;HUC.pick=pick}
+  const pop=now<HUC.popT;return{row:out.join(''),wp:hcBox('Guns','kin',guns,pop)+hcBox('Missiles','las',msl,pop)}}
 function hcDraw(){const b=hcEls(),P=S.player,open=hcNewsOpen(),top=hcNewsTop();if(HUC.seen==null||top<HUC.seen||open)HUC.seen=top;
   const n=Math.max(0,Math.min(99,hcNewsLog().filter(x=>x.id>HUC.seen).length)),t=`${ui2Svg('news',13)}<span>News</span>${n?`<em>${n}</em>`:''}<kbd>${esc(kb('hudnews'))}</kbd>`;
   if(t!==HUC.tab){HUC.tab=t;b.innerHTML=t;b.setAttribute('aria-label',n?`News, ${n} new`:'News')}b.setAttribute('aria-expanded',String(open));b.hidden=!!S.training;
   document.body.classList.toggle('hc-news',open&&!S.training);
   const m=open&&!S.training?'':hcMsgs().map(f=>`<div class="${esc(f.kind||'')}">${esc(f.msg)}</div>`).join('');if(m!==HUC.msg){HUC.msg=m;$('hMsgs').innerHTML=m}
   // on a capital's bridge or in a gunner's seat the row would tell of a ship you are not flying
-  if((W&&(W.bridge||W.gunseat))&&HUC.row){HUC.row='';$('hIco').innerHTML=''}
-  if(!P.docked&&W&&W.player&&!W.bridge&&!W.gunseat){const r=hcRow();if(r!==HUC.row){HUC.row=r;$('hIco').innerHTML=r}
+  if((W&&(W.bridge||W.gunseat))&&HUC.row){HUC.row=HUC.wp='';$('hIco').innerHTML='';$('hWp').innerHTML=''}
+  if(!P.docked&&W&&W.player&&!W.bridge&&!W.gunseat){const{row:r,wp:w}=hcParts();if(r!==HUC.row){HUC.row=r;$('hIco').innerHTML=r}if(w!==HUC.wp){HUC.wp=w;$('hWp').innerHTML=w}
     // the hold is on the row now: its chip (whichever it is) is hidden by number, so the chips' own text stays as written
     let k=0,i=0;for(const e of $('hML').children){i++;if(/^Hold \d/.test(e.textContent)){k=i;break}}const ml=$('hML');if(ml.dataset.hold!==String(k))ml.dataset.hold=k}}
 // the target's shield and hull rows: the row is rewritten every frame, so only its class is set
 function hcTgt(){for(const r of document.querySelectorAll('#hTgt .row')){const l=r.firstChild&&r.firstChild.nodeType===3?r.firstChild.nodeValue.trim():'';if(l==='Shield')r.classList.add('hc-s');else if(l==='Hull'||l==='Structure')r.classList.add('hc-h')}}
-HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(hcOn()&&S&&S.player){hcTgt();const n=performance.now()/1000;if(n-HUC.t>HUC.dt){HUC.t=n;hcDraw()}}}catch(e){frameErr&&frameErr('hudclean',e)}return r},'2066_hudclean');
+// the Brood's count of systems, off the line under the system's name (the chips are written afresh every update)
+function hcBrood(){for(const e of[...$('hChips').children])if(/^Brood \d+\/\d+ systems/.test(e.textContent))e.remove()}
+HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(hcOn()&&S&&S.player){hcTgt();hcBrood();const n=performance.now()/1000;if(n-HUC.t>HUC.dt){HUC.t=n;hcDraw()}}}catch(e){frameErr&&frameErr('hudclean',e)}return r},'2066_hudclean');
 // the story head names its key
 {const o=sttHtml;sttHtml=function(){const h=o.apply(this,arguments);return hcOn()?h.replace(/<\/em>/,()=>` <kbd>${esc(kb('hudstory'))}</kbd></em>`):h}}
 // the link line: the galaxy code is on the Invite button
@@ -61639,7 +61654,7 @@ function hcText(c,f){const o=c.fillText,own=Object.prototype.hasOwnProperty.call
 // ---- the looks
 (()=>{const B='body.hc ',used=['rounds','laser','missile','torp','swarm','shell','dart','flare','distress','drone','charge','drill','crate','shield','hull','energy'],st=document.createElement('style');st.id='hcStyle';
   const mask='-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;background:currentColor';
-  st.textContent=`#hNwTab,#hMsgs,#hIco{display:none}
+  st.textContent=`#hNwTab,#hMsgs,#hIco,#hWp{display:none}
 body.hc{${used.map(n=>`--hc-${n}:${ui2Mask(n)}`).join(';')}}
 /* news */
 ${B}#hNwTab:not([hidden]){display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:3px 8px;font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#7fb4d9;background:rgba(5,10,19,.66);border:1px solid var(--u2e,var(--line-hi));cursor:pointer}
@@ -61651,14 +61666,27 @@ ${B}#hMsgs div{border-left:2px solid rgba(var(--u2a,89,199,255),.5);padding:1px 
 ${B}#hMsgs .good{border-left-color:var(--ok)}${B}#hMsgs .bad{border-left-color:var(--danger)}${B}#hMsgs .warn{border-left-color:var(--amber)}
 /* the ship readout */
 ${B}#hBL .flight,${B}#hBL .cds,${B}#hPx .pxl{display:none!important}
-${B}#hBL .bars{gap:5px;width:200px}
+${B}#hBL .bars{gap:2px;width:200px}
 ${B}#hBL .bar{grid-template-columns:20px 0 1fr 40px;gap:0;font-size:0;letter-spacing:0}
 ${B}#hBL .bar::before{content:"";width:13px;height:13px;${mask}}
 ${B}#bS::before{--m:var(--hc-shield)}${B}#bH::before{--m:var(--hc-hull)}${B}#bE::before{--m:var(--hc-energy)}
 ${B}.hci{display:inline-block;flex:none;${mask}}
-${B}#hIco{display:flex;flex-wrap:wrap;align-items:center;gap:5px 11px;margin-top:7px;font-size:11px;color:var(--ivory)}
+${B}#hIco{display:flex;flex-wrap:wrap;align-items:center;gap:5px 11px;margin-top:5px;font-size:11px;line-height:13px;color:var(--ivory)}
 ${B}.hcx{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}${B}.hcx b{font:400 11px var(--f-mono);font-variant-numeric:tabular-nums}
 ${B}.hcx.gun{color:var(--amber)}${B}.hcx.las{color:#a5deff}${B}.hcx.warn{color:var(--amber)}${B}.hcx.bad{color:var(--danger)}${B}.hcx.wait .hci{opacity:.5}
+/* guns and missiles: a box each, the picked weapon lit */
+${B}#hWp{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}${B}#hWp:empty{display:none}
+${B}.hwb{border:1px solid var(--u2e,var(--line-hi));background:rgba(5,10,19,.66);padding:2px 4px 4px}
+${B}.hwb>em{display:flex;align-items:center;justify-content:space-between;gap:6px;font:600 7.5px/11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#7fb4d9;white-space:nowrap}${B}.hwb>em kbd{font-size:7.5px;line-height:9px;padding:0 3px;letter-spacing:0;min-width:0}
+${B}.hwb>div{display:flex;gap:3px;margin-top:2px}
+${B}.hwt{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:38px;padding:3px 3px 4px;border:1px solid rgba(236,228,207,.14);color:rgba(236,228,207,.5);box-sizing:border-box}
+${B}.hwt>span{display:flex;align-items:center;gap:2px}${B}.hwt b{font:400 10px/11px var(--f-mono);font-variant-numeric:tabular-nums}${B}.hwt small{font:400 8px var(--f-mono)}
+${B}.hwt.on{color:var(--amber);border-color:var(--amber);background:rgba(240,178,74,.16);box-shadow:inset 0 2px 0 var(--amber)}${B}.hwt.on b{color:var(--ivory)}
+${B}.hwt.bad b,${B}.hwt.bad .hci{color:var(--danger)}${B}.hwt.wait .hci{opacity:.6}
+${B}.hwt s{position:absolute;left:2px;right:2px;bottom:1px;height:2px;background:rgba(236,228,207,.18);text-decoration:none}${B}.hwt s i{position:absolute;inset:0 auto 0 0;background:var(--amber)}
+${B}.hwt.pop{animation:hwpop .45s ease-out}@keyframes hwpop{0%{background:var(--amber)}100%{background:rgba(240,178,74,.16)}}
+/* the Rating on the Pilot level's line: one badge */
+${B}#hPxLv:not([hidden]){flex-direction:row;align-items:stretch;gap:0;margin-bottom:5px}${B}#hPxLv .pl{border-right:0;border-radius:999px 0 0 999px}${B}#hPxLv .cr{border-radius:0 999px 999px 0}
 ${B}.hcx.sel{padding:1px 4px;margin:-2px -5px;outline:1px solid var(--amber)}
 ${B}.hcx s{position:relative;width:22px;height:3px;background:rgba(236,228,207,.18);text-decoration:none}${B}.hcx s i{position:absolute;inset:0 auto 0 0;background:var(--amber)}${B}.hcx small{font:400 9px var(--f-mono);color:var(--dim)}
 ${[1,2,3,4,5,6,7,8].map(i=>`${B}#hML[data-hold="${i}"]>:nth-child(${i})`).join(',')}{display:none}
