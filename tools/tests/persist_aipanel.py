@@ -59,13 +59,13 @@ async def body(K):
   chk('the overseer saves as Premium',await Hh("%s.ovs.trait"%HP)=='Premium',await Hh("JSON.stringify(%s.ovs)"%HP))
   # leaving the panel without saving drops the unsaved pick
   await pick('#rgT1','Cautious');await G("(()=>{document.activeElement&&document.activeElement.blur();dockClick('tab','home');return 1})()");await K.wait(500)
-  hb=await G("!!document.querySelector('#dBody [data-aiopen]')")
-  chk('the Home tab AI bar has Set up the AI',hb,'')
+  hb=await G("!document.querySelector('#dBody [data-aiopen]')&&!document.querySelector('#dBody #aiBar')")
+  chk('the Overview has no AI bar (24 Dec 2026)',hb,'')
   await G("(()=>{dockClick('tab','allegiance');return 1})()");await K.wait(500)
   chk('an unsaved pick is dropped once you leave the panel',await G("$('rgT1').value")=='Ruthless',await G("$('rgT1').value"))
   # the Company screen: Set up the AI opens its AI section
-  await G("(()=>{dockClick('tab','home');return 1})()");await K.wait(400)
-  await G("(()=>{document.querySelector('#dBody [data-aiopen]').click();return 1})()");await K.wait(800)
+  await G("(()=>{dockClick('tab','home');coSec='overview';$('company').hidden=false;renderCompany();return 1})()");await K.wait(400)
+  await G("(()=>{document.querySelector('#coBody [data-aiopen]').click();return 1})()");await K.wait(800)
   c=await GJ("JSON.stringify({open:!$('company').hidden,sec:coSec,tab:!!document.querySelector('#coTabs button[data-arg=\"ai\"]'),rg:!!$('rgBox'),ov:!!$('ovBox'),bar:!!$('aiBar'),t:($('coBody')||{}).textContent.slice(0,200)})")
   chk('Set up the AI opens the Company screen at its AI section',c['open'] and c['sec']=='ai' and c['tab'],c)
   chk('the AI section has the stand-in, the overseer and the AI bar',c['rg'] and c['ov'] and c['bar'],c)

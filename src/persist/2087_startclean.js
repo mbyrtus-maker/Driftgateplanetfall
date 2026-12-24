@@ -1,4 +1,4 @@
-//@src persist/2084_startclean.js
+//@src persist/2087_startclean.js
 // ==== A shorter start screen (Matt, 24 Dec 2026; the persistent test copy only)
 //  - The opening paragraph is one line. Each freeport's card shows its design line's strength and weakness (hullLineHtml, the
 //    same numbers step 5 showed, for the hull of the role picked) in place of where the freeport lies.

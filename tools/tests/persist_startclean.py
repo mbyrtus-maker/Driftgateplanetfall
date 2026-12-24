@@ -1,4 +1,4 @@
-# The shorter start screen on the galaxy server (Matt, 24 Dec 2026; src/persist/2084_startclean.js): what is gone and what is
+# The shorter start screen on the galaxy server (Matt, 24 Dec 2026; src/persist/2087_startclean.js): what is gone and what is
 # there, each design's bonuses on its card, Join Galaxy joining the server with the freeport and role picked, the same button
 # bringing a returning pilot back to the same pilot whatever is picked, and the keys the controls list names doing what it says.
 #   CHROME=... python3 tools/tests/persist_startclean.py     (build the persistent copy first; DG_OUT=<folder> saves pictures)
