@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'01926a10bc',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'3cf28120b3',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -43121,8 +43121,8 @@ function cvgLend(e,P,fn){P.cva=P.cva||[0,0,0];const was={};for(const k of CVG_K)
 function cvgAs(fn){return function(e){if(e&&CVG.run===e&&e.rp){const s=e.side;e.side='player';try{return fn.apply(this,arguments)}finally{e.side=s}}return fn.apply(this,arguments)}}
 cvFoe=cvgAs(cvFoe);cvMslFoe=cvgAs(cvMslFoe);cvBigFoes=cvgAs(cvBigFoes);battTarget=cvgAs(battTarget);
 // the pilot's locked target (the host's W.tgt; a guest's from 'cvtg')
-function cvgLock(e){try{if(!e)return null;if(e.isPlayer){const T=W&&W.tgt;return T&&T.ref&&['ship','station','works','outpost'].includes(T.kind)?T.ref:null}
-  if(e.rp){const id=MP.cvtg&&MP.cvtg[e.rp];if(!id)return null;if(id==='S')return W.stationEnt||null;if(id==='O')return W.outpostEnt||null;return W.ents.find(x=>x.id===id&&x.alive)||(W.works||[]).find(k=>k.id===id)||null}}catch(err){}return null}
+function cvgLock(e){try{if(!e)return null;if(e.isPlayer){const T=W&&W.tgt;return T&&T.ref&&['ship','station','works','outpost','nest'].includes(T.kind)?T.ref:null}
+  if(e.rp){const id=MP.cvtg&&MP.cvtg[e.rp];if(!id)return null;if(id==='S')return W.stationEnt||null;if(id==='O')return W.outpostEnt||null;if(id.startsWith('nest:'))return resolveTgt(id);return W.ents.find(x=>x.id===id&&x.alive)||(W.works||[]).find(k=>k.id===id)||null}}catch(err){}return null}
 function cvgBig(L){return!!L&&(L.type==='station'||L.type==='works'||L.type==='outpost'||(L.type==='ship'&&(L.role==='frigate'||!!L.tok)))}
 {const o=cvTgt;cvTgt=function(e,S0,R){const L=cvgLock(e);if(L&&L.type==='ship'&&cvFoe(e,L)&&d3(L,S0)<R&&cvArc(S0,L.x,L.y,L.z))return L;return o.apply(this,arguments)}}
 {const o=cvBigFoes;cvBigFoes=function(e,S0,R){const L=cvgLock(e);if(cvgBig(L)&&d3(L,S0)<R&&cvArc(S0,L.x,L.y,L.z)){
@@ -43158,7 +43158,7 @@ function cvgRearm(){if(!NET.host||!S||!S.pilots)return;for(const pid in S.pilots
 {const o=cvSeatFire;cvSeatFire=function(p,G){if(!NET.cl||!G)return o.apply(this,arguments);const c0=G.cd;const r=o.apply(this,arguments);
   try{if(G.cd>c0&&G.cd>0&&(keys.Space||mouse.l||(typeof touch!=='undefined'&&touch.fire)))netSend({t:'cvsf',i:G.i,alt:G.alt?1:0,yaw:+G.yaw.toFixed(4),pitch:+G.pitch.toFixed(4)})}catch(err){}return r}}
 setInterval(()=>{try{if(!NET.cl||!S||!S.player||!W||!running)return;const P=S.player,cv=P.cls==='corvette'&&!P.docked;
-  const T=cv&&W.tgt&&W.tgt.ref&&['ship','station','works','outpost'].includes(W.tgt.kind)?netTid(W.tgt.ref):0,si=cv&&W.cvSeat?W.cvSeat.i:-1,now=performance.now(),re=now-(CVG.sent||0)>CVG.re*1000;
+  const T=cv&&W.tgt&&W.tgt.ref&&['ship','station','works','outpost','nest'].includes(W.tgt.kind)?netTid(W.tgt.ref):0,si=cv&&W.cvSeat?W.cvSeat.i:-1,now=performance.now(),re=now-(CVG.sent||0)>CVG.re*1000;
   if(T!==CVG.tg||re){CVG.tg=T;netSend({t:'cvtg',tg:T||0})}if(si!==CVG.si||re){CVG.si=si;netSend({t:'cvseat',i:si})}if(re)CVG.sent=now}catch(err){}},CVG.sync*1000);
 
 //@src persist/999_spitters.js
@@ -51840,7 +51840,7 @@ function ntBurn(o,dmg,src){const sid=o.sid,w=S.pw&&S.pw[sid];if(!w||!(w.creep>0)
 {HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(W&&W.tgt&&W.tgt.kind==='nest'&&validTgt(W.tgt)&&W.player){const n=W.tgt.ref,d=Math.round(d3(n,W.player)),hp=ntHp(n),L=W.lock,P=S.player;
   let h=`<div class="tp"><div class="tn" style="color:#c878ff">Brood nest</div><div class="ts">${esc(PLANETS[n.sid].name)} · in the Brood creep</div>`
     +`<div class="row">Health<b>${Math.round(hp*100)}%</b></div><div class="mini"><i style="width:${hp*100}%;background:#c878ff"></i></div><div class="row">Range<b>${fmt(d)} m</b></div>`
-    +`<div class="ts">Burn it with guns, missiles or torpedoes: the creep falls back.</div>`;
+    +`<div class="ts">Burn it with lasers, guns, missiles or torpedoes: the creep falls back.</div>`;
   if(L&&L.ref===n)h+=`<div class="row">Missile lock<b style="color:${L.locked?'var(--danger)':'var(--amber)'}">${L.locked?'LOCKED · press '+kb('msl'):Math.round(L.p*100)+'%'}</b></div><div class="mini"><i style="width:${L.p*100}%;background:${L.locked?'var(--danger)':'var(--amber)'}"></i></div>`;
   else if(P.rack>0)h+=`<div class="ts">Keep it inside the dashed lock ring to lock missiles.</div>`;
   $('hTgt').innerHTML=h+'</div>'}}catch(e){}return r},'1592_nesttgt');}
@@ -51852,11 +51852,11 @@ function ntBurn(o,dmg,src){const sid=o.sid,w=S.pw&&S.pw[sid];if(!w||!(w.creep>0)
 //    NDF.cd seconds while it has a clear line to the ship over the ground, aimed ahead of the ship at the glob's own speed. It is an ordinary Brood shot (W.shots), so the ground stops it,
 //    and it is slow enough to dodge.
 //  - Call for help: when a nest loses health (to any shot, missile or torpedo), it screams. Up to NDF.n Brood warships already in
-//    that system (combat roles, not on another call) turn on the pilot nearest the nest and hunt them for NDF.hunt seconds; they fly
+//    that system (combat roles, not on another call) turn on the pilot nearest the nest and hunt them for NDF.hunt seconds from when they reach them; they fly
 //    down through the planet's gate (439_planets.js steer; flown there by this file while the pilot is out of their sight). One scream per planet every NDF.callCd seconds. No ship
 //    is made: if no Brood warship is in the system, nobody comes (the economy rule; Matt chose real ships).
 // Nothing is made or moved: the ledger is untouched.
-const NDF={R:1300,cd:2.2,spd:520,dmg:22,ttl:3.2,n:4,hunt:75,callCd:40};
+const NDF={R:1300,cd:2.2,spd:520,dmg:22,ttl:3.2,n:4,hunt:75,callCd:40,reach:2600,max:210};
 const NDF_S={};
 function ndfOf(sid){return NDF_S[sid]||(NDF_S[sid]={nh:{},cd:{},callT:-1e9,ans:[]})}
 // the pilots' ships in this world: guests' (MP.rp) and the host's own while it flies here
@@ -51868,22 +51868,36 @@ function ndfSpit(n,T){const sx=n.x,sy=n.y+16,sz=n.z,dx0=T.x-sx,dy0=T.y-sy,dz0=T.
   try{if(!MUTE&&fxSpark)fxSpark({x:sx,y:sy,z:sz},'#9be35a',4)}catch(e){}}
 function ndfCall(sid,st,att,n){st.callT=S.T;const busy=new Set(st.ans.filter(a=>a.e.alive&&a.until>W.t).map(a=>a.e));
   const C=W.ents.filter(e=>e&&e.type==='ship'&&e.alive&&e.npc&&e.side==='brood'&&!busy.has(e)&&e.ai&&['patrol','raider','strike','escort','screen'].includes(e.role)&&e.role!=='limpet').sort((a,b)=>d3(a,att)-d3(b,att)).slice(0,NDF.n);
-  for(const e of C){st.ans.push({e,att,until:W.t+NDF.hunt});e.ai.tgt=att;e.ai.hunt=att;e.ai.huntUntil=W.t+NDF.hunt}
+  for(const e of C){st.ans.push({e,att,until:W.t+NDF.hunt,end:W.t+NDF.max});e.ai.tgt=att;e.ai.hunt=att;e.ai.huntUntil=W.t+NDF.hunt}
   const who=att.rp||(att.isPlayer?'me':null),pl=PLANETS[sid].name;
   if(who){const msg=C.length?`☣ A Brood nest on ${pl} screams: ${C.length} Brood ship${C.length>1?'s':''} in the system answer${C.length>1?'':'s'} and come for you.`:`☣ A Brood nest on ${pl} screams, but no Brood ship is in the system to answer.`;try{keyFeed(who,msg,C.length?'bad':'warn')}catch(e){}}
   return C.length}
 function ndfStep(dt){const sid=W.sid,w=S.pw&&S.pw[sid];if(!w||!(w.creep>0)||!PLANETS[sid])return;const st=ndfOf(sid),L=ntList(sid);
   // answering ships keep their quarry (the AI would drop a target more than 5 km off)
   st.ans=st.ans.filter(a=>a.e.alive&&W.ents.includes(a.e)&&a.att.alive&&W.ents.includes(a.att)&&a.until>W.t);
-  for(const a of st.ans){a.e._ndf=a.until;a.e._ndfAtt=a.att;a.e.ai.tgt=a.att;a.e.ai.t=Math.max(a.e.ai.t||0,.5);a.e.ai.hunt=a.att;a.e.ai.huntUntil=a.until}
+  for(const a of st.ans){
+    // the hunt's NDF.hunt seconds run once the ship has reached its quarry (NDF.max in all): the flight down through the gate takes most of a minute
+    if(!a.met){if(pfIn(a.e)===pfIn(a.att)&&d3(a.e,a.att)<NDF.reach)a.met=1;a.until=Math.min(a.end,W.t+NDF.hunt)}
+    // the nest keeps calling: hills, low flight, night and storms don't hide the pilot from the ships it called (a cloak still does)
+    const id=pfIdOf(a.att);pfMark(a.e,a.att);(a.e._wxs||(a.e._wxs={}))[id]=W.t;
+    a.e._ndf=a.until;a.e._ndfAtt=a.att;a.e.ai.tgt=a.att;a.e.ai.t=Math.max(a.e.ai.t||0,.5);a.e.ai.hunt=a.att;a.e.ai.huntUntil=a.until}
   if(!L.length)return;const P=ndfPilots(),nh=w.nh||{};let hurt=null;
   for(const n of L){const h=nh[n.i]==null?CRP.nestHp:nh[n.i],was=st.nh[n.i];st.nh[n.i]=h;if(was!=null&&h<was-.01&&!hurt)hurt=n;
     if(!P.length)continue;st.cd[n.i]=(st.cd[n.i]||0)-dt;if(st.cd[n.i]>0)continue;const T=ndfNearest(P,n,NDF.R,true);if(!T)continue;st.cd[n.i]=NDF.cd*(.85+Math.random()*.3);ndfSpit(n,T)}
   if(hurt&&S.T-st.callT>=NDF.callCd){const att=ndfNearest(P,hurt,3000);if(att)ndfCall(sid,st,att,hurt)}}
-// an answering ship on the other side of the planet's gate from its quarry flies there through the ring (the normal AI drops a
-// quarry it can't see, and a pilot on the surface is hidden from space)
-{const o=npcThink;npcThink=function(e,dt){try{const t=e&&e._ndfAtt;if(t&&e.npc&&e._ndf>W.t&&t.alive&&W.ents.includes(t)&&PLANETS[W.sid]&&pfIn(t)!==pfIn(e)){
-  e.ai.t-=dt;e.mining=null;steer(e,t.x,t.y,t.z,dt,false,1.2);const v=hyp(e.vx,e.vy,e.vz);if(v>5)faceDir(e,e.vx,e.vy,e.vz,dt);e.thrusting=true;return}}catch(err){console.error(err)}return o.apply(this,arguments)}}
+// an answering ship pulls out of a dive before the ground: the lower it is over the ground ahead, the slower it may sink
+function ndfPull(e,dt){if(!pfIn(e)||!pfSolid(W.sid))return;let g=-1e9;for(const s of[0,.8,1.6,2.4])g=Math.max(g,pfH(W.sid,e.x+e.vx*s,e.z+e.vz*s));
+  const v=clamp((g+60+e.st.radius-(e.y-PF.Y))*.9,-400,220);if(e.vy<v)e.vy=Math.min(v,e.vy+1200*dt)}
+// An answering ship on the other side of the planet's gate from its quarry flies there through the ring (the normal AI drops a quarry it
+// can't see, and a pilot on the surface is hidden from space); on the same side it goes straight for its quarry. (Matt, 25 Dec 2026:
+// "they did not attack me they just sat for 30 seconds nad disappeared") Before, a ship that came out of the ring 5 to 7 km from the
+// pilot was handed back to the normal AI, which couldn't see that far over the hills: it dropped the pilot, went back to its patrol
+// in space through the same ring, was sent down again, and so on round the gate until the hunt ran out.
+{const o=npcThink;npcThink=function(e,dt){try{const t=e&&e._ndfAtt;if(t&&e.npc&&e._ndf>W.t&&t.alive&&W.ents.includes(t)&&PLANETS[W.sid]&&!NET.cl&&!jamDark(e)){
+  if(pfIn(t)!==pfIn(e)){e.ai.t-=dt;e.mining=null;steer(e,t.x,t.y,t.z,dt,false,1.2);const v=hyp(e.vx,e.vy,e.vz);if(v>5)faceDir(e,e.vx,e.vy,e.vz,dt);e.thrusting=true;return}
+  if(!mHid(t,e)){e.ai.t-=dt;e.life+=dt;e.mining=null;e.boosting=false;e.ai.tgt=t;
+    // far off it flies in over the hills (the AI's own ground avoidance looks only 1.6 s ahead); in gun reach it fights
+    if(d3(t,e)>1500){const up=pfIn(e)?260:0;steer(e,t.x,t.y+up,t.z,dt,false,1.2);const v=hyp(e.vx,e.vy,e.vz);if(v>5)faceDir(e,e.vx,e.vy,e.vz,dt);e.thrusting=true}else fight(e,t,dt);ndfPull(e,dt);return}}}catch(err){console.error(err)}return o.apply(this,arguments)}}
 {const o=shotsUpdate;shotsUpdate=function(dt){try{if(S&&S.glen==='persist'&&!NET.cl&&W&&PLANETS[W.sid])ndfStep(dt)}catch(e){console.error(e)}return o.apply(this,arguments)}}
 
 //@src persist/1610_kit6.js
@@ -62428,6 +62442,51 @@ function bcjPosts(P){const H=HOP[P.sector]||{},out=[];
   // the job you are on stays on the board, to read or drop, after the boards turn over
   const cur=P.cls==='corvette'&&cvJ(P);if(cur&&!out.some(J=>J.id===cur.id))out.unshift(cur);
   return out}}
+
+//@src persist/2096_nestlaser.js
+// Lasers burn Brood nests, and a corvette's gunners fire at them (Matt, 25 Dec 2026: "Brood nest could not be damaged by my corvette
+// laser. It needs to be able to be damaged by lasers."). Persistent galaxy copy only.
+// A nest is not an entity (1592_nesttgt.js): rounds and missiles were tested against nests, but a beam is instant and looks only at
+// ships, stations, outposts and rocks (laserRay), so every laser passed through. And a corvette's AI gunners pick only ships, stations and
+// the like, so no Weapons Bay ever fired at a nest, even a targeted one. Now, for a pilot's ship low over a planet with creep:
+//  - the hull's lasers (gunboats' linked ones too), the railgun and the Lodestar's beam stop at a nest and burn it for their damage;
+//  - a corvette's Weapons Bays (cannon, laser, flak, both point defences) fire at the nest you have targeted first, and at the nearest nest in
+//    reach when no ship is; the main battery and the Payload Bay fire at a nest only when you have it targeted. Hold Fire holds them;
+//  - from the gunner's seat (your own, or as another pilot's crew) both lasers burn a nest under the sight. Its other guns' rounds did.
+// A hill between the ship and the nest stops a beam. Nothing is made or moved: the ledger is untouched.
+const NL={R:46,f:null,g:0,err:0};
+function nlErr(e){if(!NL.err++)console.error(e)}
+function nlPilot(e){return!!e&&(e.isPlayer||!!e.rp)&&!!W&&!!PLANETS[W.sid]&&pfIn(e)}
+// the first nest along a line from (x,y,z) along unit (fx,fy,fz), closer than D: {n, d}
+function nlHit(x,y,z,fx,fy,fz,D){let b=null;for(const n of ntList(W.sid)){const lx=n.x-x,ly=n.y-y,lz=n.z-z,t=lx*fx+ly*fy+lz*fz;if(t<0)continue;const d2=lx*lx+ly*ly+lz*lz-t*t;if(d2>NL.R*NL.R)continue;
+    const d=Math.max(0,t-Math.sqrt(NL.R*NL.R-d2));if(d<D&&nlSee({x,y,z},n)){D=d;b={n,d}}}return b}
+function nlSee(from,n){return pfLOS({x:n.x,y:n.y+16,z:n.z},{x:from.x,y:from.y,z:from.z})}
+// ---- the hull's beams. NL.f says what is firing, so a ray cast only to draw the sight does no damage
+{const o=laserRay;laserRay=function(e,range){const r=o.apply(this,arguments);try{if(!nlPilot(e))return r;qRot(e.q,0,0,1,_f);const fx=_f.x,fy=_f.y,fz=_f.z,R0=e.st.radius,ox=e.x+fx*R0,oy=e.y+fy*R0,oz=e.z+fz*R0,h=nlHit(ox,oy,oz,fx,fy,fz,r.d);if(!h)return r;
+  e._lsub=null;r.hit={kind:'nest',ref:h.n};r.d=h.d;r.x=ox+fx*h.d;r.y=oy+fy*h.d;r.z=oz+fz*h.d;
+  const F=NL.f;if(F&&!NET.cl){const d=F.lb?torpDmg(e.lbTier||1)*LB.k*F.lb/LB.dur:F.e!==e?0:F.dmg||e.st.dmg*.5;if(d>0)ntBurn(h.n,d,e)}}catch(x){nlErr(x)}return r}}
+function nlAs(F,fn){const was=NL.f;NL.f=F;try{return fn()}finally{NL.f=was}}
+{const o=fireLaser;fireLaser=function(e){return nlAs({e},()=>o.apply(this,arguments))}}
+{const o=railShot;railShot=function(e){const k=Math.max(.15,railK(e)),ek=Math.min(1,e.energy/(RAIL.e*k)),C=CLASSES[e.cls]||CLASSES.vesper;return nlAs({e,dmg:RAIL.dmg*(e.st.dmg/(8*(C.weapon||1)))*k*Math.max(.3,ek)},()=>o.apply(this,arguments))}}
+{const o=lbTick;lbTick=function(dt){return nlAs({lb:dt},()=>o.apply(this,arguments))}}
+// ---- a gunner's beam is dealt straight to its target (damageShip): a nest takes it as a burn
+{const o=damageShip;damageShip=function(e,dmg,side,at){if(e&&e.type==='nest'){if(!NET.cl&&ntLive(e))ntBurn(e,dmg,at&&at.src);return}return o.apply(this,arguments)}}
+// ---- a corvette's gunners
+function nlLock(e){const L=nlPilot(e)?cvgLock(e):null;return L&&L.type==='nest'&&ntLive(L)?L:null}
+function nlReach(S0,n,R){return d3(n,S0)<R&&cvArc(S0,n.x,n.y,n.z)&&nlSee(S0,n)}
+{const o=cvGun;cvGun=function(){const g=NL.g;NL.g=1;try{return o.apply(this,arguments)}finally{NL.g=g}}}
+{const o=cvTgt;cvTgt=function(e,S0,R){try{const L=nlLock(e);if(L&&nlReach(S0,L,R))return L}catch(x){nlErr(x)}
+  const r=o.apply(this,arguments);if(r||!NL.g||!nlPilot(e))return r;
+  try{let b=null,bd=R;for(const n of ntList(W.sid)){const d=d3(n,S0);if(d<bd&&nlReach(S0,n,R)){bd=d;b=n}}return b}catch(x){nlErr(x)}return r}}
+{const o=battTarget;battTarget=function(e,R){try{if(e&&e.cls==='corvette'){const L=nlLock(e);if(L&&d3(L,e)<R&&nlSee(e,L))return L}}catch(x){nlErr(x)}return o.apply(this,arguments)}}
+// the flak battery: with no small craft in reach its shells burst over a nest, which takes the burst
+function nlNear(e,R){const L=nlLock(e);if(L&&d3(L,e)<R&&nlSee(e,L))return L;let b=null,bd=R;for(const n of ntList(W.sid)){const d=d3(n,e);if(d<bd&&nlSee(e,n)){bd=d;b=n}}return b}
+{const o=flakTarget;flakTarget=function(e,R){const r=o.apply(this,arguments);if(r||!NL.g||!nlPilot(e))return r;try{return nlNear(e,R)}catch(x){nlErr(x)}return r}}
+{const o=cvgnBurst;cvgnBurst=function(s){const r=o.apply(this,arguments);try{if(!NET.cl&&nlPilot(s.src))for(const n of ntList(W.sid))if(d3(n,s)<CUP.flak.ar)ntBurn(n,s.dmg,s.src)}catch(x){nlErr(x)}return r}}
+{const o=cvgnSeatFuse;cvgnSeatFuse=function(p,S0,f){try{if(nlPilot(p)){const h=nlHit(S0.x,S0.y,S0.z,f.x,f.y,f.z,CUP.flak.r);if(h)return h.d/CUP.flak.spd}}catch(x){nlErr(x)}return o.apply(this,arguments)}}
+// ---- the gunner's seat: its two lasers stop at a nest under the sight (every seat beam passes through cvgnTagBeam, 1580_cvguns.js)
+{const o=cvgnTagBeam;cvgnTagBeam=function(e,i,k,b,seat){try{const s=b&&b.o;if(seat&&s&&nlPilot(e)&&(k==='laser'||k==='pdl')){const dx=b.x-s.x,dy=b.y-s.y,dz=b.z-s.z,l=hyp(dx,dy,dz)||1,h=nlHit(s.x,s.y,s.z,dx/l,dy/l,dz/l,l);
+    if(h){b.x=s.x+dx/l*h.d;b.y=s.y+dy/l*h.d;b.z=s.z+dz/l*h.d;if(!MUTE)fxSpark(b,'#d08cff',4);if(!NET.cl)ntBurn(h.n,e.st.dmg*(k==='laser'?.6:.4),e)}}}catch(x){nlErr(x)}return o.apply(this,arguments)}}
 
 //@src 17_main.js
 // ============================================================ main loop
