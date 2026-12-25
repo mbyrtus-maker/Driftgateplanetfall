@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'70d8afd6ee',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'3cf28120b3',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -61959,8 +61959,16 @@ function ldbOffer(c,P,id){const I=ITEMS[id];if(!I)return null;
   const R=P.docked==='station'&&S.stations[P.sector];if(PBS.on&&R&&pbsMine(R,P)&&(R.mkc||{})[id]>0)return{id,n:R.mkc[id],cr:pbsPay(R,id,P),via:['pbsbuy',id]};return null}
 function ldbOffers(c,P,key){if(!c||!P)return[];const ok=ldbFits(P,key),cur=ldbCur(P,key),k0=cur&&ITEMS[cur]&&ITEMS[cur].part,L=[];
   for(const id of ITEM_ORDER)if(ITEMS[id]&&id!==cur&&ok(id)){const o=ldbOffer(c,P,id);if(o)L.push(o)}
-  // what your Rating can't fit yet goes last; the kind fitted now first, then the other kinds; the best grade first, then the cheapest
-  const kind=x=>ITEMS[x.id].part||'';return L.sort((a,b)=>(rlLocked(P,a.id)-rlLocked(P,b.id))||((kind(b)===k0)-(kind(a)===k0))||kind(a).localeCompare(kind(b))||(ITEMS[b.id].grade||1)-(ITEMS[a.id].grade||1)||(sgStd(a.id)-sgStd(b.id))||a.cr-b.cr)}
+  // (Matt, 25 Dec 2026: "This list should sort as highest grade listed first") the grade first, whatever the kind or the Rating it needs;
+  // in a grade, what you can fit, then the kind fitted now, then the other kinds, then the cheapest
+  const kind=x=>ITEMS[x.id].part||'';return L.sort((a,b)=>ldbGrade(b.id)-ldbGrade(a.id)||(rlLocked(P,a.id)-rlLocked(P,b.id))||((kind(b)===k0)-(kind(a)===k0))||kind(a).localeCompare(kind(b))||a.cr-b.cr)}
+function ldbGrade(id){return SG_PT.has(id)||sgStd(id)&&(ITEMS[id].grade||1)===1&&!ITEMS[id].sys?0:ITEMS[id].grade||1}
+// what a part for sale brings: against the same kind fitted now, or its own bonuses in an empty slot or in place of another kind
+function ldbGain(P,g,i,id){if(g==='sys')return shxDeltaHtml(shxDelta(P,i,id));const F=fitOf(P),kind=(g==='w'?F.w:F.u)[+i],I=ITEMS[id];
+  if(kind===I.part)return hcDiff(P,g,+i,id).replace(/ ?<span style="[^"]*">[▲▼] grade \d → \d<\/span>/,'')||'<span class="note" style="margin:0">no change against the part fitted now</span>';
+  const e=hcEff(id,I.grade||1),h=Object.keys(e).filter(k=>TR_TXT[k]&&Math.abs(e[k])>1e-6).map(k=>{const good=HC_LOW.has(k)?e[k]<0:e[k]>0;
+    return`<span style="color:${good?'var(--ok,#7ad9a7)':'var(--danger,#ff7a7a)'}">${good?'▲':'▼'} ${e[k]>0?'+':'−'}${k==='mag'?Math.abs(Math.round(e[k])):Math.round(Math.abs(e[k])*100)+'%'} ${TR_TXT[k]}</span>`}).join(' ');
+  return h+(kind?`${h?'<br>':''}<span style="color:#f0b24a">replaces your ${esc((WPN[kind]||UTIL[kind]).name.toLowerCase())}</span>`:h?'':'<span class="note" style="margin:0">no bonuses</span>')}
 // ---- buy one and put it in
 function ldbBuy(c,P,arg){const[g,i,id]=String(arg).split(':'),key=g+':'+i,I=ITEMS[id];if(!P.docked||!c||!I||!ldbFits(P,key)(id))return'That part doesn\'t fit that slot.';
   if(g!=='cv'&&rlLocked(P,id))return`The ${I.name} needs Contractor Rating ${rlNeed(rlGrade(id))} to fit (you're ${ratingOf(P)}): not bought.`;
@@ -61987,7 +61995,7 @@ function ldbShop(c,P,key){const L=ldbOffers(c,P,key),w=ldbWhere(c,P),[g,i]=key.s
   let h=`<div class="lbshop"><div class="lab" style="margin-top:14px">For sale here for this slot${L.length?` · ${L.length}`:''}</div>`;
   if(!L.length)return h+`<div class="note" style="margin:4px 0 0">${w?`Nothing for this slot on sale at ${w} now.`:'This dock sells no parts.'}</div></div>`;
   for(const x of L){const I=ITEMS[x.id],lock=rlLocked(P,x.id),poor=(P.credits||0)<x.cr;
-    h+=`<div class="ldopt">${gIcon(x.id,15)}<span style="flex:1;min-width:0"><span>${esc(I.name)}</span><br><span class="mass" style="margin:0">${SG_PT.has(x.id)?'Standard, grade 0':esc(I.trTxt||'standard')} · ${x.n>0?`${x.n} in stock`:'made to order'}${lock?' · '+rlTag(rlGrade(x.id),P):''}</span><div class="lbcmp">${g==='sys'?shxDeltaHtml(shxDelta(P,i,x.id)):hcDiff(P,g,+i,x.id)}</div></span>`+
+    h+=`<div class="ldopt" title="${esc(I.trTxt||'')}">${gIcon(x.id,15)}<span style="flex:1;min-width:0"><span>${esc(I.name)}</span><br><span class="ldbgr"><b>Grade ${ldbGrade(x.id)}</b> · ${x.n>0?`${x.n} in stock`:'made to order'}${lock?' · '+rlTag(rlGrade(x.id),P):''}</span><div class="lbcmp">${ldbGain(P,g,i,x.id)}</div></span>`+
       `<button class="btn sm pri" type="button" data-act="ldbuy" data-arg="${key}:${x.id}" ${lock||poor?'disabled':''} title="${lock?'Your Contractor Rating is too low to fit it':poor?'Not enough credits':'Buy it and put it in this slot'}">Buy and fit<br>${fmt(x.cr)} cr</button></div>`}
   return h+'</div>'}
 {const o=ldSlotHtml;ldSlotHtml=function(c,P,g,i){let h=o.apply(this,arguments);try{if(!rdOn())return h;
@@ -62020,7 +62028,7 @@ function ldbDots(B){const map=B.querySelector('.ldmap'),D=map?[...map.querySelec
   D.forEach((d,i)=>{const t=d.cloneNode();t.setAttribute('r',rad(i));t.setAttribute('fill','transparent');t.setAttribute('class','lbdot');t.dataset.act='ldsel';t.dataset.arg=K[i];d.parentNode.appendChild(t)})}
 RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(dockTab!=='upg'||!P||S.unb||S.training||!rdOn())return r;const B=$('dBody'),c=dockCtx();if(B&&c){ldbDots(B);if(P.cls==='corvette')ldbSockets(c,P,B)}}catch(e){console.error(e)}return r},'2081_layoutbuy');
 try{const st=document.createElement('style');st.id='layoutBuy';st.textContent=`.ldslot:hover{background:rgba(89,199,255,.1);border-bottom-color:#59c7ff}.lbdot{cursor:pointer;pointer-events:all}.lbdot:hover{stroke:#59c7ff;stroke-width:1.5}
-.lbcmp{font-size:12px;margin-top:2px}.lbshop .ldopt .btn{flex:none;text-align:center;line-height:1.3}`;document.head.appendChild(st)}catch(e){console.error(e)}
+.lbcmp{font-size:12px;margin-top:2px}.ldbgr{font-size:12px;color:var(--ink,#dfe9f5)}.ldbgr b{color:#f2b84b}.lbshop .ldopt .btn{flex:none;text-align:center;line-height:1.3}`;document.head.appendChild(st)}catch(e){console.error(e)}
 // ---- the storyline: Act II's system step counts a system bought from the layout too, and a step for the layout itself
 try{const A=ACTS.find(a=>a.n===2),i=A?A.steps.findIndex(s=>s[0]==='ii_upg'):-1;
   if(i>=0&&!A.steps.some(s=>s[0]==='ii_layout'))A.steps.splice(i+1,0,['ii_layout','Buy a part straight into a slot of your ship\'s layout (Ship → Hangar)',300,P=>stCt(P,'ok:ldbuy')>=1]);
