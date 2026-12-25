@@ -11711,3 +11711,9 @@ On Matt's Windows PC, Ctrl+C ended with "Backup failed" (nothing was lost: the g
 - **While a galaxy is loading** (a new build, a switch, a reset) there is nothing to save, and a save then failed or could have put the old galaxy over the one just switched to. The server now leaves `latest.json` alone and says how old it is.
 - If a final save ever does fail, the window says so in capitals, with the age of the save that is kept. Pressing Ctrl+C again while it saves changes nothing.
 - **Checked on Windows** (a GitHub Windows machine, 24 Dec 2026): the old server failed the test with "Backup failed: … browser has been closed"; the fixed one passes both cases.
+
+### "For sale here for this slot": highest grade first, no grey text (Matt, 25 Dec 2026; persistent test copy only)
+Matt: "This list should sort as highest grade listed first. And remove the extra grey text. Show in stock the bonuses and the grade." `src/persist/2081_layoutbuy.js`; test `tools/tests/persist_layoutbuy.py`.
+- **Order:** the grade, highest first, whatever the kind of part and even if your Rating can't fit it yet (its button stays locked and says the Rating it needs). In a grade: what you can fit, then the kind fitted now, then the cheapest.
+- **Each row:** name, "Grade 5 · 1 in stock", then its bonuses in green and red. The maker, series and revision line is gone.
+- **Bonuses** are against the part fitted now when it is the same kind; for an empty slot or another kind of part they are the part's own, with "replaces your laser" when it swaps the kind.

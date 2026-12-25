@@ -39,9 +39,13 @@ async def body(K):
   await click(f'#dBody .ldslot[data-arg="w:{i}"]');p=await panel();print(p['txt'][:1500])
   chk('clicking a part opens its slot with Take out',p['sel']==f'w:{i}' and p['out'],p['sel'])
   chk('the station\'s parts for the slot are listed',any(b[0].endswith(ids['l3']) and not b[1] for b in p['buy']),p['buy'])
+  R="""(()=>JSON.stringify([...document.querySelectorAll('#dBody .lbshop .ldopt')].map(e=>({g:+(e.innerText.match(/Grade (\\d)/)||[])[1],stock:/in stock|made to order/.test(e.innerText),grey:!!e.querySelector('.mass'),cmp:(e.querySelector('.lbcmp')||{}).innerText||'',t:e.innerText}))))()"""
+  rows=json.loads(await K.G(R));gs=[x['g'] for x in rows]
+  chk('highest grade first',gs and None not in gs and gs==sorted(gs,reverse=True) and gs[0]==5,gs)
+  chk('each row: grade, stock, bonuses, no grey text',all(x['stock'] and not x['grey'] and 'Revised' not in x['t'] and '→' not in x['t'] for x in rows) and '%' in rows[0]['cmp'],rows[:4])
   chk('only weapons this hull takes',not any(x in J(p['buy']) for x in ('pt_torp"','pt_mlaser','pt_charge','pt_land','sy_')),p['buy'])
   chk('a grade above the Rating is locked',any(b[0].endswith(ids['l5']) and b[1] for b in p['buy']) and 'needs Contractor Rating 8' in p['txt'],p['buy'])
-  chk('a grade 3 part says it raises the grade','grade 0 → 3' in p['txt'],p['txt'][:600]);await shot('1_weapon.png')
+  await K.G("(()=>{document.querySelector('#dBody .lbshop').scrollIntoView();return 1})()");await shot('1_weapon.png')
   await click(f'#dBody [data-act=fit][data-arg="w:{i}:"]',3000);h=await host();p=await panel()
   chk('taken out: the slot is empty, the laser is yours',h['w'][i]=='' and h['v'].get('pt_laser',0)>=1,h);await shot('2_empty.png')
   chk('your own laser is offered back',f'w:{i}:pt_laser' in p['mine'],p['mine'])
