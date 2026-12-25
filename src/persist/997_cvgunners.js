@@ -23,8 +23,8 @@ function cvgLend(e,P,fn){P.cva=P.cva||[0,0,0];const was={};for(const k of CVG_K)
 function cvgAs(fn){return function(e){if(e&&CVG.run===e&&e.rp){const s=e.side;e.side='player';try{return fn.apply(this,arguments)}finally{e.side=s}}return fn.apply(this,arguments)}}
 cvFoe=cvgAs(cvFoe);cvMslFoe=cvgAs(cvMslFoe);cvBigFoes=cvgAs(cvBigFoes);battTarget=cvgAs(battTarget);
 // the pilot's locked target (the host's W.tgt; a guest's from 'cvtg')
-function cvgLock(e){try{if(!e)return null;if(e.isPlayer){const T=W&&W.tgt;return T&&T.ref&&['ship','station','works','outpost'].includes(T.kind)?T.ref:null}
-  if(e.rp){const id=MP.cvtg&&MP.cvtg[e.rp];if(!id)return null;if(id==='S')return W.stationEnt||null;if(id==='O')return W.outpostEnt||null;return W.ents.find(x=>x.id===id&&x.alive)||(W.works||[]).find(k=>k.id===id)||null}}catch(err){}return null}
+function cvgLock(e){try{if(!e)return null;if(e.isPlayer){const T=W&&W.tgt;return T&&T.ref&&['ship','station','works','outpost','nest'].includes(T.kind)?T.ref:null}
+  if(e.rp){const id=MP.cvtg&&MP.cvtg[e.rp];if(!id)return null;if(id==='S')return W.stationEnt||null;if(id==='O')return W.outpostEnt||null;if(id.startsWith('nest:'))return resolveTgt(id);return W.ents.find(x=>x.id===id&&x.alive)||(W.works||[]).find(k=>k.id===id)||null}}catch(err){}return null}
 function cvgBig(L){return!!L&&(L.type==='station'||L.type==='works'||L.type==='outpost'||(L.type==='ship'&&(L.role==='frigate'||!!L.tok)))}
 {const o=cvTgt;cvTgt=function(e,S0,R){const L=cvgLock(e);if(L&&L.type==='ship'&&cvFoe(e,L)&&d3(L,S0)<R&&cvArc(S0,L.x,L.y,L.z))return L;return o.apply(this,arguments)}}
 {const o=cvBigFoes;cvBigFoes=function(e,S0,R){const L=cvgLock(e);if(cvgBig(L)&&d3(L,S0)<R&&cvArc(S0,L.x,L.y,L.z)){
@@ -60,5 +60,5 @@ function cvgRearm(){if(!NET.host||!S||!S.pilots)return;for(const pid in S.pilots
 {const o=cvSeatFire;cvSeatFire=function(p,G){if(!NET.cl||!G)return o.apply(this,arguments);const c0=G.cd;const r=o.apply(this,arguments);
   try{if(G.cd>c0&&G.cd>0&&(keys.Space||mouse.l||(typeof touch!=='undefined'&&touch.fire)))netSend({t:'cvsf',i:G.i,alt:G.alt?1:0,yaw:+G.yaw.toFixed(4),pitch:+G.pitch.toFixed(4)})}catch(err){}return r}}
 setInterval(()=>{try{if(!NET.cl||!S||!S.player||!W||!running)return;const P=S.player,cv=P.cls==='corvette'&&!P.docked;
-  const T=cv&&W.tgt&&W.tgt.ref&&['ship','station','works','outpost'].includes(W.tgt.kind)?netTid(W.tgt.ref):0,si=cv&&W.cvSeat?W.cvSeat.i:-1,now=performance.now(),re=now-(CVG.sent||0)>CVG.re*1000;
+  const T=cv&&W.tgt&&W.tgt.ref&&['ship','station','works','outpost','nest'].includes(W.tgt.kind)?netTid(W.tgt.ref):0,si=cv&&W.cvSeat?W.cvSeat.i:-1,now=performance.now(),re=now-(CVG.sent||0)>CVG.re*1000;
   if(T!==CVG.tg||re){CVG.tg=T;netSend({t:'cvtg',tg:T||0})}if(si!==CVG.si||re){CVG.si=si;netSend({t:'cvseat',i:si})}if(re)CVG.sent=now}catch(err){}},CVG.sync*1000);
