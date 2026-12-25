@@ -50,7 +50,7 @@ function ntBurn(o,dmg,src){const sid=o.sid,w=S.pw&&S.pw[sid];if(!w||!(w.creep>0)
 {HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(W&&W.tgt&&W.tgt.kind==='nest'&&validTgt(W.tgt)&&W.player){const n=W.tgt.ref,d=Math.round(d3(n,W.player)),hp=ntHp(n),L=W.lock,P=S.player;
   let h=`<div class="tp"><div class="tn" style="color:#c878ff">Brood nest</div><div class="ts">${esc(PLANETS[n.sid].name)} · in the Brood creep</div>`
     +`<div class="row">Health<b>${Math.round(hp*100)}%</b></div><div class="mini"><i style="width:${hp*100}%;background:#c878ff"></i></div><div class="row">Range<b>${fmt(d)} m</b></div>`
-    +`<div class="ts">Burn it with guns, missiles or torpedoes: the creep falls back.</div>`;
+    +`<div class="ts">Burn it with lasers, guns, missiles or torpedoes: the creep falls back.</div>`;
   if(L&&L.ref===n)h+=`<div class="row">Missile lock<b style="color:${L.locked?'var(--danger)':'var(--amber)'}">${L.locked?'LOCKED · press '+kb('msl'):Math.round(L.p*100)+'%'}</b></div><div class="mini"><i style="width:${L.p*100}%;background:${L.locked?'var(--danger)':'var(--amber)'}"></i></div>`;
   else if(P.rack>0)h+=`<div class="ts">Keep it inside the dashed lock ring to lock missiles.</div>`;
   $('hTgt').innerHTML=h+'</div>'}}catch(e){}return r},'1592_nesttgt');}
