@@ -11748,3 +11748,11 @@ Matt, in his Station's office: "Put company not on a banner but on the screen, f
 - **Company sign:** the name shrinks, then takes two lines, and "Station · level 5" and the system are a line each. Checked for every system with short and long names.
 - **Wall map:** only the map's square had a ground; the list beside it now shares it, inside one border.
 - Someone standing at a desk or table you can talk to keeps the green ring instead (9 Dec 2026). No storyline step: nothing new to learn.
+
+### Signs stop at the walls (Matt, 26 Dec 2026; persistent test copy only)
+Matt, with pictures of his Station's concourse sign over a wall and screen in another room and of the Fighter racks sign over the command centre's floor: "Bleeds through all the walls" / "Fighter racks bleeds through the floor". `src/persist/2102_signwalls.js`; test `tools/tests/persist_signwalls.py` (a guest on the galaxy server, their own level 5 Station).
+- **Cause:** hanging signs are drawn on the 2D overlay, after the room, so nothing in the room can cover them. Those given no room of their own (a base's name in the concourse, the boards over ships, Public berths, Fighter racks, a colony's name, the tram stops) were drawn from every room within their range (up to 80 m). The 11 Dec fix covered only the gunsmith's, the kit shop's and the back room.
+- **Now** every hanging sign is cut by each wall, ceiling and floor between it and your eye. Behind a solid wall it is gone; through a doorway or window you see just the part the opening shows. The walls come from the plan, as the room's mesh does, so new rooms and signs need nothing extra.
+- **Also** the names over other pilots' heads, which showed through walls within 30 m.
+- **Not covered:** furniture, pillars and ships in the same room still don't hide a sign. Graphics only, your own screen; no storyline step.
+- **Checked:** 153 spots in 17 rooms; 2,048 sample points on signs showed through walls or floors before, none now, and none in clear sight was lost.
