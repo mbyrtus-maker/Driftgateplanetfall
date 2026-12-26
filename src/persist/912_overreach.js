@@ -14,6 +14,8 @@
 //   'neutral', R.rebel). After OVR.rebMin, the powers next to it court it (OVR.courtCr an hour from their treasury to the rebels'
 //   wages, +OVR.courtFav favour); at OVR.joinFav it joins that power at OVR.joinGl. Rebels never rejoin the Hegemon or the power they
 //   left (the user, 9 Dec 2026: "Not the Hegemon or old master"), so freed systems go to the other powers.
+//   Credits move whole (transfer floors them), so the wage is compared with its whole part: against 99% of the exact sum, a server
+//   minute of 60.1 s owed 33.4 cr, paid 33 and never counted, and no rebel was ever won over (Matt, 26 Dec 2026).
 // - The Brood thins out: past OVR.brFrom systems its upkeep a system rises by OVR.brSteep for each system over, so a big Bloom
 //   starves and its outermost nodes wither (625_biomass.js's starvation), freeing their systems.
 const OVR={from:6,k:.25,far:1,fresh:1.5,freshT:7200,heg:1.25,pay:150,cap:7,colPer:3,colTries:3,
@@ -32,7 +34,7 @@ function ovrHour(h){const n=controlCounts(),T=S.econ.treasury;S.ovr={};
   for(const sid in S.stations){const R=S.stations[sid];if(!R)continue;
     if(R.rebel){if(R.owner!=='neutral'){delete R.rebel;continue}
       if(S.T-R.rebel.T<OVR.rebMin)continue;
-      for(const f of FAC_IDS){if(f===S.hegemon||f===R.rebel.from||!NEIGH[sid].some(x=>sectorOwner(x)===f))continue;const paid=transfer(f,'neutral',OVR.courtCr*h);if(paid<OVR.courtCr*h*.99)continue;
+      for(const f of FAC_IDS){if(f===S.hegemon||f===R.rebel.from||!NEIGH[sid].some(x=>sectorOwner(x)===f))continue;const due=Math.floor(OVR.courtCr*h),paid=transfer(f,'neutral',due);if(due<=0||paid<due)continue;
         R.rebel.fav[f]=(R.rebel.fav[f]||0)+OVR.courtFav*h}
       let best=null;for(const f in R.rebel.fav)if(R.rebel.fav[f]>=OVR.joinFav&&(!best||R.rebel.fav[f]>R.rebel.fav[best]))best=f;if(best)ovrJoin(R,best);continue}
     const f=R.owner;if(!ovrPower(f)||DEF[sid].home||R.kind==='core')continue;
