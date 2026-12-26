@@ -11740,6 +11740,23 @@ Matt asked what keeps the powers from Ascendancy ("is it strain that keeps peopl
 - **The fix:** the payment is compared with the whole credits due. The numbers are unchanged: 2 hours' wait, then about 7 hours beside one power. Never the Hegemon or the power the system left.
 - **What holds Ascendancy back** (his save and 54 hours of its backups): not strain. Of 363 systems the powers lost, 269 were captured by another power, 91 were left empty and 3 rebelled. The best climb was Ostrova's 24.5, with 24 or more held for about 40 minutes. 24 hours ahead from the save, 10 copies each, strategic-only: the leader averaged 13.6 systems as it was, 13.5 without strain, 14.0 without the truce at 20, 14.8 with rebels winnable; no Ascendancy in any.
 
+### Desk and table labels on the furniture (Matt, 26 Dec 2026; persistent test copy only)
+Matt, in his Station's office: "Put company not on a banner but on the screen, for the command table put it on the side of the table. not on a floating banner."; of the company sign: "Goes off the screen"; of the Map table: "Move from overhead banner to label on the side"; of the command centre's wall map: "Half the screen is displayed on the wall without a background." `src/persist/2105_furnlabels.js`; test `tools/tests/persist_furnlabels.py` (a guest on the galaxy server). Graphics only.
+- **Desks:** the Company desk's name and line are on its own monitor, as the consoles' are (`wlScrDraw`). Every desk with a use point follows the same rule, so a colony's Administrator's desk and a hotel's desk do too.
+- **Tables:** the Command table and the Map table carry their name on a dark band round the side, five times round, gold while you stand at it. What the table does is in the prompt at the foot of the screen.
+- **Not seen through things:** the writing is drawn on the overlay, so a face of the band (or the monitor) with a person or furniture between it and your eye leaves its writing out.
+- **Company sign:** the name shrinks, then takes two lines, and "Station · level 5" and the system are a line each. Checked for every system with short and long names.
+- **Wall map:** only the map's square had a ground; the list beside it now shares it, inside one border.
+- Someone standing at a desk or table you can talk to keeps the green ring instead (9 Dec 2026). No storyline step: nothing new to learn.
+
+### Signs stop at the walls (Matt, 26 Dec 2026; persistent test copy only)
+Matt, with pictures of his Station's concourse sign over a wall and screen in another room and of the Fighter racks sign over the command centre's floor: "Bleeds through all the walls" / "Fighter racks bleeds through the floor". `src/persist/2102_signwalls.js`; test `tools/tests/persist_signwalls.py` (a guest on the galaxy server, their own level 5 Station).
+- **Cause:** hanging signs are drawn on the 2D overlay, after the room, so nothing in the room can cover them. Those given no room of their own (a base's name in the concourse, the boards over ships, Public berths, Fighter racks, a colony's name, the tram stops) were drawn from every room within their range (up to 80 m). The 11 Dec fix covered only the gunsmith's, the kit shop's and the back room.
+- **Now** every hanging sign is cut by each wall, ceiling and floor between it and your eye. Behind a solid wall it is gone; through a doorway or window you see just the part the opening shows. The walls come from the plan, as the room's mesh does, so new rooms and signs need nothing extra.
+- **Also** the names over other pilots' heads, which showed through walls within 30 m.
+- **Not covered:** furniture, pillars and ships in the same room still don't hide a sign. Graphics only, your own screen; no storyline step.
+- **Checked:** 153 spots in 17 rooms; 2,048 sample points on signs showed through walls or floors before, none now, and none in clear sight was lost.
+
 ### Nothing crosses a door's sign (Matt, 26 Dec 2026; persistent test copy only, graphics only)
 Matt, with a picture of his Station's DEFENCE PLATFORM sign crossed by dark slanted lines: "There's lines in front of the signs at stations and colonies". `src/persist/2111_signclear.js`; test `tools/tests/persist_signclear.js`.
 - **The lines** are the props under the railed gallery of a concourse (`iwRoomTop`, `682_interior.js`), one every 2.5 m along the wall, doorway or not.
