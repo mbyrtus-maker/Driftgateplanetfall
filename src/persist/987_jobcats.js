@@ -2,28 +2,35 @@
 // Matt asked first for the Fight tab to become Bounties (with culls), Escorts, Raids, Guard and Brood, then (same day): "Actually split
 // it into two buttons, first button defaults to the ship type you have, Mine/Haul/Fight. Then you can filter or sort those jobs. The new
 // categories now become filters under fight. We'll look at other jobs filters next or create them where you see them."
-// So the board has two rows. The first is the job type (Haul, Mine, Fight, Scout, Depot, Corvette), opened on your hull's type
+// So the board has two rows. The first is the job type (Haul, Mine, Fight, Scout, Scavenge, Corvette), opened on your hull's type
 // (a corvette opens on Corvette). The second filters the chosen type (the Sort stays above the list); a filter shows only when it
 // has jobs. Neither row has an All button (Matt): nothing picked is all, and clicking the picked type or filter again turns it off.
 //   Fight     Bounties (bounties and culls, Wanted posters, the Dread Pirate, assassinations), Escorts (supply, refit-parts and maker
 //             convoys: the old separate Escort tab is folded in), Raids (convoy raids and plunder, strikes, interdiction, sabotage,
 //             capital hunts, outpost claims, air support for an attacker), Guard (Defend contracts, counter-attacks, guarding a miner,
-//             breaking a gate lock, air support for a defender, pod rescues), Brood (every fight job against the Brood)
+//             breaking a gate lock, air support for a defender, pod rescues, defending a power's depot), Brood (every fight job against the Brood)
 //   Haul      Freight (freight, makers' freight, contracts), Deliveries (freeport requests, Riftstone), Front line (blockade runs,
 //             front-line resupply), Planets (colony, rig and gas jobs)
-//   Mine      Ore contracts, Maker quotas, Salvage
+//   Mine      Ore contracts, Maker quotas
 //   Scout     Beacons, Recon, Surveys
-//   Depot     Convoys, Pickets, Sweeps, Recoveries (wrecks to recover)
+//   Scavenge  In space, On planets: every wreck you know of (2108_scavenge.js)
 //   Corvette  Combat, Frontier, Intel, Black market, Field (the contract's kind)
+// Depot missions (394_depotwork.js) had a Depot type of their own; (Matt, 26 Dec 2026: "Shouldn't depot missions be categorized into
+// the main missions?") each now sits with the work it is: Convoy in under Fight / Escorts, Defend under Fight / Guard (Brood when the
+// Brood are coming), Sweep under Fight / Raids, Picket under Fight / Guard, Recover the wreck under Scavenge / In space. The row still says which depot to fly to, and they are still taken only there.
 // Anything else lands in Other. Only the board sorts this way: each job keeps its own kind for everything else (the job you fly and its
 // issuer's bounties, Comms jobs, the HUD); the board puts the kinds back once it is drawn.
 // Corvette jobs were only listed while you flew a corvette, so in any other hull the Corvette tab read 0 though every power's
 // station and every freeport posts two or three. They are now listed in any hull too, marked "Needs a corvette", and taken in one.
 const JOB_SUB={fight:[['bounty','Bounties'],['escort','Escorts'],['raid','Raids'],['guard','Guard'],['brood','Brood']],
-  haul:[['freight','Freight'],['deliver','Deliveries'],['front','Front line'],['planet','Planets']],mine:[['contract','Ore contracts'],['quota','Maker quotas'],['salvage','Salvage']],
-  scout:[['beacon','Beacons'],['recon','Recon'],['survey','Surveys']],depot:[['convoy','Convoys'],['picket','Pickets'],['sweep','Sweeps'],['salvage','Recoveries']],
+  haul:[['freight','Freight'],['deliver','Deliveries'],['front','Front line'],['planet','Planets']],mine:[['contract','Ore contracts'],['quota','Maker quotas']],
+  scout:[['beacon','Beacons'],['recon','Recon'],['survey','Surveys']],
+  scav:[['space','In space'],['land','On planets']],
   corv:[['combat','Combat'],['frontier','Frontier'],['intel','Intel'],['black','Black market'],['field','Field']]};
-const JB_TYPES=['haul','mine','fight','scout','depot','corv'];
+// a depot mission's kind: its type and filter on the board
+const JB_DPM={def:['fight','guard'],swp:['fight','raid'],conv:['fight','escort'],pick:['fight','guard'],wreck:['scav','space']};
+function jcDpm(j){if(j.ty!=='depot'&&j._ty0!=='depot')return null;const m=dpmAll().find(x=>'dpm:'+x.id===String(j.id));if(!m)return null;
+  return m.k==='def'&&m.who==='brood'?['fight','brood']:JB_DPM[m.k]||null}
 let JB_CAT=false,jobSub='all',JC_ALL=[];
 // a fight job's filter
 function jobCat(j){const t=String(j.title||'').replace(/<[^>]+>/g,'');if(/\bBrood\b/i.test(t))return'brood';
@@ -44,16 +51,16 @@ function jobCat(j){const t=String(j.title||'').replace(/<[^>]+>/g,'');if(/\bBroo
   }catch(e){}
   return j._ty0==='cvesc'?'escort':'raid'}
 // any row's filter within its type (null: Other)
-function jobSubOf(j){const ty=j.ty,pre=jobPre(j.id),t=String(j.title||'').replace(/<[^>]+>/g,'');
+function jobSubOf(j){const dm=jcDpm(j);if(dm)return dm[1];const ty=j.ty,pre=jobPre(j.id),t=String(j.title||'').replace(/<[^>]+>/g,'');
   if(ty==='fight')return jobCat(j);
   if(ty==='haul')return['fr','mf','k'].includes(pre)?'freight':['r','rs'].includes(pre)?'deliver':['b','s'].includes(pre)?'front':['pjx','gj'].includes(pre)?'planet':null;
-  if(ty==='mine')return pre==='k'?'contract':pre==='oq'?'quota':pre==='pjx'?'salvage':null;
+  if(ty==='mine')return pre==='k'?'contract':pre==='oq'?'quota':null;
+  if(ty==='scav')return j._scv||'land';
   if(ty==='scout'){if(pre==='bm'||/^Beacon/i.test(t))return'beacon';if(/^Recon/i.test(t)||(pre==='pjx'&&/recon/i.test(t)))return'recon';if(pre==='gj'||pre==='pjx'||/Prospect|Survey/i.test(t))return'survey';return null}
-  if(ty==='depot')return/^Convoy/i.test(t)?'convoy':/^Picket/i.test(t)?'picket':/^Sweep/i.test(t)?'sweep':/^Recover/i.test(t)?'salvage':null;
   if(ty==='corv')return/Combat/.test(t)?'combat':/Frontier/.test(t)?'frontier':/Intel/.test(t)?'intel':/Black-market/.test(t)?'black':/Field|Compact/.test(t)?'field':null;
   return null}
-// the board's types: the old Escort tab folded into Fight, "Depot missions" shortened to Depot
-function jcTypes(T){const o={};for(const k in T){if(k==='cvesc')continue;o[k]=k==='depot'?'Depot':T[k]}return o}
+// the board's types: the old Escort and Depot missions tabs are folded into the others
+function jcTypes(T){const o={};for(const k of['haul','mine','fight','scout','scav',...Object.keys(T)]){if(k==='cvesc'||k==='depot'||!T[k])continue;o[k]=T[k]}return o}
 // ---- corvette jobs on the board in any hull: listed, marked, not taken
 JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||S.training||!c||c.kind!=='station'||!P||P.cls==='corvette'||!Array.isArray(out))return out;
   const gold=!((pxOf(P).cnt||{}).cvgold);
@@ -61,10 +68,9 @@ JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.
     out.push({id:J.id,by:J.f,sid:sid||P.sector,ty:'corv',title:`${gold?'★ ':''}${esc(J.title)} · ${J.steps.length} tasks`,sub:esc(J.steps.map(s=>cvJobName(s.k)).join(', '))+' · '+esc(mods),hops,where:hops?`${hops} jump${hops>1?'s':''}`:'here',payN:tot,
       pay:`${fmt(tot)} cr${gold?' · ★ story bonus':''}`,gold,need:'Needs a corvette: fly one here (Hangar or shipyard) to take it',btn:null,
       detail:()=>cvJobDetail(J,P,false)})}}catch(e){console.error(e)}return out},'987_jobcats');
-// the rows get their board type and filter; rows outside the chosen filter are left off (outermost layer: every file's rows are in)
-JOBS_H.on(null,o=>function(){const out=o.apply(this,arguments);if(!JB_CAT||!Array.isArray(out))return out;
-  for(const j of out){if(j.ty==='cvesc'&&!j._ty0){j._ty0='cvesc';j.ty='fight'}j._sub=j.pin?null:jobSubOf(j)}
-  JC_ALL=out.slice();if(jobSub==='all'||jobFilter==='all')return out;return out.filter(j=>j.ty!==jobFilter||(j._sub||'other')===jobSub)},'987_jobcats');
+// a row that sits under another type on the board: refit-parts escorts under Fight, depot missions with their work, fallen wrecks under Scavenge
+function jcMove(j){if(j.ty==='cvesc')return'fight';if(j.ty==='depot'){const d=jcDpm(j);return d?d[0]:'fight'}if(j.ty==='mine'&&jobPre(j.id)==='pjx')return'scav';return null}
+// (the layer that gives the rows their type and filter is in 2108_scavenge.js: it must be the outermost)
 // the two rows, counted on every job (a job several powers offer counts once, as on the board)
 function jcBar(){const rows=JC_ALL.filter(j=>!(String(j.id).startsWith('bmr:')||j.bm)),seen=new Set(),U=[];for(const j of rows){const k=jbKey(j)||j.id;if(seen.has(k))continue;seen.add(k);U.push(j)}
   const n=f=>U.filter(f).length,btn=(act,k,lab,on,c)=>`<button class="cov${on?' on':''}" type="button" data-act="${act}" data-arg="${k}" aria-pressed="${on}">${lab} ${c}</button>`;
