@@ -1,6 +1,6 @@
 # usage: python3 tools/tests/jobcats.py   (DG_OUT=<folder> keeps screenshots; DG_GAME=<file> tests another build)
 # Tests the persistent test copy, test/index.html (src/persist/987_jobcats.js; build with tools/build.py --persist).
-# The Jobs board's two rows (Matt, 11 Dec 2026): the job type (All, Haul, Mine, Fight, Scout, Depot, Corvette), opened on your hull's
+# The Jobs board's two rows (Matt, 11 Dec 2026): the job type (All, Haul, Mine, Fight, Scout, Scavenge, Corvette), opened on your hull's
 # type, and filters within it (Fight: Bounties, Escorts, Raids, Guard, Brood; the other types their own). After 40 minutes of galaxy
 # at a freeport: the type row (no separate Escort tab), an interceptor opens on Fight, each filter's rows are of that filter, a new
 # type starts on its All, rows keep their own kind after drawing (the job you fly, Comms jobs), a corvette opens on Corvette,
@@ -38,7 +38,7 @@ async def main():
     await pg.wait_for_timeout(500)
     tabs=await ev(TABS);print('types',tabs)
     keys=[t.split('=')[0] for t in tabs]
-    chk('the type row: Haul, Mine, Fight, Scout, Depot, Corvette, no All',keys==['haul','mine','fight','scout','depot','corv'],keys)
+    chk('the type row: Haul, Mine, Fight, Scout, Scavenge, Corvette, no All',keys==['haul','mine','fight','scout','scav','corv'],keys)
     chk('the Corvette type counts its jobs in an interceptor',not tabs[-1].endswith(' 0'),tabs[-1])
     chk('an interceptor opens on Fight',await ev("jobFilter")=='fight',await ev("jobFilter"))
     subs=await ev(SUBS);print('fight filters',subs)
@@ -49,7 +49,7 @@ async def main():
       ids=await ev(ROWS)
       m=json.loads(await ev("(()=>{JB_CAT=true;jobSub='all';const L=jobsList(dockCtx(),S.player,[],true,true);JB_CAT=false;const m={};for(const j of L){m[j.id]=[j.ty,j._sub||'other'];if(j._ty0){j.ty=j._ty0;delete j._ty0}}return JSON.stringify(m)})()"))
       return ids,m
-    for ty in ['fight','haul','mine','scout','depot','corv']:
+    for ty in ['fight','haul','mine','scout','scav','corv']:
       await ev(f"(()=>{{if(jobFilter!=='{ty}')dockClick('jfil','{ty}');return 1}})()");await pg.wait_for_timeout(200)
       chk(f'{ty}: a new type starts with no filter',await ev("jobSub")=='all')
       sk=[t.split('=')[0] for t in await ev(SUBS)]
@@ -79,7 +79,7 @@ async def main():
     th=await ev("(()=>{dockTab='trade';renderDock();const h=Math.round(document.querySelector('#dock>.console').getBoundingClientRect().height);const c=document.getElementById('dock').classList.contains('jbfull');dockTab='jobs';renderDock();return h+' '+c})()")
     chk('another tab is not held at full height',th.endswith('false'),th)
     chk('rows keep their own kind after drawing',await ev("(JOBS_LAST||[]).filter(j=>j._ty0).length")==0)
-    chk('the game kinds are unchanged outside the board',await ev("Object.keys(JOB_TY).join(',')")=='haul,mine,fight,scout,depot,corv,cvesc',await ev("Object.keys(JOB_TY).join(',')"))
+    chk('the game kinds are unchanged outside the board',await ev("Object.keys(JOB_TY).join(',')")=='haul,mine,fight,scout,depot,corv,cvesc,scav',await ev("Object.keys(JOB_TY).join(',')"))
     # a bounty selected from the board is recorded as a fight job
     r=await ev("(()=>{const L=jobsList(dockCtx(),S.player,[],true,true);const j=L.find(x=>String(x.id).startsWith('ce:'));if(!j)return'none';dockClick('jfil','all');renderDock();const r=JOBS_LAST.find(x=>x.id===j.id);return r?r.ty:'gone'})()")
     chk('an escort row is still a fight job in JOBS_LAST',r in ('fight','none'),r)

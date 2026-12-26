@@ -3422,6 +3422,7 @@ The user's answers to the proposal above: "1 should have their own category call
   - Interior: neither.
   - Pay ×1.5 / ×1.25 / ×1. On the galaxy map a Front depot's square is ringed red and a Border depot's amber. A system's side panel says which it is and lists its open depot missions.
 - **Depot missions** (`S.dpm`), a Jobs category of their own ("Depot missions"):
+  *Superseded (26 Dec 2026, persistent copy): they sit under Fight and Scavenge; see "Depot missions sit in the main job types, wrecks under Scavenge".*
   - **Where they show:** a Front or Border depot posts up to three at once. They are listed on every Jobs board within 6 jumps, saying "Fly to <depot> to take this mission" with Set course, and taken only while docked at that depot.
   - **Who:** one at a time per pilot; pilots sworn to the power, or contractors at Neutral or better.
   - **Pay:** from the power's treasury, with +2 standing each payment.
@@ -11756,3 +11757,14 @@ Matt, with pictures of his Station's concourse sign over a wall and screen in an
 - **Also** the names over other pilots' heads, which showed through walls within 30 m.
 - **Not covered:** furniture, pillars and ships in the same room still don't hide a sign. Graphics only, your own screen; no storyline step.
 - **Checked:** 153 spots in 17 rooms; 2,048 sample points on signs showed through walls or floors before, none now, and none in clear sight was lost.
+
+### Depot missions sit in the main job types, wrecks under Scavenge (Matt, 26 Dec 2026; persistent test copy only)
+Matt: "Shouldn't depot missions be categorized into the main missions?", then "We have a Scavenge ship now correct? Why not just create a new category called Scavenge, for Wrecks on land and in space?" `src/persist/987_jobcats.js` and `2108_scavenge.js`; tests `tools/tests/persist_jobstabs.py` (a guest on the galaxy server) and `jobcats.py`.
+- **The Depot type is gone.** Under Fight: Convoy in (Escorts), Defend (Guard, or Brood when the Brood are the attackers), Sweep (Raids), Picket (Guard). Recover the wreck is under Scavenge. Pay, who may take them and flying to the depot to take one are unchanged; the row still says which depot.
+- **Scavenge**, a type between Scout and Corvette, with two filters. A Salvage ship opens the board on it.
+  - **In space:** the depots' recovery missions, every wreck drifting where you have intel (the ones your galaxy map marks with an amber ✕), and ancient wrecks you have found.
+  - **On planets:** the Freeport Compact's Wreck salvage jobs (they were under Mine) and the wrecks you have found on a planet or in a gas giant.
+- **A wreck with no job posted** shows its tonnes, rough worth and time left, with Set course: no contract and no fee, what you recover is yours. Each row says when your hull can't work it: a Salvage ship or Salvage Bay in space, a miner on planets.
+- **Not shown:** wrecks you have no intel on, outlaws' lairs, and ruins (they aren't wrecks).
+- **Also fixed:** survey jobs showed under every Scout filter, because they were added after the board's filters ran.
+- **No storyline step:** Act III already has "Strip a wreck to nothing with a Salvage ship".
