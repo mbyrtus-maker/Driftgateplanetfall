@@ -11727,3 +11727,9 @@ Matt: "This list should sort as highest grade listed first. And remove the extra
 - **Order:** the grade, highest first, whatever the kind of part and even if your Rating can't fit it yet (its button stays locked and says the Rating it needs). In a grade: what you can fit, then the kind fitted now, then the cheapest.
 - **Each row:** name, "Grade 5 · 1 in stock", then its bonuses in green and red. The maker, series and revision line is gone.
 - **Bonuses** are against the part fitted now when it is the same kind; for an empty slot or another kind of part they are the part's own, with "replaces your laser" when it swaps the kind.
+
+### Convoy raids say whether a Bulk Freighter is in them (Matt, 26 Dec 2026; persistent test copy only)
+Matt: "Convoy raids need to express whether a bulk freighter is involved or not". `src/persist/2099_raidbulk.js`; test `tools/tests/persist_raidbulk.js` (a guest on the galaxy server).
+- **Every convoy raid's title ends** in "Bulk Freighter" (amber) or "no Bulk Freighter", so the Jobs board, the selected job on the HUD, Comms (jobs here) and the Rusty Tankard's rumours all say it. The board's row starts with the hull class, and the details name the ship and, for a Bulk Freighter, its defences and that it can be boarded.
+- **Also** each convoy in a sworn pilot's Missions list, and the map's "Your jobs here".
+- Display only: which convoys fly in a Bulk Freighter is unchanged (a power's ore runs of over 120 t home from a depot). No storyline step: nothing new for a pilot to do.
