@@ -1,4 +1,4 @@
-# One company, one colour and one symbol on every screen (2102_onecolour.js, 1316_copal.js; Matt, 26 Dec 2026: "Why do you still
+# One company, one colour and one symbol on every screen (2108_onecolour.js, 1316_copal.js; Matt, 26 Dec 2026: "Why do you still
 # render my company color as crimson... do not default to the crimson anywhere in the code" / "And symbol"). Two guests on the real
 # galaxy server: Clie sets a company up (Cobalt, symbol 4, a Halcyon hull, no declared faction), Clue has no company. The server
 # then makes the company's crew ship, Station and an unowned "you" effect fire, jump and explode, and both screens are read.

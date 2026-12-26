@@ -18,7 +18,7 @@
 //     (their marker on the map and radar) is the company's too. Graphics only; the server's own page is left as it was.
 const VYD={on:1,c:null};
 // the colour of the company holding the system in view, or null
-// (26 Dec 2026) OCX (2102_onecolour.js) names another system or owner while something of theirs is drawn; the server asks for the
+// (26 Dec 2026) OCX (2108_onecolour.js) names another system or owner while something of theirs is drawn; the server asks for the
 // system it is working on. A holder with no colour of its own is plain gold, never the viewer's colour.
 function vydHold(){try{if(!VYD.on||!(NET.cl||NET.host)||!S||!S.player)return null;if(OCX.k)return cmcCol(cmcKey(OCX.k))||CO_DEF;const sid=OCX.sid||(NET.cl&&S.player.docked?S.player.sector:(W&&W.sid));if(!sid)return null;
   const R=S.stations&&S.stations[sid],C=!(R&&R.owner==='player')&&coOf(sid),k=R&&R.owner==='player'?R.pid:C&&C.owner==='player'?C.pid:null;

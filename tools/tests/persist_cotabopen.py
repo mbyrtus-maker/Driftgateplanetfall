@@ -34,7 +34,7 @@ async def body(K):
   await shot('#dock','1_setup_before_treasury.png')
   # Save and open the treasury, clicked as a pilot does
   await G("(()=>{const n=$('coNm');n.value='Clie Haulage';n.dispatchEvent(new Event('input'));return 1})()")
-  # nothing is picked for you (2102_onecolour.js): a colour and a symbol first
+  # nothing is picked for you (2108_onecolour.js): a colour and a symbol first
   await K.C.click('#dBody [data-arg="hue:222"]');await K.wait(600);await K.C.click('#dBody [data-arg="logo:4"]');await K.wait(600)
   await K.C.click('#dBody button[data-co="cosave"]');await K.wait(7000)
   s=await GJ(ST)
