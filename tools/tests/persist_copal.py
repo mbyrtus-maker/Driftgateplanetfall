@@ -34,7 +34,7 @@ async def body(K):
       el=await K.C.query_selector('#company');await el.screenshot(path=os.path.join(OUT,'colour_tiles.png'),timeout=60000)
     except Exception as e:print('  (no screenshot)',e)
   # pick Cobalt and save: the treasury opens and the colour is Cobalt on the server
-  await G("(()=>{coClick('cof','hue:222');coClick('cosave');return 1})()");await K.wait(4000)
+  await G("(()=>{coClick('cof','logo:0');coClick('cof','hue:222');coClick('cosave');return 1})()");await K.wait(4000)
   h=await HJ("(()=>{const N=brSlot(S.pilots.clipid1),B=S.brands[N];return JSON.stringify({col:B.col,tile:(cpOf(B.col)||{}).n,err:''})})()")
   e=await G("coErr")
   chk('picking Cobalt saves Cobalt on the server',h['tile']=='Cobalt',{'host':h,'msg':e})
@@ -48,8 +48,8 @@ async def body(K):
   await Hh("(()=>{delete S.brands[97];return 1})()")
   # a declared faction whose old colour was moved may pick once more, then it is fixed again
   r=await HJ("""(()=>{const P=S.pilots.clipid1,N=brSlot(P),B=S.brands[N],d0=P.decl;B.col='#47e154';delete B.cpRe;cpMigrate();P.decl=d0||{name:'Test Freehold'};const a=x=>coArg({name:'Clie Works',logo:0,design:1,hue:x,fees:feeOfDef()});let r1,r2;
-    runAs('clipid1',()=>{r1=coSave(S.player,a(298));r2=coSave(S.player,a(222))});const out={r1,r2,tile:(cpOf(B.col)||{}).n,re:!!B.cpRe};P.decl=d0;return JSON.stringify(out)})()""")
-  chk('after declaring: one re-pick (Magenta), then fixed',r['r1'].startswith('✓') and r['tile']=='Magenta' and not r['re'] and 'fixed' in r['r2'],r)
+    runAs('clipid1',()=>{r1=coSave(S.player,a(140));r2=coSave(S.player,a(222))});const out={r1,r2,tile:(cpOf(B.col)||{}).n,re:!!B.cpRe};P.decl=d0;return JSON.stringify(out)})()""")
+  chk('after declaring: one re-pick (Forest), then fixed',r['r1'].startswith('✓') and r['tile']=='Forest' and not r['re'] and 'fixed' in r['r2'],r)
   # a company that flew Rose (now gone) moves to a free tile with a re-pick
   r=await HJ("(()=>{const P=S.pilots.clipid1,N=brSlot(P),B=S.brands[N];B.col='#e147a8';delete B.cpRe;cpMigrate();return JSON.stringify({tile:(cpOf(B.col)||{}).n,re:!!B.cpRe})})()")
   chk('a company on the old Rose moves to a free tile, with a re-pick',r['tile'] is not None and r['re'],r)

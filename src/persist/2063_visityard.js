@@ -12,19 +12,21 @@
 //     Wherever no hulls are sold (those, a power's depot without a hull line, a base of your own without one, a dock that is
 //     knocked out) the view says why, names the nearest yards that do sell them, and what this pilot can take there now.
 //  2. Colour. The 'player' side (any pilot's base) was drawn in PLAYER_COL, the viewer's own company colour, which for a pilot
-//     with no company is the first tile, Crimson: the dock's title, the Station's square in Contacts and on the radar, its name in
+//     with no company was then the first tile, Crimson (since 26 Dec 2026 plain gold, 1316_copal.js): the dock's title, the Station's square in Contacts and on the radar, its name in
 //     flight, its shield. On a guest's screen 'player' now reads as the colour of the company that holds the system you are in
 //     (its Station or Depot, or the colony on the planet), and your own colour where none does. A company member's own colour
 //     (their marker on the map and radar) is the company's too. Graphics only; the server's own page is left as it was.
 const VYD={on:1,c:null};
 // the colour of the company holding the system in view, or null
-function vydHold(){try{if(!VYD.on||!NET.cl||!S||!S.player)return null;const sid=S.player.docked?S.player.sector:(W&&W.sid);if(!sid)return null;
+// (26 Dec 2026) OCX (2102_onecolour.js) names another system or owner while something of theirs is drawn; the server asks for the
+// system it is working on. A holder with no colour of its own is plain gold, never the viewer's colour.
+function vydHold(){try{if(!VYD.on||!(NET.cl||NET.host)||!S||!S.player)return null;if(OCX.k)return cmcCol(cmcKey(OCX.k))||CO_DEF;const sid=OCX.sid||(NET.cl&&S.player.docked?S.player.sector:(W&&W.sid));if(!sid)return null;
   const R=S.stations&&S.stations[sid],C=!(R&&R.owner==='player')&&coOf(sid),k=R&&R.owner==='player'?R.pid:C&&C.owner==='player'?C.pid:null;
-  return k?cmcCol(cmcKey(k)):null}catch(e){return null}}
+  return k?cmcCol(cmcKey(k))||CO_DEF:null}catch(e){return null}}
 {const o=sideCol;sideCol=function(s){if(s==='player'){const c=vydHold();if(c)return c}return o.apply(this,arguments)}}
 {const o=coMine;coMine=function(){try{const c=NET.cl&&cmcCol(cmcKey(pkeyOf(S.player)));if(c)return c}catch(e){}return o.apply(this,arguments)}}
 // meshes built for the 'player' side hold the colour they were built in: drop them when it changes (a jump, a new holder)
-{const o=coSync;coSync=function(){const r=o.apply(this,arguments);try{if(NET.cl){const c=vydHold()||PLAYER_COL;if(c!==VYD.c){const first=VYD.c===null;VYD.c=c;if(!first)for(const k of Object.keys(MESH))if(k.includes('player'))delete MESH[k]}}}catch(e){}return r}}
+{const o=coSync;coSync=function(){const r=o.apply(this,arguments);try{if(NET.cl){const c=vydHold()||PLAYER_COL;if(c!==VYD.c){VYD.c=c;for(const k of Object.keys(MESH))if(k.includes('player'))delete MESH[k]}}}catch(e){}return r}}
 // ---- a Station's shipyard sells to visitors
 function vydYard(R){return!!(R&&R.owner==='player'&&R.hull>0&&isPSta(R)&&hasB(R,'yard')&&!bdDark(R.sid))}
 {const o=dockCtx;dockCtx=function(){const c=o.apply(this,arguments);try{if(c&&c.drGuest&&!c.hulls&&vydYard(S.stations[S.player.sector])){c.hulls=true;c.visitYard=true}}catch(e){}return c}}

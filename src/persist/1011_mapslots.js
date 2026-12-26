@@ -41,10 +41,10 @@ function mkDrawMap(){
     if(d.kind==='core'){c.fillStyle=col;c.beginPath();c.arc(x,y,6,0,TAU);c.fill()}
     if(d.kind==='deep'){c.fillStyle='#6ff2cf';c.font=mkFont(10,700);c.textAlign='center';c.fillText('Au',x,y+4)}
     if(d.kind==='hive'){c.fillStyle=hexA(FACTIONS.brood.col,.7);for(let i=0;i<7;i++){const a=i/7*TAU+t*.3;c.beginPath();c.arc(x+Math.cos(a)*7,y+Math.sin(a)*7,3,0,TAU);c.fill()}}
-    {const Rs=S.stations[d.id];if(Rs&&!d.home&&Rs.kind==='depot')n.ic.depot={col:sideCol(Rs.owner),fl:(S.dpf||{})[d.id]||0};
+    {const Rs=S.stations[d.id];if(Rs&&!d.home&&Rs.kind==='depot')n.ic.depot={col:ocSys(d.id,Rs.owner),fl:(S.dpf||{})[d.id]||0};
       if(!Rs&&d.home&&d.kind==='frontier'){c.strokeStyle='#ff5d4f';c.lineWidth=2;c.beginPath();c.moveTo(x-6,y-6);c.lineTo(x+6,y+6);c.moveTo(x+6,y-6);c.lineTo(x-6,y+6);c.stroke()}}
     mkBrood(c,n,t,tag);
-    const oid=OUT_BY_SECTOR[d.id];if(oid){const o=S.outposts[oid];c.fillStyle=col;c.font='800 13px "Big Shoulders Display",sans-serif';c.textAlign='center';c.fillText(o.type==='forge'?'F':'Y',x,y+5);if(o.owner==='player')ring(x,y,r+6,PLAYER_COL,1.5)}
+    const oid=OUT_BY_SECTOR[d.id];if(oid){const o=S.outposts[oid];c.fillStyle=col;c.font='800 13px "Big Shoulders Display",sans-serif';c.textAlign='center';c.fillText(o.type==='forge'?'F':'Y',x,y+5);if(o.owner==='player')ring(x,y,r+6,coCol(o.pid||o.opid||'me'),1.5)}
     if(!covered(d.id)){c.fillStyle='rgba(7,11,22,.55)';c.beginPath();c.arc(x,y,r+3,0,TAU);c.fill()}else ring(x,y,r+21,'rgba(122,217,167,.25)',1,[2,4]);
     {const fs=(S.frigates||[]).filter(q=>q.sector===d.id&&(capFriendly(q)||covered(d.id)||capTracked(q,P.sworn)));n.cap=mkCapList(d.id,fs);
       if(S.yards&&Object.keys(S.yards).some(k=>S.yards[k].sector===d.id&&k!=='brood'))tag(d.id,'YARD','#ece4cf');

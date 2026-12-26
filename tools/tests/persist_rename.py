@@ -17,7 +17,7 @@ async def body(K):
   # both guests set up a company with a treasury (as persist_comembers.py does)
   for pid,nm in (('clipid1','Clie Haulage'),('clipid2','Clue Freight')):
     r=await HJ(f"""(()=>{{const P=S.pilots.{pid};runAs('{pid}',()=>devLedger(()=>{{P.credits+=300000}}));
-      let m='';for(const h of [200,230,260,290,320,170,140,110,80,50,20,350]){{m=runAs('{pid}',()=>coSave(S.player,'name={nm.replace(' ','%20')};logo=0;design=1;hue='+h));if(coFunded(P))break}}return JSON.stringify({{m,f:coFunded(P)}})}})()""")
+      let m='';for(const h of [200,222,298,230,260,290,320,170,140,110,80,50,20,350]){{m=runAs('{pid}',()=>coSave(S.player,'name={nm.replace(' ','%20')};logo=0;design=1;hue='+h));if(coFunded(P))break}}return JSON.stringify({{m,f:coFunded(P)}})}})()""")
     K.check(f'{nm} is set up',r['f'],r)
   await settle(6000)
   g=await K.G(OPEN+";$('coBody').innerText")

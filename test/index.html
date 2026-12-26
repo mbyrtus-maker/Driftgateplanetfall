@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'90f5b0dc01',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'dbf89cc073',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -43690,10 +43690,10 @@ function mkDrawMap(){
     if(d.kind==='core'){c.fillStyle=col;c.beginPath();c.arc(x,y,6,0,TAU);c.fill()}
     if(d.kind==='deep'){c.fillStyle='#6ff2cf';c.font=mkFont(10,700);c.textAlign='center';c.fillText('Au',x,y+4)}
     if(d.kind==='hive'){c.fillStyle=hexA(FACTIONS.brood.col,.7);for(let i=0;i<7;i++){const a=i/7*TAU+t*.3;c.beginPath();c.arc(x+Math.cos(a)*7,y+Math.sin(a)*7,3,0,TAU);c.fill()}}
-    {const Rs=S.stations[d.id];if(Rs&&!d.home&&Rs.kind==='depot')n.ic.depot={col:sideCol(Rs.owner),fl:(S.dpf||{})[d.id]||0};
+    {const Rs=S.stations[d.id];if(Rs&&!d.home&&Rs.kind==='depot')n.ic.depot={col:ocSys(d.id,Rs.owner),fl:(S.dpf||{})[d.id]||0};
       if(!Rs&&d.home&&d.kind==='frontier'){c.strokeStyle='#ff5d4f';c.lineWidth=2;c.beginPath();c.moveTo(x-6,y-6);c.lineTo(x+6,y+6);c.moveTo(x+6,y-6);c.lineTo(x-6,y+6);c.stroke()}}
     mkBrood(c,n,t,tag);
-    const oid=OUT_BY_SECTOR[d.id];if(oid){const o=S.outposts[oid];c.fillStyle=col;c.font='800 13px "Big Shoulders Display",sans-serif';c.textAlign='center';c.fillText(o.type==='forge'?'F':'Y',x,y+5);if(o.owner==='player')ring(x,y,r+6,PLAYER_COL,1.5)}
+    const oid=OUT_BY_SECTOR[d.id];if(oid){const o=S.outposts[oid];c.fillStyle=col;c.font='800 13px "Big Shoulders Display",sans-serif';c.textAlign='center';c.fillText(o.type==='forge'?'F':'Y',x,y+5);if(o.owner==='player')ring(x,y,r+6,coCol(o.pid||o.opid||'me'),1.5)}
     if(!covered(d.id)){c.fillStyle='rgba(7,11,22,.55)';c.beginPath();c.arc(x,y,r+3,0,TAU);c.fill()}else ring(x,y,r+21,'rgba(122,217,167,.25)',1,[2,4]);
     {const fs=(S.frigates||[]).filter(q=>q.sector===d.id&&(capFriendly(q)||covered(d.id)||capTracked(q,P.sworn)));n.cap=mkCapList(d.id,fs);
       if(S.yards&&Object.keys(S.yards).some(k=>S.yards[k].sector===d.id&&k!=='brood'))tag(d.id,'YARD','#ece4cf');
@@ -47604,16 +47604,17 @@ function cpOf(col){if(!col)return null;const c=String(col).toLowerCase();return 
 function cpOfHue(h){h=Math.round(+h);return CPAL.find(t=>t.h===h)||null}
 // which company holds a tile (its brand slot), other than the slot N given
 function cpHolder(t,N){const B=S&&S.brands||{},c=cpCol(t);for(const k in B)if(String(k)!==String(N)&&B[k]&&String(B[k].col||'').toLowerCase()===c)return B[k].name||'another company';return null}
-function cpFree(N){return CPAL.find(t=>!cpHolder(t,N))||CPAL[0]}
+// a free tile for a company whose colour must be set for it (an old save's colour, a company made without the form): never the first
+// on the list by default, Crimson, unless it is the only one left (Matt, 26 Dec 2026: "do not default to the crimson anywhere")
+function cpFree(N){const L=[...CPAL.slice(1),CPAL[0]];return L.find(t=>!cpHolder(t,N))||L[0]}
 CO_PAL.splice(0,CO_PAL.length,...CPAL.map(t=>({n:t.n,c:cpCol(t)})));
-{const o=coHueCol;coHueCol=function(h){const t=cpOfHue(h);return t?cpCol(t):o.apply(this,arguments)}}
-{const o=coHueClash;coHueClash=function(h){if(cpOfHue(h))return null;return o.apply(this,arguments)||'another faction'}}
-// a colour with no brand colour yet (CO_DEF, the Compact-like gold) reads as the first tile
-{const o=coCol;coCol=function(key){const c=o.apply(this,arguments);return c===CO_DEF&&!cpOf(c)?cpCol(CPAL[0]):c}}
+{const o=coHueCol;coHueCol=function(h){if(+h<0)return CO_DEF;const t=cpOfHue(h);return t?cpCol(t):o.apply(this,arguments)}}
+{const o=coHueClash;coHueClash=function(h){if(+h<0||cpOfHue(h))return null;return o.apply(this,arguments)||'another faction'}}
+// (Matt, 26 Dec 2026) a pilot or company with no colour chosen stays the plain gold (CO_DEF): it used to read as the first tile, Crimson
 // a new company takes the first free tile
 {const o=coDefault;coDefault=function(P){const had=!!(P&&P.co),r=o.apply(this,arguments);try{if(!had&&P&&!NET.cl){const N=brSlot(P,true);if(N!=null&&!cpOf(S.brands[N].col))S.brands[N].col=cpCol(cpFree(N))}}catch(e){console.error(e)}return r}}
-// the form starts on the company's tile (or the first free one)
-{const o=coFormOf;coFormOf=function(P){if(coForm)return coForm;const F=o.apply(this,arguments);try{const N=brSlot(P),B=N!=null&&S.brands?S.brands[N]:null,t=cpOf(B&&B.col)||cpFree(N);F.hue=t.h}catch(e){console.error(e)}return F}}
+// the form starts on the company's tile; a new company starts with none picked (hue -1) and can't be saved until one is
+{const o=coFormOf;coFormOf=function(P){if(coForm)return coForm;const F=o.apply(this,arguments);try{const N=brSlot(P),B=N!=null&&S.brands?S.brands[N]:null,t=cpOf(B&&B.col);F.hue=t?t.h:-1}catch(e){console.error(e)}return F}}
 // saving: only a tile, only one no other company holds; a colour moved off the old set may be picked again once after declaring
 {const o=coSave;coSave=function(P,arg){try{const m=/(?:^|;)hue=(-?\d+)/.exec(String(arg||'')),t=m&&cpOfHue(m[1]);if(!t)return'Pick one of the colour tiles.';
   const N=brSlot(P,true),B=N!=null&&S.brands[N];if(!B)return o.apply(this,arguments);const who=cpHolder(t,N);if(who)return`${who} already flies ${t.n}. Pick another colour.`;
@@ -58466,8 +58467,8 @@ function owcKey(P){try{if(!P||facFounder(P))return null;const me=pkeyOf(P),m=typ
 {const o=fhCol;fhCol=function(){try{if(!(typeof FHP!=='undefined'&&FHP.c)&&S&&S.player){const k=owcKey(S.player);if(k)return coCol(k)}}catch(e){}return o.apply(this,arguments)}}
 // the cached Freehold meshes were painted in the old colour: drop them when it changes (a company picked, joined or left)
 const OWC={c:null};
-setInterval(()=>{try{if(!S||!S.player||typeof MESH==='undefined')return;const c=fhCol();if(c===OWC.c)return;const first=OWC.c===null;OWC.c=c;
-  if(!first)for(const k of Object.keys(MESH))if(k.includes('freehold')&&!k.includes('fhc:'))delete MESH[k]}catch(e){}},1500);
+setInterval(()=>{try{if(!S||!S.player||typeof MESH==='undefined')return;const c=fhCol();if(c===OWC.c)return;OWC.c=c;
+  for(const k of Object.keys(MESH))if(k.includes('freehold')&&!k.includes('fhc:'))delete MESH[k]}catch(e){}},1500);
 
 // ============================================================ an Officer running the company sees their own credits, not the owner's (21 Dec 2026)
 // Found testing Smaggler and GMan together on a copy of the server's galaxy. GMan, an Officer of Smaggler's Harbingers, opens the
@@ -61522,19 +61523,21 @@ HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!W||!S||!hfOn
 //     Wherever no hulls are sold (those, a power's depot without a hull line, a base of your own without one, a dock that is
 //     knocked out) the view says why, names the nearest yards that do sell them, and what this pilot can take there now.
 //  2. Colour. The 'player' side (any pilot's base) was drawn in PLAYER_COL, the viewer's own company colour, which for a pilot
-//     with no company is the first tile, Crimson: the dock's title, the Station's square in Contacts and on the radar, its name in
+//     with no company was then the first tile, Crimson (since 26 Dec 2026 plain gold, 1316_copal.js): the dock's title, the Station's square in Contacts and on the radar, its name in
 //     flight, its shield. On a guest's screen 'player' now reads as the colour of the company that holds the system you are in
 //     (its Station or Depot, or the colony on the planet), and your own colour where none does. A company member's own colour
 //     (their marker on the map and radar) is the company's too. Graphics only; the server's own page is left as it was.
 const VYD={on:1,c:null};
 // the colour of the company holding the system in view, or null
-function vydHold(){try{if(!VYD.on||!NET.cl||!S||!S.player)return null;const sid=S.player.docked?S.player.sector:(W&&W.sid);if(!sid)return null;
+// (26 Dec 2026) OCX (2102_onecolour.js) names another system or owner while something of theirs is drawn; the server asks for the
+// system it is working on. A holder with no colour of its own is plain gold, never the viewer's colour.
+function vydHold(){try{if(!VYD.on||!(NET.cl||NET.host)||!S||!S.player)return null;if(OCX.k)return cmcCol(cmcKey(OCX.k))||CO_DEF;const sid=OCX.sid||(NET.cl&&S.player.docked?S.player.sector:(W&&W.sid));if(!sid)return null;
   const R=S.stations&&S.stations[sid],C=!(R&&R.owner==='player')&&coOf(sid),k=R&&R.owner==='player'?R.pid:C&&C.owner==='player'?C.pid:null;
-  return k?cmcCol(cmcKey(k)):null}catch(e){return null}}
+  return k?cmcCol(cmcKey(k))||CO_DEF:null}catch(e){return null}}
 {const o=sideCol;sideCol=function(s){if(s==='player'){const c=vydHold();if(c)return c}return o.apply(this,arguments)}}
 {const o=coMine;coMine=function(){try{const c=NET.cl&&cmcCol(cmcKey(pkeyOf(S.player)));if(c)return c}catch(e){}return o.apply(this,arguments)}}
 // meshes built for the 'player' side hold the colour they were built in: drop them when it changes (a jump, a new holder)
-{const o=coSync;coSync=function(){const r=o.apply(this,arguments);try{if(NET.cl){const c=vydHold()||PLAYER_COL;if(c!==VYD.c){const first=VYD.c===null;VYD.c=c;if(!first)for(const k of Object.keys(MESH))if(k.includes('player'))delete MESH[k]}}}catch(e){}return r}}
+{const o=coSync;coSync=function(){const r=o.apply(this,arguments);try{if(NET.cl){const c=vydHold()||PLAYER_COL;if(c!==VYD.c){VYD.c=c;for(const k of Object.keys(MESH))if(k.includes('player'))delete MESH[k]}}}catch(e){}return r}}
 // ---- a Station's shipyard sells to visitors
 function vydYard(R){return!!(R&&R.owner==='player'&&R.hull>0&&isPSta(R)&&hasB(R,'yard')&&!bdDark(R.sid))}
 {const o=dockCtx;dockCtx=function(){const c=o.apply(this,arguments);try{if(c&&c.drGuest&&!c.hulls&&vydYard(S.stations[S.player.sector])){c.hulls=true;c.visitYard=true}}catch(e){}return c}}
@@ -62513,6 +62516,78 @@ JOBS_H.on(null,o=>function(){const out=o.apply(this,arguments);try{if(!Array.isA
 // the map's "Your jobs here"
 {const o=mapSectorNow;mapSectorNow=function(sid){const h=o.apply(this,arguments);try{if(typeof h!=='string'||!h.includes('convoy raid'))return h;const f=S.player.sworn,L=(S.traders||[]).filter(t=>t.kind==='haul'&&t.sector===sid&&hostile(f,t.side)&&t.side!=='pirate'&&covered(sid));let i=0;
   return h.replace(/convoy raid/g,m=>{const t=L[i++];return t?`${m} (${rbkIs(t)?'Bulk Freighter':'no Bulk Freighter'})`:m})}catch(e){console.error(e)}return h}}
+
+// ============================================================ One company, one colour, on every screen (Matt, 26 Dec 2026; persistent galaxy only)
+// Matt: "Why do you still render my company color as crimson. Please change all references to company colors to what was selected
+// at the time of company creation and do not default to the crimson anywhere in the code."
+// His save holds Cobalt; what stayed Crimson was painted by the server. The server works out the colour of every round, laser,
+// missile, jump flash and explosion and sends it with the effect, and for a company's ships and bases (side 'player') it used its
+// own pilot's company colour. That pilot has no company, and "no colour" read as the first tile, Crimson. So a company's crews,
+// capitals and stations fired Crimson and jumped in Crimson flashes on every screen, their owner's too.
+//  1. No default: a pilot or company with no colour chosen is plain gold (CO_DEF), and the company form starts with no tile picked
+//     (1316_copal.js).
+//  2. The server colours each effect by its owner: the ship's or base's company (cmcKey: a declared faction's founder, else the
+//     company owned or joined), else the company holding the system.
+//  3. Every ship a pilot owns is sent with its owner's key, whatever its hull, so its marker is the company's colour too.
+//  4. The map's depot squares and side panel, a system's scope and a colony's buildings take the colour of the company that owns
+//     them, not of the one whose system you are in; pilots in the online lists and on the map take their company's.
+//  5. The company symbol follows the same rule (bottom of this file).
+// Looks only: nothing here touches the ledger, who is hostile to whom or any other rule.
+const OCX={sid:null,k:null,n:0};
+// run f with the 'player' side read as the company at system sid, or as the pilot key k's
+function ocIn(sid,k,f){const s0=OCX.sid,k0=OCX.k;OCX.sid=sid;OCX.k=k;try{return f()}finally{OCX.sid=s0;OCX.k=k0}}
+function ocSys(sid,own){return own==='player'?ocIn(sid,null,()=>sideCol('player')):sideCol(own)}
+// a key with no colour of its own (a company member's) takes its company's or faction's
+{const o=coCol;coCol=function(key){if(!(S&&S.brandOf&&S.brandOf[key]!=null)){const k=cmcKey(key);if(k&&k!==key){const c=cmcCol(k);if(c)return c}}return o.apply(this,arguments)}}
+// ---- the server's effects
+// the colour of whoever owns a ship, a station (its entity or its record), or null
+function ocEnt(e){try{if(!e)return null;if(e.type==='ship')return cmcCol(cmcOwnKey(e));const R=e.rec||e;return R.owner==='player'&&R.pid?cmcCol(cmcKey(R.pid)):null}catch(x){return null}}
+// is this a colour that only stands for "some company" (or an unaligned pilot)? A power's, the Brood's and a weapon's own are kept
+function ocPlain(c,side){return c===PLAYER_COL||c===CO_DEF||c===fhCol()||c===sideCol('player')||((side==='neutral'||side==='player')&&c===NEUTRAL.col)}
+function ocShot(b,src){try{if(!b||!b.col||b.side&&b.side!=='player'&&b.side!=='neutral'||!ocPlain(b.col,b.side||(src&&src.side)))return;const c=ocEnt(src);if(c){b.col=c;OCX.n++}}catch(x){}}
+{const o=netTick;netTick=function(){try{if(NET.host&&S&&S.player)for(const sid in WORLDS){const w=WORLDS[sid];if(!w||!w.shots)continue;
+    if(w.shots.some(b=>!b._oc)||w.beams.some(b=>!b._oc)||w.missiles.some(b=>!b._oc))inW(w,()=>{for(const L of[w.shots,w.beams,w.missiles])for(const b of L)if(!b._oc){b._oc=1;ocShot(b,b.src)}})}}catch(x){console.error(x)}
+  return o.apply(this,arguments)}}
+// a corvette's guns send their own events as they fire
+{const o=cvgnTagShot;cvgnTagShot=function(e,i,k,b){if(NET.host)ocShot(b,e);return o.apply(this,arguments)}}
+{const o=cvgnTagBeam;cvgnTagBeam=function(e,i,k,b){if(NET.host)ocShot(b,e);return o.apply(this,arguments)}}
+// jump flashes and explosions: the owner's colour when the thing itself is given, else the colour of whoever holds the system
+function ocFx(p,col){try{if(!NET.host||!W||!ocPlain(col,p&&p.side))return col;const c=ocEnt(p);if(c)return c;return col===PLAYER_COL?sideCol('player'):col}catch(x){return col}}
+{const o=fxWarp;fxWarp=function(p,col){return o.call(this,p,ocFx(p,col))}}
+{const o=fxBoom;fxBoom=function(p,r,col){return o.call(this,p,r,ocFx(p,col))}}
+// ---- every owned ship says whose it is (1349_shipcol.js sent it only for Freehold hulls)
+{const o=shipRow;shipRow=function(e,full){const r=o.apply(this,arguments);try{if(full&&NET.host&&e&&!e.isPlayer&&!r[25]&&e.side!=='pirate'&&e.side!=='brood'&&e.indId==null){const k=scOwnerOf(e);if(k&&k!=='me'&&xPilotOfKey(k))r[25]=k}}catch(x){}return r}}
+// ---- things drawn for another system, or another owner
+{const o=mpHtml;mpHtml=function(sid){return ocIn(sid,null,()=>o.apply(this,arguments))}}
+{const o=sxDraw;sxDraw=function(cv,sid){return ocIn(sid,null,()=>o.apply(this,arguments))}}
+function ocCol(c,f){return c&&c.owner==='player'&&c.pid?ocIn(null,c.pid,f):f()}
+{const o=coBuild;coBuild=function(c){return ocCol(c,()=>o.apply(this,arguments))}}
+{const o=skyPlan;skyPlan=function(c){return ocCol(c,()=>o.apply(this,arguments))}}
+{const o=coPadMesh;coPadMesh=function(c){return ocCol(c,()=>o.apply(this,arguments))}}
+{const o=lbMesh;lbMesh=function(c){return ocCol(c,()=>o.apply(this,arguments))}}
+// pilots in the online list and on the map: their company's colour, when they have one (sideCol reads 'fc:<side>:<colour>')
+function ocRoster(f){const sw=[];try{if(NET.on&&S)for(const r of MP.roster||[]){const c=cmcCol(cmcKey(r[0]));if(c){sw.push([r,r[2]]);r[2]='fc:'+r[2]+':'+c}}}catch(x){}
+  try{return f()}finally{for(const[r,s]of sw)r[2]=s}}
+{const o=netHud;netHud=function(){return ocRoster(()=>o.apply(this,arguments))}}
+{const o=drawMap;drawMap=function(){return ocRoster(()=>o.apply(this,arguments))}}
+{const o=renderMapSide;renderMapSide=function(){return ocIn(mapSel,null,()=>ocRoster(()=>o.apply(this,arguments)))}}
+// ---- the symbol (Matt, 26 Dec 2026: "And symbol"): the one its owner picked, never the first on the list, a crown, in its place.
+// A base whose company has picked none (or isn't known yet) shows a blank board in its colour.
+function ocLogo(pid){try{const ok=P=>{const i=P&&P.co&&P.co.logo;return Number.isInteger(i)&&CO_LOGO[i]?i:null};
+  const i=ok(xPilotOfKey(pid));return i!=null?i:ok(xPilotOfKey(cmcKey(pid)))}catch(e){return null}}
+bmLogoOf=function(R){const i=ocLogo(R&&R.pid||'me');return i==null?-1:i};
+{const o=bmLogoRects;bmLogoRects=function(i){return CO_LOGO[i]?o.apply(this,arguments):[]}}
+drLogoScreen=function(c,w,h,R,SF){const mine=R.owner==='player',k=R.pid||'me',col=mine?coCol(k):sideCol(R.owner);let nm=R.name,li=null;
+  c.fillStyle='#0a0d16';c.fillRect(0,0,w,h);c.strokeStyle=col;c.lineWidth=4;c.strokeRect(4,4,w-8,h-8);
+  if(mine)try{li=ocLogo(k);const q=S.brandOf&&S.brandOf[k]!=null?k:cmcKey(k),N=S.brandOf&&S.brandOf[q],B=N!=null&&S.brands&&S.brands[N];if(B&&B.name)nm=B.name}catch(e){}
+  if(li!=null)try{c.save();c.translate(h/2+10,h/2);c.scale(h*.36,h*.36);c.fillStyle=col;c.fill(new Path2D(CO_LOGO[li].d));c.restore()}catch(e){}
+  c.textAlign='left';c.fillStyle='#ece4cf';c.font=`700 34px ${SF}`;c.fillText(String(nm).toUpperCase().slice(0,18),h+30,h/2-6);c.font=`500 20px ${SF}`;c.fillStyle='#9fb4cf';c.fillText(`${R.pst?'Station · level '+staLvl(R):'Depot · level '+depLvl(R)} · ${DEF[R.sid].name}`,h+30,h/2+26)};
+// a company made without the form has no symbol until one is picked, and the form starts with none picked: Save asks for one
+{const o=coDefault;coDefault=function(P){const had=!!(P&&P.co),r=o.apply(this,arguments);if(!had&&P&&P.co)P.co.logo=null;return r}}
+{const o=coFormOf;coFormOf=function(P){const had=!!coForm,F=o.apply(this,arguments);if(!had&&F&&!(P&&P.co&&CO_LOGO[P.co.logo]&&coFunded(P)))F.logo=-1;return F}}
+// the form's preview: a blank board until then
+{const o=coPrevOne;coPrevOne=function(cv,F){OCX.nl=!CO_LOGO[F.logo];try{return o.apply(this,arguments)}finally{OCX.nl=0}}}
+{const o=bmLogoMesh;bmLogoMesh=function(i,col){return o.call(this,OCX.nl?-1:i,col)}}
 
 //@src 17_main.js
 // ============================================================ main loop
