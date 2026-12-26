@@ -11747,3 +11747,16 @@ Matt: "Why do you still render my company color as crimson. Please change all re
 - **No default colour or symbol:** a pilot with no company is plain gold. The company form starts with no colour and no symbol picked, and Save asks for both. A company the game has to give a colour (an old save's) gets Crimson only when every other tile is taken. A base whose company has no symbol shows a blank board, never the crown.
 - **Also in the owner's colour now:** crews and capitals in a power's hull (markers), the map's depot squares and side panel, a system's scope, a colony's buildings when another company holds the system, and pilots' names in the online lists and on the map.
 - Looks only: no rule, store or owner is touched. No storyline step: nothing new for a pilot to do.
+
+### Gunboats wear their company's colour (Matt, 26 Dec 2026; persistent test copy only)
+Matt: "I dont' think the gunboats are adopting the company colors either." True: a gunboat draws from meshes of its own
+(`1976_gbform.js`), painted only in its builder's colours, so none of the company paint reached it, on any screen.
+- **Now** a gunboat whose pilot flies for a company (or declared faction) keeps its line's plating and wears the company's colour where
+  its line's colour was: bands, panels, lit windows and drives. All six, closed and open, on every screen, your own included; also docked,
+  in either pilot's hangar, stored, berthed on a capital, and in the yard's picture of the one you fly (`gbCol`, `gbMine`, `gbPaint`).
+  The Thistle's flesh stays flesh. The Jackdaw's taken pieces keep their first owners' faded plating.
+- **Unchanged:** a pilot with no company, the makers' CEOs, and the ones for sale at a power's yard. The closed Huckster is still
+  a Medium Hauler to other pilots, in the company's colour as that pilot's other ships are.
+- A gunboat's lasers reach other screens in the company's colour (`1979_gbguns.js`), and on them a company pilot's drive burns in it
+  too, for every hull, unless the pilot has picked a trail colour (`2108_onecolour.js`).
+- **Test:** `tools/tests/persist_gbcolour.py` (two pilots on the real server).

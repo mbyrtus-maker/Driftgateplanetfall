@@ -37,7 +37,9 @@ function ocFx(p,col){try{if(!NET.host||!W||!ocPlain(col,p&&p.side))return col;co
 {const o=fxWarp;fxWarp=function(p,col){return o.call(this,p,ocFx(p,col))}}
 {const o=fxBoom;fxBoom=function(p,r,col){return o.call(this,p,r,ocFx(p,col))}}
 // ---- every owned ship says whose it is (1349_shipcol.js sent it only for Freehold hulls)
-{const o=shipRow;shipRow=function(e,full){const r=o.apply(this,arguments);try{if(full&&NET.host&&e&&!e.isPlayer&&!r[25]&&e.side!=='pirate'&&e.side!=='brood'&&e.indId==null){const k=scOwnerOf(e);if(k&&k!=='me'&&xPilotOfKey(k))r[25]=k}}catch(x){}return r}}
+{const o=shipRow;shipRow=function(e,full){const r=o.apply(this,arguments);try{if(full&&NET.host&&e&&!e.isPlayer&&!r[25]&&e.side!=='pirate'&&e.side!=='brood'&&e.indId==null){const k=scOwnerOf(e);if(k&&k!=='me'&&xPilotOfKey(k))r[25]=k}
+  // a pilot who picked no trail colour burns in their company's on other screens, as on their own
+  if(full&&NET.host&&e&&e.rp&&!r[24]){const c=ocEnt(e);if(c)r[24]=c}}catch(x){}return r}}
 // ---- things drawn for another system, or another owner
 {const o=mpHtml;mpHtml=function(sid){return ocIn(sid,null,()=>o.apply(this,arguments))}}
 {const o=sxDraw;sxDraw=function(cv,sid){return ocIn(sid,null,()=>o.apply(this,arguments))}}
