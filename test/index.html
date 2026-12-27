@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'a24fb07246',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'23bdcc7cfb',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -42796,6 +42796,45 @@ function bxSipK(F,t){const P=BXC.sip,u=((t+(F.ph||0)*5.3)%P.per+P.per)%P.per;if(
 // the helmet comes off to drink; the suit is still chosen as if it were on
 {const o=wpHelm;wpHelm=function(L){if(L&&L.hOff&&!_bxSu&&!BXC.off)return false;return o.apply(this,arguments)}}
 {const o=suWho;suWho=function(L){_bxSu++;try{return o.apply(this,arguments)}finally{_bxSu--}}}
+
+//@src persist/986_basejobs.js
+// ==== Warrants, bounties, Haul and Scout jobs on your own base's board (Matt, 26 Dec 2026: "how come I don't see any warrants
+// currently issued?", "0 Haul and 0 Scout??? Really?"; persistent test copy only)
+// Most jobs are listed only at the stations of whoever posts them, or at a freeport, so a player's own Depot or Station, which posts
+// nothing, showed almost none (as with corvette jobs, 2093_basecvj.js). A player's base now also lists what the nearest freeport and
+// the nearest station of each power that would hire you list (bcjPosts, 2093). Same rows, same ids, same take actions and pay.
+// Jobs with goods to load, or to hand over, at the posting station (freight, a maker's freight, a station's own contract) name that
+// station and set a course there: nothing is loaded at your base.
+// Loaded before 987_jobcats.js, so its types, filters and counts cover these rows; the whole board is asked again as the other
+// station (not just the layers inside this one), so jobs from later files (surveys, 1121) come too.
+const BSJ={any:['olw','bty','r','b','bm','lpj','gj','svj'],at:['fr','mf','k'],busy:false};
+function bsjRows(c,P){const out=[],seen=new Set(),home=P.sector,cat=JB_CAT;BSJ.busy=true;JB_CAT=false;
+  const ask=(R,pre)=>jobsList({kind:'station',name:R.name,owner:R.owner,market:null,wallet:R.owner,storage:c.storage,contracts:true},P,[P.cargo],false,false)
+    .filter(j=>pre.includes(jobPre(j.id))&&!seen.has(j.id)&&(j.ty==='haul'||j.ty==='scout'||j.ty==='fight'));
+  try{const L=bcjPosts(P);if(L.length)L.unshift(L.pop());   // the freeport (last in bcjPosts) first: it lists the most
+    for(const sid of L){const R=S.stations[sid];
+      // work done elsewhere: read from here, so distances and "last seen" are from your base
+      for(const j of ask(R,BSJ.any)){seen.add(j.id);out.push(j)}
+      // work that starts or ends at that station
+      let rows=[];try{P.sector=sid;rows=ask(R,BSJ.at)}finally{P.sector=home}
+      const h=HOP[home]&&HOP[home][sid]||0;
+      for(const j of rows){const pre=jobPre(j.id);if(pre==='mf'&&!(j.btn&&j.btn[0]==='mftake'||j.need))continue;
+        // the same contract is already listed as a freeport request or a blockade run
+        if(pre==='k'&&(seen.has('r'+String(j.id).slice(1))||seen.has('b'+String(j.id).slice(1))))continue;seen.add(j.id);
+        const at=pre==='k'?'deliver at':'load it at',d=j.detail,note=`<p class="note" style="margin:0 0 6px">${pre==='k'?'Hand the goods in':'Dock, take the job and load the goods'} at ${esc(R.name)}, ${h} jump${h===1?'':'s'} away.</p>`;
+        out.push(Object.assign(j,{sub:`${at} ${esc(R.name)} · ${j.sub}`,ok:false,hops:h,where:`${h} jump${h===1?'':'s'}`,btn:['croute',sid,'Set course'],btn2:null,detail:()=>note+(d?d():'')}))}}
+  }finally{P.sector=home;JB_CAT=cat;BSJ.busy=false}
+  return out}
+// nobody sells tips at your own base
+function bsjNoTip(j){const d=j.detail;if(!d)return;j.detail=()=>String(d()).replace(/<button[^>]*data-act="olwtip"[^>]*>[\s\S]*?<\/button>/,'')
+  .replace(/(A tip on where they hole up costs [\d,]+ cr) here\./,"$1 at a freeport or a power's station.")}
+JOBS_H.on(null,o=>function(c,P){const out=o.apply(this,arguments);
+  try{if(BSJ.busy||!c||c.kind!=='station'||c.owner!=='player'||!P||P.docked!=='station'||S.unb||S.training||!Array.isArray(out))return out;
+    const have=new Set(out.map(j=>j.id));for(const j of bsjRows(c,P)){if(have.has(j.id))continue;
+      // a survey you hold is added by its own file, after this one
+      if(jobPre(j.id)==='svj'&&!(j.btn&&j.btn[0]==='svjtake'))continue;out.push(j)}
+    for(const j of out)if(jobPre(j.id)==='olw')bsjNoTip(j)}catch(e){console.error(e)}
+  return out},'986_basejobs');
 
 // ==== The Jobs board: a job type, then filters within it; corvette jobs seen from any hull (Matt, 11 Dec 2026; persistent test copy only)
 // Matt asked first for the Fight tab to become Bounties (with culls), Escorts, Raids, Guard and Brood, then (same day): "Actually split
@@ -62670,6 +62709,56 @@ JOBS_H.on(null,o=>function(){const out=o.apply(this,arguments);if(!JB_CAT||!Arra
   for(const j of out){const m=j.pin||j._ty0?null:jcMove(j);if(m){j._ty0=j.ty;j.ty=m}j._sub=j.pin?null:jobSubOf(j)}
   JC_ALL=out.slice();if(jobSub==='all'||jobFilter==='all')return out;return out.filter(j=>j.ty!==jobFilter||(j._sub||'other')===jobSub)},'2108_scavenge');
 {const o=jbBoard;jbBoard=function(){const h=o.apply(this,arguments);return jobFilter==='scav'&&!JB_BM?h.replace(/No jobs of this kind right now\.(?: Try All\.)?/,'No wrecks you know of right now. Wrecks show here where you have intel; find more on planets with a Scout.'):h}}
+
+//@src persist/2111_signclear.js
+// ==== Nothing crosses a door's sign (Matt, 26 Dec 2026; the persistent test copy only, graphics only)
+// Matt's screenshot of a Station's concourse: "There's lines in front of the signs at stations and colonies". The dark slanted
+// lines are the props under the railed gallery (682_interior.js, iwRoomTop), one every 2.5 m along the wall, doorway or not.
+// The same check found the rest of what hung or stood in front of a door's sign:
+//  - a gallery whose own deck covered the sign over a tall door (a colony's trading floor), and a ceiling duct doing the same
+//    (a freeport's shipyard overlook, a Depot's tavern), a cable tray's hanging cables (command centres), a ceiling beam's cap;
+//  - the slanted props under the hangar's walkways (iwHangarShell), over the bay doors;
+//  - a colony street's lampposts, standing in front of a sign wider than its door.
+// The rule: a doorway's sign counts as part of the doorway. Ducts, trays and galleries already leave out a wall whose doorway
+// reaches up to them, so they are shown each doorway up to the top of its sign; any other short piece of a room's head or of
+// the hangar's shell that would cross a sign is left out; and a lamppost or flag slides along the wall past the sign's end.
+// Nothing here changes a door, a sign or where you can walk. IW_SGC.off=1 puts it all back (for a before-and-after).
+const IW_SGC={off:0,pad:.4,deep:2,tall:{lamppost:1,flag:1}};
+// the signs of a plan's doors, as iwBuild letters them: the wall's axis (hz), the span along it, bottom and top, the wall's
+// plane (f) and which way the sign faces (o)
+function iwDoorSigns(P){if(P._sgc)return P._sgc;const out=[];for(const D of P.doors||[]){if(!D.A||!D.B)continue;const hz=D.ax==='n'||D.ax==='s',by=D.top+.62,aLow=D.ax==='s'||D.ax==='e';
+    for(const R of[D.A,D.B]){let lab=R===D.A?D.la:D.lb;if(!lab||by+.4>R.y+R.h&&!R.sky)continue;if(D.lock)lab+=' · PRIVATE';
+      const lo=(hz?R.x0:R.z0)+.15,hi=(hz?R.x1:R.z1)-.15,w=Math.min(Math.max(2.6,Math.min(D.w+.4,5),Math.min(6.4,String(lab).length*.26+.5)),hi-lo),c=Math.max(lo+w/2,Math.min(hi-w/2,D.c));
+      out.push({R,sd:R===D.A?D.ax:{e:'w',w:'e',s:'n',n:'s'}[D.ax],D,hz,lo:c-w/2,hi:c+w/2,y0:by-.32,y1:by+.32,f:hz?D.z:D.x,o:(R===D.A)===aLow?-1:1})}}
+  return P._sgc=out}
+// does a box [x0,x1,y0,y1,z0,z1] stand in front of a sign?
+function iwSignHit(S,b){const p=IW_SGC.pad;return S.find(s=>{const a0=s.hz?b[0]:b[4],a1=s.hz?b[1]:b[5],q0=((s.hz?b[4]:b[0])-s.f)*s.o,q1=((s.hz?b[5]:b[1])-s.f)*s.o;return a1>s.lo-p&&a0<s.hi+p&&b[3]>s.y0&&b[2]<s.y1&&Math.max(q0,q1)>0&&Math.min(q0,q1)<IW_SGC.deep})}
+// run fn with the mesh builder g leaving out every short box that would cross a sign (long ones follow the doorway rule)
+const _sgv={x:0,y:0,z:0};
+function iwSignGuard(g,S,fn){if(IW_SGC.off||!S.length||!g||Object.prototype.hasOwnProperty.call(g,'box'))return fn();const o=g.box;
+  g.box=function(w,h,d){const T=this.T;if(T&&Math.max(w,h,d)<3){let X=0,Y=0,Z=0;for(const[a,b,c]of[[w/2,0,0],[0,h/2,0],[0,0,d/2]]){qRot(T.q,a*T.sx,b*T.sy,c*T.sz,_sgv);X+=Math.abs(_sgv.x);Y+=Math.abs(_sgv.y);Z+=Math.abs(_sgv.z)}
+      if(iwSignHit(S,[T.px-X,T.px+X,T.py-Y,T.py+Y,T.pz-Z,T.pz+Z]))return this}
+    return o.apply(this,arguments)};
+  try{return fn()}finally{delete g.box}}
+{const o=iwRoomTop;iwRoomTop=function(R,K){const P=IW_CURP,S=P&&!IW_SGC.off?iwDoorSigns(P).filter(s=>s.R===R):[];if(!S.length)return o.apply(this,arguments);
+  // each doorway up to the top of its sign; one that ends under a gallery's deck (4.39 m) leaves the gallery up
+  const g0=R.gaps,top=s=>s.y1+.08<=R.y+4.38&&R.h>=7?Math.min(s.y1+.08,R.y+4.1):s.y1+.08;R.gaps={};
+  for(const sd in g0)R.gaps[sd]=g0[sd].map(q=>{const s=S.find(s=>s.sd===sd&&Math.abs((q[0]+q[1])/2-s.D.c)<.01&&q[3]===s.D.top);if(!s)return q;const r=q.slice();r[3]=Math.max(q[3],top(s));return r});
+  try{return iwSignGuard(K.g,S,()=>o.apply(this,arguments))}finally{R.gaps=g0}}}
+{const o=iwHangarShell;iwHangarShell=function(g){const P=IW_CURP,a=arguments;return P?iwSignGuard(g,iwDoorSigns(P),()=>o.apply(this,a)):o.apply(this,a)}}
+// the other pilots' bays (2033_hangarbays.js) draw their own shells
+{const o=hbDraw;hbDraw=function(g,gl,glow,K,P){const a=arguments;return iwSignGuard(g,iwDoorSigns(P),()=>o.apply(this,a))}}
+// lampposts and flags: past the nearer end of the sign (or the far one), where the floor is free; failing that they go
+function iwSignTall(P){if(IW_SGC.off||!P||P._sgt||!P.props)return;P._sgt=1;const S=iwDoorSigns(P);if(!S.length)return;
+  const bx=(p,x,z)=>[x-.12,x+.12,p.y,p.y+(p.a.h||5),z-.12,z+.12];
+  for(const p of P.props.slice()){if(!IW_SGC.tall[p.k])continue;const s=iwSignHit(S,bx(p,p.x,p.z));if(!s)continue;const own=new Set(p.sl||[]),D=iwDoorBoxes(P),a=s.hz?p.x:p.z,e=IW_SGC.pad+.2,c=[];
+    for(let k=0;k<8;k++)c.push(s.lo-e-k*.6,s.hi+e+k*.6);c.sort((u,v)=>Math.abs(u-a)-Math.abs(v-a));
+    const free=(x,z)=>{const b=[x-.25,x+.25,z-.25,z+.25];return !iwSignHit(S,bx(p,x,z))&&P.rl.some(R=>Math.abs((R.y||0)-p.y)<.3&&b[0]>R.x0&&b[1]<R.x1&&b[2]>R.z0&&b[3]<R.z1)&&!D.some(d=>Math.abs(d[4]-p.y)<1&&iwOvl(b,d))
+      &&!P.sol.some(q=>!own.has(q)&&Math.abs((q[4]||0)-p.y)<.6&&iwOvl(b,[q[0]-q[2],q[0]+q[2],q[1]-q[3],q[1]+q[3]],.3))&&!(P.st||[]).some(t=>Math.abs((t.y||0)-p.y)<1&&(iwOvl(b,[t.x,t.x,t.z,t.z],1.1)||iwOvl(b,[t.a[0],t.a[0],t.a[1],t.a[1]],.8)))};
+    const v=c.find(v=>s.hz?free(v,p.z):free(p.x,v));
+    if(v===undefined){P.props=P.props.filter(q=>q!==p);P.sol=P.sol.filter(q=>!own.has(q));continue}
+    const dx=s.hz?v-p.x:0,dz=s.hz?0:v-p.z;p.x+=dx;p.z+=dz;for(const q of own){q[0]+=dx;q[1]+=dz}}}
+{const o=iwBuild;iwBuild=function(P){if(P){P._sgc=null;try{iwDoorClear(P);iwSignTall(P)}catch(e){lrErr(e)}}return o.apply(this,arguments)}}
 
 //@src 17_main.js
 // ============================================================ main loop
