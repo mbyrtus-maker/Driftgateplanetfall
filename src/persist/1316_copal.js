@@ -17,16 +17,17 @@ function cpOf(col){if(!col)return null;const c=String(col).toLowerCase();return 
 function cpOfHue(h){h=Math.round(+h);return CPAL.find(t=>t.h===h)||null}
 // which company holds a tile (its brand slot), other than the slot N given
 function cpHolder(t,N){const B=S&&S.brands||{},c=cpCol(t);for(const k in B)if(String(k)!==String(N)&&B[k]&&String(B[k].col||'').toLowerCase()===c)return B[k].name||'another company';return null}
-function cpFree(N){return CPAL.find(t=>!cpHolder(t,N))||CPAL[0]}
+// a free tile for a company whose colour must be set for it (an old save's colour, a company made without the form): never the first
+// on the list by default, Crimson, unless it is the only one left (Matt, 26 Dec 2026: "do not default to the crimson anywhere")
+function cpFree(N){const L=[...CPAL.slice(1),CPAL[0]];return L.find(t=>!cpHolder(t,N))||L[0]}
 CO_PAL.splice(0,CO_PAL.length,...CPAL.map(t=>({n:t.n,c:cpCol(t)})));
-{const o=coHueCol;coHueCol=function(h){const t=cpOfHue(h);return t?cpCol(t):o.apply(this,arguments)}}
-{const o=coHueClash;coHueClash=function(h){if(cpOfHue(h))return null;return o.apply(this,arguments)||'another faction'}}
-// a colour with no brand colour yet (CO_DEF, the Compact-like gold) reads as the first tile
-{const o=coCol;coCol=function(key){const c=o.apply(this,arguments);return c===CO_DEF&&!cpOf(c)?cpCol(CPAL[0]):c}}
+{const o=coHueCol;coHueCol=function(h){if(+h<0)return CO_DEF;const t=cpOfHue(h);return t?cpCol(t):o.apply(this,arguments)}}
+{const o=coHueClash;coHueClash=function(h){if(+h<0||cpOfHue(h))return null;return o.apply(this,arguments)||'another faction'}}
+// (Matt, 26 Dec 2026) a pilot or company with no colour chosen stays the plain gold (CO_DEF): it used to read as the first tile, Crimson
 // a new company takes the first free tile
 {const o=coDefault;coDefault=function(P){const had=!!(P&&P.co),r=o.apply(this,arguments);try{if(!had&&P&&!NET.cl){const N=brSlot(P,true);if(N!=null&&!cpOf(S.brands[N].col))S.brands[N].col=cpCol(cpFree(N))}}catch(e){console.error(e)}return r}}
-// the form starts on the company's tile (or the first free one)
-{const o=coFormOf;coFormOf=function(P){if(coForm)return coForm;const F=o.apply(this,arguments);try{const N=brSlot(P),B=N!=null&&S.brands?S.brands[N]:null,t=cpOf(B&&B.col)||cpFree(N);F.hue=t.h}catch(e){console.error(e)}return F}}
+// the form starts on the company's tile; a new company starts with none picked (hue -1) and can't be saved until one is
+{const o=coFormOf;coFormOf=function(P){if(coForm)return coForm;const F=o.apply(this,arguments);try{const N=brSlot(P),B=N!=null&&S.brands?S.brands[N]:null,t=cpOf(B&&B.col);F.hue=t?t.h:-1}catch(e){console.error(e)}return F}}
 // saving: only a tile, only one no other company holds; a colour moved off the old set may be picked again once after declaring
 {const o=coSave;coSave=function(P,arg){try{const m=/(?:^|;)hue=(-?\d+)/.exec(String(arg||'')),t=m&&cpOfHue(m[1]);if(!t)return'Pick one of the colour tiles.';
   const N=brSlot(P,true),B=N!=null&&S.brands[N];if(!B)return o.apply(this,arguments);const who=cpHolder(t,N);if(who)return`${who} already flies ${t.n}. Pick another colour.`;

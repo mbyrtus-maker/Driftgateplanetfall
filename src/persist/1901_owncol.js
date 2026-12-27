@@ -14,5 +14,5 @@ function owcKey(P){try{if(!P||facFounder(P))return null;const me=pkeyOf(P),m=typ
 {const o=fhCol;fhCol=function(){try{if(!(typeof FHP!=='undefined'&&FHP.c)&&S&&S.player){const k=owcKey(S.player);if(k)return coCol(k)}}catch(e){}return o.apply(this,arguments)}}
 // the cached Freehold meshes were painted in the old colour: drop them when it changes (a company picked, joined or left)
 const OWC={c:null};
-setInterval(()=>{try{if(!S||!S.player||typeof MESH==='undefined')return;const c=fhCol();if(c===OWC.c)return;const first=OWC.c===null;OWC.c=c;
-  if(!first)for(const k of Object.keys(MESH))if(k.includes('freehold')&&!k.includes('fhc:'))delete MESH[k]}catch(e){}},1500);
+setInterval(()=>{try{if(!S||!S.player||typeof MESH==='undefined')return;const c=fhCol();if(c===OWC.c)return;OWC.c=c;
+  for(const k of Object.keys(MESH))if(k.includes('freehold')&&!k.includes('fhc:'))delete MESH[k]}catch(e){}},1500);

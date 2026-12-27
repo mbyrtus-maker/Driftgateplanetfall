@@ -15,11 +15,11 @@ async def body(K):
     const sid=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&canBuildIn(id,'player')&&!OUT_BY_SECTOR[id]).sort((a,b)=>HOP.mw[a]-HOP.mw[b])[0];
     devLedger(()=>{const R=makeStation(sid,'player','depot',stationSite(sid),{});R.pid='clipid2';R.pst=1;R.bld=[];R.name='Clue Station'});S.pilots.clipid1.credits=21094;S.pilots.clipid1.rp=0;return sid})()""")
   mine=await G("(()=>{coSync();return JSON.stringify([PLAYER_COL,sideCol('player')])})()")
-  chk('at a freeport, with no company, nothing changes',json.loads(mine)==['#e14766','#e14766'],mine)
+  chk('at a freeport, with no company, the plain gold, never Crimson',json.loads(mine)==['#f0b24a','#f0b24a'],mine)
   await K.undock();chk('flew to '+sid,await K.goto(sid));await K.wait(3000)
   r=json.loads(await G("""(()=>{const E=W.stationEnt,ct=[...document.querySelectorAll('#contacts button')].find(b=>/Clue Station/.test(b.textContent)),i=ct&&ct.querySelector('i');
     return JSON.stringify({fac:E&&E.fac,side:sideCol('player'),me:PLAYER_COL,sw:i&&getComputedStyle(i).backgroundColor})})()"""))
-  chk("in flight the Station is the owner's colour (radar, name, Contacts), the visitor's own marker is not",r['side']==COB and r['sw']==RGB and r['me']=='#e14766',r)
+  chk("in flight the Station is the owner's colour (radar, name, Contacts), the visitor's own marker is not",r['side']==COB and r['sw']==RGB and r['me']=='#f0b24a',r)
   await shot('visitor_flight.png')
   await K.dock();await G("(()=>{openDock();return 1})()")
   await K.C.evaluate("(()=>{const f=t=>[...document.querySelectorAll('#dTabs button')].find(b=>t.test(b.innerText)).click();f(/^ship/i);f(/^hulls/i)})()");await K.wait(1500)
