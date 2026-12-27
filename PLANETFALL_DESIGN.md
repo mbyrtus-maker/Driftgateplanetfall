@@ -11786,3 +11786,10 @@ Matt, docked at his own Station in a Huckster: "I'm in a gunboat how come I don'
 - **Tips** on an outlaw are still sold only at freeports and the powers' stations, so the button is left off at your base.
 - **Not added:** convoy raids, power convoys' escorts and claims, still on the boards of those who post them.
 - **Checked** on a copy of his save (Corona Deep Station): warrants 0 to 8, Haul 1 to over 30, Scout 0 to about 14. The board takes about 10 ms to draw up, was under 1. No storyline step: Act V already has the warrant.
+
+### Nothing crosses a door's sign (Matt, 26 Dec 2026; persistent test copy only, graphics only)
+Matt, with a picture of his Station's DEFENCE PLATFORM sign crossed by dark slanted lines: "There's lines in front of the signs at stations and colonies". `src/persist/2111_signclear.js`; test `tools/tests/persist_signclear.js`.
+- **The lines** are the props under the railed gallery of a concourse (`iwRoomTop`, `682_interior.js`), one every 2.5 m along the wall, doorway or not.
+- **Found by the same check:** a gallery's deck over the sign of a tall door (a colony's Exchange), a ceiling duct over a sign (the shipyard overlook at a level 5 Station, a freeport and the powers' cores; a Depot's tavern), a cable tray's hanging cables (command centres), the walkway props over the hangar's bay doors, and a colony street's lamppost in front of COLONY HALL.
+- **Now a doorway's sign counts as part of the doorway.** Ducts, trays and galleries already left out a wall whose doorway reached up to them; they now see the doorway up to the top of its sign (so the Exchange has no gallery on the wall of its tall door). Any other short piece that would cross a sign is left out, and a lamppost or flag slides past the sign's end.
+- **The check** runs sight lines from 3, 6 and 10 m to every door sign against the room's real triangles: nothing within 1 m of a sign crosses it at any station, your own bases or a colony from Outpost to Metropolis. Furniture further out (a stall's canopy, a workbench) can still stand between you and a sign from the side.

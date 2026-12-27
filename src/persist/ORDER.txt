@@ -330,3 +330,4 @@
 2102_signwalls.js
 2105_furnlabels.js
 2108_onecolour.js
+2111_signclear.js
