@@ -11756,3 +11756,12 @@ Matt, with pictures of his Station's concourse sign over a wall and screen in an
 - **Also** the names over other pilots' heads, which showed through walls within 30 m.
 - **Not covered:** furniture, pillars and ships in the same room still don't hide a sign. Graphics only, your own screen; no storyline step.
 - **Checked:** 153 spots in 17 rooms; 2,048 sample points on signs showed through walls or floors before, none now, and none in clear sight was lost.
+
+### Warrants, bounties, Haul and Scout jobs on your own base's board (Matt, 26 Dec 2026; persistent test copy only)
+Matt, docked at his own Station in a Huckster: "I'm in a gunboat how come I don't see any warrants currently issued?" and "0 Haul and 0 Scout??? Really?" `src/persist/986_basejobs.js`; test `tools/tests/persist_basejobs.js` (a guest on the galaxy server).
+- **Cause:** not the hull. Warrants, bounties, freeport requests, blockade runs, beacons, limpets, gas and survey jobs and freight are listed only at the stations of whoever posts them, or at freeports. A player's base posts nothing. His galaxy had 8 warrants open; his Station listed none, the same dock as a freeport all 8. Corvette jobs had the same gap (`2093_basecvj.js`).
+- **Now** a player's base also lists those jobs from the nearest freeport and the nearest station of each power that would hire you. Same jobs, same ids, taken and paid as before, distances from your base.
+- **Goods stay where they are:** freight, a maker's freight and a station's own contract name the station to load at or deliver to, and the button sets a course there. Nothing is loaded or handed over at your base.
+- **Tips** on an outlaw are still sold only at freeports and the powers' stations, so the button is left off at your base.
+- **Not added:** convoy raids, power convoys' escorts and claims, still on the boards of those who post them.
+- **Checked** on a copy of his save (Corona Deep Station): warrants 0 to 8, Haul 1 to over 30, Scout 0 to about 14. The board takes about 10 ms to draw up, was under 1. No storyline step: Act V already has the warrant.

@@ -29,6 +29,7 @@
 981_doorclear.js
 982_newdepot.js
 984_barchat.js
+986_basejobs.js
 987_jobcats.js
 990_pfrel.js
 993_redalert.js
