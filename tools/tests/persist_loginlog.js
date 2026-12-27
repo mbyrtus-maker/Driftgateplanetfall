@@ -1,4 +1,4 @@
-// The login report for developers (2108_loginlog.js; PLANETFALL_DESIGN.md, "The login report"), through the real galaxy server: two
+// The login report for developers (2117_loginlog.js; PLANETFALL_DESIGN.md, "The login report"), through the real galaxy server: two
 // guests, one leaves; the report's lengths, who may pull it, the server window's `logins`, and a server restart.
 // usage (from the repo root, after `python3 tools/build.py --persist`; SHOTS=dir saves pictures):
 //   NODE_PATH=<playwright's node_modules> node tools/tests/persist_loginlog.js [CHROME_PATH]
