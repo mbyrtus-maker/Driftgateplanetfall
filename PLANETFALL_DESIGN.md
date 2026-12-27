@@ -11787,6 +11787,15 @@ Matt, docked at his own Station in a Huckster: "I'm in a gunboat how come I don'
 - **Not added:** convoy raids, power convoys' escorts and claims, still on the boards of those who post them.
 - **Checked** on a copy of his save (Corona Deep Station): warrants 0 to 8, Haul 1 to over 30, Scout 0 to about 14. The board takes about 10 ms to draw up, was under 1. No storyline step: Act V already has the warrant.
 
+### The login report (Matt, 27 Dec 2026; persistent test copy only)
+Matt: "I want a developer report on who has logged in and for how long to be pulled when requested." `src/persist/2117_loginlog.js`; test `tools/tests/persist_loginlog.js` (two guests on the galaxy server, and a server restart).
+- **Where:** "Login report" in the Galaxy server section of the developer panel (Ctrl+Alt+D), for developer pilots only (checked on the server), and `logins [days | all]` in the server window (needs `server/server.js` from this change). 24 hours, 7 days (the default), 30 days or all.
+- **What:** each pilot's time online, visits, last seen and first login, then every visit with when it began, when it ended and its length. Times are in the reader's own time zone.
+- **A visit** is the time connected, setting up a pilot and sitting idle included. Back within 5 minutes (a server restart on a new build, a reload, a lost link) goes on with the same visit, and the time away is not counted.
+- **Kept** in `pilots.json` (`rec[pid].vis`, the last 500 a pilot), so visits outlive a galaxy reset. The server looks every 2 s; if it dies without saving, a visit can be up to a minute short.
+- **Before this build** only each pilot's first and latest login were kept, so those visits have no length.
+- A developer tool: no storyline step.
+
 ### Nothing crosses a door's sign (Matt, 26 Dec 2026; persistent test copy only, graphics only)
 Matt, with a picture of his Station's DEFENCE PLATFORM sign crossed by dark slanted lines: "There's lines in front of the signs at stations and colonies". `src/persist/2111_signclear.js`; test `tools/tests/persist_signclear.js`.
 - **The lines** are the props under the railed gallery of a concourse (`iwRoomTop`, `682_interior.js`), one every 2.5 m along the wall, doorway or not.
