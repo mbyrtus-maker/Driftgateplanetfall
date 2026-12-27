@@ -40,7 +40,7 @@ the code into the multiplayer box.
 | `sig`, `mqtt`, `ice` | | Advanced: the game's own matchmaking overrides, passed through unchanged. |
 
 ## Admin commands (the persistent test copy)
-Type in the server window: `who`, `say <message>`, `kick <callsign>`, `ban <callsign>`, `unban <callsign>`,
+Type in the server window: `who`, `logins` (who logged in over the last 7 days, when and for how long; `logins 30` for 30 days, `logins all` for everything), `say <message>`, `kick <callsign>`, `ban <callsign>`, `unban <callsign>`,
 `release <callsign>` (let that pilot join from a new device), `dev <callsign>` (let that pilot use the developer tools, Ctrl+Alt+D; `undev <callsign>` takes it back, `dev` alone lists them), `saves` (the latest hourly saves) and `restore <hourly save>`
 (`saves` and `restore` work on any galaxy). On the test copy the server is the only host: pilots wait while it is down,
 each pilot's device gets a token on first join, and up to 10 pilots can be online. Pilot records are kept in `pilots.json`.
