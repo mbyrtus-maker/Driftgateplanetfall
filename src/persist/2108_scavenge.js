@@ -4,7 +4,8 @@
 // Fight, Scout and Corvette (987_jobcats.js), with two filters:
 //   In space    a depot's Recover the wreck missions, and the wrecks drifting where you have intel (the systems whose amber ✕ your
 //               galaxy map shows), with what is left in them; ancient wrecks you have found. They take a Salvage ship or a Salvage Bay.
-//   On planets  the Freeport Compact's Wreck salvage jobs, and the wrecks you have found on a planet or in a gas giant. They take a miner.
+//   On planets  the Freeport Compact's Wreck salvage jobs, and the wrecks you have found on a planet or in a gas giant. They take a
+//               Salvage ship, a Salvage Bay or a miner.
 // A wreck nobody posted a job for has no contract and no fee: the row says what it is worth and sets the course. Nothing new is told:
 // only wrecks your map or your own finds already show. Ruins aren't wrecks and stay off it. These rows are on the board only (never
 // the guide's next job or the Comms list). A Salvage ship opens the board on Scavenge.
@@ -25,8 +26,8 @@ function scvRows(P){const out=[],note=t=>`<p class="note" style="margin:0 0 6px"
     if(s.job){const j=pjxById(s.job);if(j&&(!j.taken||P.pjx===j.id))continue}
     const on=land?`${pfGas(sid)?'in the clouds of':'on'} ${PLANETS[sid].name}`:`in ${DEF[sid].name}`,pc=s.dig>0?` · ${Math.floor(s.dig*100)}% cut`:'';
     out.push(scvRow(P,{id:'scr:'+s.id,sid,_scv:land?'land':'space',title:`${esc(ruName(s))} ${esc(on)}`,sub:`found, not yet stripped${pc}`,payN:0,pay:'unknown finds',
-      need:land?(mn?'':'Needs a miner with a mining laser.'):sv?'':'Needs a Salvage ship, or a corvette with a Salvage Bay.',
-      detail:()=>note(`${esc(ruName(s))} ${esc(on)}, marked on your HUD there. ${land?'Cut it with a miner\'s mining laser':'Cut it with a salvage laser'}, with room in your hold for what it holds.${s.capHalf?' The Freeport Compact takes half of what comes out.':''}`)+(s.capHalf?note('No contract and no fee.'):free)}))}
+      need:land&&mn?'':sv?'':`Needs a Salvage ship, ${land?'a corvette with a Salvage Bay, or a miner':'or a corvette with a Salvage Bay'}.`,
+      detail:()=>note(`${esc(ruName(s))} ${esc(on)}, marked on your HUD there. ${land?'Cut it with a salvage laser or a miner\'s mining laser':'Cut it with a salvage laser'}, with room in your hold for what it holds.${s.capHalf?' The Freeport Compact takes half of what comes out.':''}`)+(s.capHalf?note('No contract and no fee.'):free)}))}
   return out}
 JOBS_H.on(null,o=>function(c,P){const out=o.apply(this,arguments);try{if(JB_CAT&&!JB_BM&&Array.isArray(out)&&S&&P&&!S.unb&&!S.training&&c)out.push(...scvRows(P))}catch(e){console.error(e)}return out},'2108_scavenge');
 // ---- the board's types and filters (987_jobcats.js). This layer must stay the outermost: rows added after it miss the filters, as

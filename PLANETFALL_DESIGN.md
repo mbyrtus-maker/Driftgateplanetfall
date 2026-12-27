@@ -11313,7 +11313,7 @@ Built 23 Dec 2026, persistent copy only, after Matt's "ok approved all econ ship
 - **Classes, prices, gates, guard drones and point defense:** `src/persist/1997_ecships.js`. Stats are exact at grade 1 whatever the line (no faction trait). Guard drones are the light drone times 1.5 (Salvage ship), 4 (barge) and 5 (freighter). No gate at your own yard, no Legend start in one.
 
 ### Economy ships in the game: salvage
-- **Miners no longer cut wrecks.** A Salvage ship, or a corvette with a Salvage Bay, does (`src/persist/2000_salvage.js`): 4 t a second and four tractor beams (8 t a second, 600 m) for the ship, 2 t a second and two beams for the bay. Nothing in a wreck is lost. Ancient wrecks in space need one too; ruins on planets and wrecks in gas bands stay with miners. Wrecks last 30 minutes (was 5).
+- **Miners no longer cut wrecks.** A Salvage ship, or a corvette with a Salvage Bay, does (`src/persist/2000_salvage.js`): 4 t a second and four tractor beams (8 t a second, 600 m) for the ship, 2 t a second and two beams for the bay. Nothing in a wreck is lost. Ancient wrecks in space need one too; ruins on planets and wrecks in gas bands stay with miners. *(Superseded 27 Dec 2026: wrecks on planets and in gas bands take salvage gear as well; see "Salvage ships work wrecks on planets".)* Wrecks last 30 minutes (was 5).
 - **AI** (`src/persist/2003_salvruns.js`): each power keeps up to two, built from its own warehouse, and sends one to a wreck within 5 jumps once it is 5 minutes old and no pilot is on it. A hired crew in one does the same for your base within 4 jumps, at once.
 - **Price note:** the Salvage Bay costs about what its parts do, as every corvette module does (about 385 cr), not the 3,500 cr first proposed: a fixed price above its recipe could be fabricated and sold at a profit.
 - Test: `tools/tests/persist_salvage.py` (PART 1 to 3).
@@ -11764,7 +11764,13 @@ Matt: "Shouldn't depot missions be categorized into the main missions?", then "W
 - **Scavenge**, a type between Scout and Corvette, with two filters. A Salvage ship opens the board on it.
   - **In space:** the depots' recovery missions, every wreck drifting where you have intel (the ones your galaxy map marks with an amber ✕), and ancient wrecks you have found.
   - **On planets:** the Freeport Compact's Wreck salvage jobs (they were under Mine) and the wrecks you have found on a planet or in a gas giant.
-- **A wreck with no job posted** shows its tonnes, rough worth and time left, with Set course: no contract and no fee, what you recover is yours. Each row says when your hull can't work it: a Salvage ship or Salvage Bay in space, a miner on planets.
+- **A wreck with no job posted** shows its tonnes, rough worth and time left, with Set course: no contract and no fee, what you recover is yours. Each row says when your hull can't work it: a Salvage ship or Salvage Bay for any wreck, or a miner for one on a planet.
 - **Not shown:** wrecks you have no intel on, outlaws' lairs, and ruins (they aren't wrecks).
 - **Also fixed:** survey jobs showed under every Scout filter, because they were added after the board's filters ran.
 - **No storyline step:** Act III already has "Strip a wreck to nothing with a Salvage ship".
+
+### Salvage ships work wrecks on planets (Matt, 27 Dec 2026; persistent test copy only)
+Matt: "Wrecks on land should be able to use Salvage ships as well." `src/persist/2000_salvage.js` (`svWk`); test `tools/tests/persist_salvage.py`, part 4 (a guest on the galaxy server).
+- A Salvage ship, or a corvette with a Salvage Bay, now cuts a capital wreck that fell on a planet and the wrecks in gas giants' bands, with the same seams, core ring and rate as an ancient wreck in space (100 s of beam). Miners still can.
+- Ruins and the Vault stay with miners: a Salvage ship that points at one is told so.
+- The Scavenge rows, the Wreck salvage job, the "found" message and Act III's wreck step say which ships can do it.

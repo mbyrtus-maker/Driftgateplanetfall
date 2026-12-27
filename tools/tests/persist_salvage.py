@@ -6,7 +6,7 @@
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pkit import pkit_run
-PART=os.environ.get('PART','123')   # 1 the yard and the ship's cut, 2 beams and the miner, 3 the corvette's bay and an ancient wreck
+PART=os.environ.get('PART','1234')   # 1 the yard and the ship's cut, 2 beams and the miner, 3 the corvette's bay and an ancient wreck, 4 wrecks and ruins on planets
 HP="S.pilots.clipid1";RP="MP.rp.clipid1";OUT=os.environ.get('DG_OUT')
 async def body(K):
   G,Hh,chk=K.G,K.Hh,K.check
@@ -74,5 +74,18 @@ async def body(K):
     await G("(()=>{clearInterval(window.__fly);const I=%d;window.__fly=setInterval(()=>{const p=W.player,s=ruById(I);if(!p||!s)return;p.x=s.x-%d;p.y=s.y;p.z=s.z;p.vx=p.vy=p.vz=0;p.energy=p.st.eCap;const T=sgTarget(s,p,sgDig(s)).T,d=[T.x-p.x,T.y-p.y,T.z-p.z],l=Math.hypot(...d);qLook(d[0]/l,d[1]/l,d[2]/l,0,1,0,p.q)},4);return 1})()"%(q[0],q[4]+180));await K.wait(1500)
     await G("(()=>{keys.KeyF=true;return 1})()");await K.wait(6000);d1=await Hh("__a.dig||0");await shot('salv_ancient');chk('a Salvage Bay cuts an ancient wreck',d1>.02,d1);await G("(()=>{keys.KeyF=false;return 1})()")
     await sethull('prospector',"S.player.fit.w=['mlaser','mlaser']");d1=await Hh("__a.dig||0");await G("(()=>{S.player.mtool='mlaser';keys.KeyF=true;return 1})()");await K.wait(4000);await G("(()=>{keys.KeyF=false;return 1})()");d2=await Hh("__a.dig||0");chk('a miner does not',d1==d2,[d1,d2,await G("flashMsg&&flashMsg.m")])
+  if '4' in PART:
+    # ---- wrecks on planets (Matt, 27 Dec 2026): a fallen capital and a hull in a gas giant open to salvage gear; a ruin does not
+    aim="(()=>{clearInterval(window.__fly);const I=%d;window.__fly=setInterval(()=>{const p=W.player,s=ruById(I);if(!p||!s)return;const q=ruPos(s),R=RU.sz[s.sz].r;p.x=q.x-R-120;p.y=q.y+R+60;p.z=q.z;p.vx=p.vy=p.vz=0;p.energy=p.st.eCap;const T=sgTarget(s,p,sgDig(s)).T,d=[T.x-p.x,T.y-p.y,T.z-p.z],l=Math.hypot(...d);qLook(d[0]/l,d[1]/l,d[2]/l,0,1,0,p.q)},4);return 1})()"
+    async def cut(cls,x,kind,want):
+      await sethull(cls,x)
+      q=await J("""(()=>{const P=%s,e=%s,k='%s',here=PLANETS[P.sector]?P.sector:null;let s;if(window.__a){__a.found={};__a.spent=1}devLedger(()=>{s=ruMake({sid:P.sector,sz:k==='ruin'?'S':k==='gas'?'L':'C',capHalf:k==='C'?1:0,x:2600,z:2600,band:1,depth:k==='gas'?200:0,loot:{fe:10}});s.found.clipid1=1});window.__a=s;inW(worldOf(e),()=>pfToSurf(e));return{id:s.id,sid:s.sid,gas:pfGas(s.sid),solid:pfSolid(s.sid)}})()"""%(HP,RP,kind));await K.wait(4500)
+      await G("(()=>{pfToSurf(W.player);return 1})()");await G(aim%q['id']);await K.wait(2500);await G("(()=>{keys.KeyF=true;return 1})()");await K.wait(5000);await shot('land_%s_%s'%(cls,kind));m=await G("flashMsg&&flashMsg.m");await G("(()=>{keys.KeyF=false;return 1})()")
+      d=await Hh("__a.dig||0");chk(f"{cls} {'cuts' if want else 'does not cut'} {kind} on a planet",(d>.01)==want,[round(d,3),q,m,await G("pfIn(W.player)")])
+    async def goto(kind):
+      sid=await Hh("Object.keys(PLANETS).find(%s)"%('pfGas' if kind=='gas' else 'pfSolid'));await G("(()=>{clearInterval(window.__fly);return 1})()")
+      await K.goto(sid);chk('in '+sid,await Hh(HP+".sector")==sid)
+    await goto('C');await cut('salvor','','C',True);await cut('corvette',"S.player.cvm=['salvage',null,null]",'C',True);await cut('salvor','','ruin',False);await cut('prospector',"S.player.fit.w=['mlaser','mlaser']",'C',True)
+    await goto('gas');await cut('salvor','','gas',True)
   await Hh("(()=>{S.ledger0=ledger();return 1})()")
 pkit_run(body,gfac='varkesh',gport='mw')

@@ -48,7 +48,7 @@ async def body(K):
   has=lambda i:any(x.startswith(i+'|') for x in ids)
   K.check('Scavenge lists the wreck in space and the one on a planet',has('scw:991001') and has(f"scr:{r['c']}"),ids)
   K.check('a wreck you have no intel on, and a ruin, are not listed',not has('scw:991002') and not has(f"scr:{r['ruin']}"))
-  K.check('an interceptor is told what each takes',any('Salvage ship' in x for x in ids) and any('Needs a miner' in x for x in ids),ids)
+  K.check('an interceptor is told what each takes',any('Salvage ship' in x for x in ids) and any('or a miner' in x for x in ids),ids)
   await click('#dBody [data-act=jsel][data-arg="scw:991001"]');await shot('scavenge.png')
   await click('#dBody [data-act=jsub][data-arg=land]');K.check('On planets shows only the planet wreck',await K.G("[...document.querySelectorAll('#dBody [data-act=jsel]')].every(b=>b.dataset.arg.startsWith('scr:'))"))
   K.check('a Salvage ship opens the board on Scavenge',await K.G("jobFit('salvor')[0]")=='scav')
