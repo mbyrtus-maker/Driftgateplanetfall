@@ -10,14 +10,14 @@
 //  - What it finds is found for good, exactly as if you had scouted it: marked on that world, and ready for a Rig Kit.
 //    It is not your own survey data: that would let you sell it on, and count for the story's survey step without flying it.
 //  - The fee follows what the powers pay for the same work and scales with what was found. No goods move.
-const PRS={near:6,show:8,max:6,dep:550,well:900,more:.65,hop:120,t0:240,t1:90,agl:600,over:900,low:260,probe:3,stuck:420,extra:2,idle:3600};
+const PRS={near:6,show:12,max:6,dep:550,well:900,more:.65,hop:120,t0:240,t1:90,agl:600,over:900,low:260,probe:3,stuck:420,extra:2,idle:3600};
 PJB.kinds.prospect='Prospect';PJR.cls.prospect='scout';IND.line.scout=['scout','scout2'];IND.sys.scout=['engine','shield','armor'];
 PJF_SAY.prospect='A Scout flies to the world you pick and finds deposits or gas wells there, ready for a Rig Kit.';
 // what is still to find on a world, less what other posted jobs are already after
 function prsLeft(sid){return prSites(sid).filter(s=>!s.rev&&!s.smp)}
 function prsFree(sid){let n=prsLeft(sid).length;for(const j of pjList())if(j.kind==='prospect'&&j.item===sid&&j.state!=='done')n-=Math.max(0,j.n-(j.fnd||0));return Math.max(0,n)}
 function prsHops(R,sid){return R&&R.sid===sid?0:R&&HOP[R.sid]&&HOP[R.sid][sid]!=null?HOP[R.sid][sid]:99}
-function prsWorlds(R){return Object.keys(PLANETS).map(sid=>({sid,h:prsHops(R,sid),n:prsFree(sid)})).filter(o=>o.n>0&&o.h<=PRS.near&&!broodHeld(o.sid)).sort((a,b)=>a.h-b.h||b.n-a.n).slice(0,PRS.show)}
+function prsWorlds(R){return Object.keys(PLANETS).map(sid=>({sid,h:prsHops(R,sid),n:prsFree(sid)})).filter(o=>(o.n>0||rgpFound(o.sid).length)&&o.h<=PRS.near&&!broodHeld(o.sid)).sort((a,b)=>a.h-b.h||b.n-a.n).slice(0,PRS.show)}
 function prsWord(sid,n){return(pfGas(sid)?'gas well':'deposit')+(n===1?'':'s')}
 // the base a panel posts for: a Depot, a Station, or a colony under its key
 function prsBase(sid){return ccWith(()=>S.stations[sid])}
@@ -73,18 +73,18 @@ function prsTick(){for(const r of pjRuns().slice()){if(r.kind!=='prospect'||r.st
 {const o=pjRunLine;pjRunLine=function(j){const r=j&&j.kind==='prospect'?pjRunOf(j.run):null;return r&&r.state==='work'?`prospecting ${PLANETS[j.item].name}: ${r.got.length} of ${j.n} found`:o.apply(this,arguments)}}
 // ---- the panels (attr: 'act' at a dock, 'co' on the Company screen)
 // the world and number picked, made good for this base
-function prsPick(R){const F=pjForm,L=prsWorlds(R);let o=L.find(x=>x.sid===F.w);if(!o){o=L[0]||null;F.w=o?o.sid:''}F.wn=o?Math.max(1,Math.min(o.n,PRS.max,Math.floor(+F.wn)||1)):1;return{L,o}}
+function prsPick(R){const F=pjForm,L=prsWorlds(R);let o=L.find(x=>x.sid===F.w);if(!o){o=L.find(x=>x.n>0)||L[0]||null;F.w=o?o.sid:''}F.wn=o?Math.max(1,Math.min(o.n,PRS.max,Math.floor(+F.wn)||1)):1;return{L,o}}
 function prsPickHtml(R,attr){const{L,o}=prsPick(R),F=pjForm;if(!L.length)return`<div class="note" style="margin:0 0 6px;color:var(--amber)">Nothing left to find within ${PRS.near} jumps.</div>`;
   const b=(on,arg,h)=>`<button class="${attr==='act'?'btn sm':''}${on?(attr==='act'?' pri':'on'):''}" type="button" data-${attr}="pjf" data-arg="${arg}">${h}</button>`,row=h=>`<div class="${attr==='co'?'coopts':''}" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:6px">${h}</div>`;
   return row(`<span class="note" style="margin:0 6px 0 0">World</span>`+L.map(x=>b(x===o,'w:'+x.sid,`${esc(PLANETS[x.sid].name)} <span class="mono" style="opacity:.7">${esc(PF_TYPE[PLANETS[x.sid].type])} · ${x.h?`${x.h} jump${x.h>1?'s':''}`:'here'}</span>`)).join(''))
-    +row(`<span class="note" style="margin:0 6px 0 0">Find</span>`+Array.from({length:Math.min(o.n,PRS.max)},(_,i)=>b(F.wn===i+1,'wn:'+(i+1),i+1)).join('')+`<span class="note" style="margin:0 0 0 6px">of ${o.n} ${prsWord(o.sid,o.n)} not found yet</span>`)}
+    +(o.n?row(`<span class="note" style="margin:0 6px 0 0">Find</span>`+Array.from({length:Math.min(o.n,PRS.max)},(_,i)=>b(F.wn===i+1,'wn:'+(i+1),i+1)).join('')+`<span class="note" style="margin:0 0 0 6px">of ${o.n} ${prsWord(o.sid,o.n)} not found yet</span>`):'')+rgpFoundHtml(o.sid)}
 // a panel drawn by the shared code: the picker goes where its amount was, and its Post button posts this job
 function prsDraw(R,attr,draw){const F=pjForm,keep=[F.item,F.n],{o}=prsPick(R),m0=pjMean,t0=pjTitle;
   pjMean=function(k,Q,it,n){return k==='prospect'?m0.call(this,k,R,F.w,F.wn):m0.apply(this,arguments)};pjTitle=function(j){return j&&j.kind==='prospect'&&!j.id?t0.call(this,{kind:'prospect',sid:R.sid,item:F.w,n:F.wn}):t0.apply(this,arguments)};
   let h;try{h=draw()}finally{pjMean=m0;pjTitle=t0;F.item=keep[0];F.n=keep[1]}
   if(typeof h!=='string')return h;const pickH=prsPickHtml(R,attr);
   h=h.replace(/<div[^>]*><span class="note"[^>]*>Amount:?<\/span>[\s\S]*?<\/div>/,()=>pickH);
-  return h.replace(/(<button[^>]*data-(?:act|co)="pjpost" data-arg=")[^"]*("[^>]*>)/,(x,a,b)=>`${a}${R.sid}:prospect:${F.w}:${F.wn}:${F.bid}${o?b:b.replace(/( disabled)?>$/,' disabled>')}`)}
+  return h.replace(/(<button[^>]*data-(?:act|co)="pjpost" data-arg=")[^"]*("[^>]*>)/,(x,a,b)=>`${a}${R.sid}:prospect:${F.w}:${F.wn}:${F.bid}${o&&o.n?b:b.replace(/( disabled)?>$/,' disabled>')}`)}
 {const o=djHtml;djHtml=function(c,P,R){const a=arguments,t=this;if(!R||pjForm.kind!=='prospect'||(uxCols(P).some(x=>ccKey(x)===pjForm.at)))return o.apply(t,a);return prsDraw(R,'act',()=>o.apply(t,a))}}
 {const o=jbDetail;jbDetail=function(P,D){const a=arguments,t=this,F=pjForm;if(coPk.crews!=='post'||F.kind!=='prospect'||!D||!D.length||uxCols(P).some(c=>ccKey(c)===F.sid))return o.apply(t,a);
   if(!D.some(R=>R.sid===F.sid))F.sid=D[0].sid;return prsDraw(S.stations[F.sid],'co',()=>o.apply(t,a))}}
@@ -95,4 +95,4 @@ function prsDraw(R,attr,draw){const F=pjForm,keep=[F.item,F.n],{o}=prsPick(R),m0
   const{o:w}=prsPick(R),mean=pjMean('prospect',R,F.w,F.wn),bid=Math.round(mean*(PJB.bids[F.bid]||1));
   h=add(h.replace(/class="on"( type="button" data-co="pjf" data-arg="kind:guard")/,'class=""$1'),true).replace(esc(PJF_SAY.guard),()=>esc(PJF_SAY.prospect));
   h=h.replace(/<div class="lab">2 · Pay · mean [^<]*<\/div><div class="cobids">[\s\S]*?<\/div>/,()=>`${prsPickHtml(R,'co')}<div class="lab">2 · Pay · mean ${fmt(mean)} cr</div><div class="cobids">${Object.keys(PJB.bids).map(b=>{const v=Math.round(mean*PJB.bids[b]);return`<button class="${F.bid===b?'on':''}" type="button" data-co="pjf" data-arg="bid:${b}"><b>${b[0].toUpperCase()+b.slice(1)}</b><span class="mono">${fmt(v)} cr</span><span>wait ~${fmtT(PJB.wait*Math.pow(mean/v,2))}</span></button>`}).join('')}</div>`);
-  return h.replace(/<button[^>]*data-co="pjpost"[^>]*>[\s\S]*?<\/button>/,()=>`<button class="btn pri" type="button" data-co="pjpost" data-arg="${R.sid===ccKey(c)?R.sid:ccKey(c)}:prospect:${F.w}:${F.wn}:${F.bid}" ${w&&djTreas(P)>=bid?'':'disabled'}>Post · ${fmt(bid)} cr</button>`)}}
+  return h.replace(/<button[^>]*data-co="pjpost"[^>]*>[\s\S]*?<\/button>/,()=>`<button class="btn pri" type="button" data-co="pjpost" data-arg="${R.sid===ccKey(c)?R.sid:ccKey(c)}:prospect:${F.w}:${F.wn}:${F.bid}" ${w&&w.n&&djTreas(P)>=bid?'':'disabled'}>Post · ${fmt(bid)} cr</button>`)}}
