@@ -11977,3 +11977,12 @@ to extract". `src/persist/2153_rigpick.js`; test `tools/tests/persist_takers.js`
   rig's own dock, or when posting Build a rig, which now offers every well found and not only the first of each world.
 - The rate and the rig's fuel are the same: only what comes up changes, and the other gases stay in the well. When the chosen gas runs out,
   the rig goes back to All and its owner is told. Ore deposits hold one ore, so there is nothing to choose. The powers' rigs never choose.
+
+### Each posted job shows its own progress (Matt, 30 Dec 2026)
+Matt: "confusing and conflicting text" ("Bring 1 Station Kit to Bilgewater Depot" with the status "prospecting Corona Major: 0 of 5 found").
+`src/persist/1043_pjlive.js`; test `tools/tests/persist_jobline.js`.
+- **Cause:** text only. Every job under way has the same placeholder due time, and the Jobs page swaps that time for the contractor's
+  progress line. With several under way, the first job's line went on all of them, in the list and on each page. The jobs, takers and fees
+  were right. While a page is drawn each job now has a time of its own.
+- Found with it: two jobs due at the same moment both counted the same free pilot, so the second went to a power's pilot with no ship behind
+  it (against "no one-off contractors", 29 Nov 2026). Each now gets a pilot of its own, or waits (`src/persist/2150_takers.js`).
