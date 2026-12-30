@@ -18,7 +18,10 @@ const OVF={parts:['plate','wire','missile','coil','lattice','frame','core','keel
 function ovfOk(k){return OVF.parts.includes(k)&&!!(ITEMS[k]&&ITEMS[k].recipe)}
 // one unit of k in the store map st (a copy): its missing ingredients made first, if they can be
 function ovfTry(st,k,d){if(!ovfOk(k)||d>OVF.depth)return false;const r=ITEMS[k].recipe;
-  for(const i in r){let guard=0;while((st[i]||0)<r[i]){if(!ovfOk(i)||guard++>r[i]||!ovfTry(st,i,d+1))return false}}
+  // (30 Dec 2026) making one ingredient can use up another already made (a Depot Frame's Flux Coils took its 6 Conduit, which then
+  // came from nothing), so go round until every ingredient is there at once
+  for(let pass=0,all=false;!all;pass++){if(pass>8)return false;all=true;
+    for(const i in r){let guard=0;while((st[i]||0)<r[i]){all=false;if(!ovfOk(i)||guard++>r[i]||!ovfTry(st,i,d+1))return false}}}
   for(const i in r){st[i]=(st[i]||0)-r[i];if(st[i]<=1e-9)delete st[i]}st[k]=(st[k]||0)+1;return true}
 // make up to n of k in the real store; returns how many, and adds every part made (sub-parts too) to tally
 function ovfMake(st,k,n,tally){let made=0;
