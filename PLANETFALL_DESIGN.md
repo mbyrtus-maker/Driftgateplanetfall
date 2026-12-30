@@ -11821,6 +11821,17 @@ Matt, with a picture of his Station's DEFENCE PLATFORM sign crossed by dark slan
 - **Now a doorway's sign counts as part of the doorway.** Ducts, trays and galleries already left out a wall whose doorway reached up to them; they now see the doorway up to the top of its sign (so the Exchange has no gallery on the wall of its tall door). Any other short piece that would cross a sign is left out, and a lamppost or flag slides past the sign's end.
 - **The check** runs sight lines from 3, 6 and 10 m to every door sign against the room's real triangles: nothing within 1 m of a sign crosses it at any station, your own bases or a colony from Outpost to Metropolis. Furniture further out (a stall's canopy, a workbench) can still stand between you and a sign from the side.
 
+### The powers clear Brood creep from their worlds (Matt, 30 Dec 2026; persistent test copy only)
+Matt: "Why are we short med supplies in the galaxy", then "Yes fix the powers destroying creep." `src/persist/2129_creepsweep.js`; test `tools/tests/persist_creepsweep.py` (a guest on the galaxy server).
+- **Cause (his save and 48 hourly backups):** Med Supplies are made from Solvene, and Solvene comes only from Deep wells on gas giants. Creep lay over nearly every Solvene well the powers held, creep wrecks any rig it covers, and it withers only once its nests are burned, which only pilots ever did. The powers built about 410 rigs in two days and had none standing. All three had 0 Solvene and 0 Med Supplies in every backup, and colonies fell from 255k people to 49k.
+- **Creep sweeps:** a power sends three warships from its nearest station to a world it holds that has creep: gas giants first, then worlds with its own colony. At most 2 sweeps out per power, one per world, 10 minutes between tries. The kit is paid from its stores, the ships fly the lanes, fight a hostile garrison first, burn the nests, stay until the creep has withered (an hour at most) and fly home. Cleared worlds make the news.
+- **In view** they are real ships: down through the planet's gate, shooting nests, and the nests spit at them and call the Brood as they do for a pilot. **Out of view** a full wing burns a nest a minute, with a 3% chance per nest of losing a ship.
+- **No rigs into creep:** a power no longer plans, posts or sets down a rig on a site under creep; a kit on its way comes home. A Rig Build job a pilot has taken is left alone.
+- **The overseer** no longer posts a supply job that no market dealing with the company can fill. It says so once, and posts when a market has the good.
+- **Checked on a copy of his save, 12 game hours, out of view, one run each way:** before, creep stayed on all five giants, no rig stood, Solvene and Med Supplies stayed 0. After, the giants were clear in about 2 hours, 11 rigs stood, every power held Solvene and about 30 Med Supplies, and colonies were growing (49k to 353k people; 32k without the change).
+- **Faction balance not checked:** Matt asked for the PR without it (30 Dec 2026).
+- No storyline step: it changes what the powers do, not what a pilot does. Pilots can still burn nests.
+
 ### Declaring a faction from the Company screen (Matt, 30 Dec 2026; persistent test copy only)
 Matt: "I can't declare as a faction because I'm supposed to choose a strength and weakness but no where to do so". `src/persist/2123_declpick.js`; test `tools/tests/persist_declpick.py` and `… dock` (a guest on the galaxy server).
 - **Cause:** the picker (`544_freehold.js`) was only ever on the dock's Allegiance tab. The Company screen's own Allegiance page and the Declare buttons on its Overview (Needs you, Next goal) had none, so the server refused every declare sent from there.
@@ -11837,7 +11848,7 @@ Matt: "Maker's shelf needs filters". Trade → Makers' shelf at your own base wa
 - **Display only**, on the pilot's own screen: nothing reaches the server, and the picks reset when the page is reloaded. No storyline step: Act IV already has buying off your shelf.
 
 ### Post a job: Prospect (Matt, 30 Dec 2026; persistent test copy only)
-Matt: "I can't contract jobs for prospecting in posting a job". `src/persist/2129_prospectjob.js`; test `tools/tests/persist_prospectjob.js` (a guest on the galaxy server).
+Matt: "I can't contract jobs for prospecting in posting a job". `src/persist/2132_prospectjob.js`; test `tools/tests/persist_prospectjob.js` (a guest on the galaxy server).
 - **Cause:** nothing was broken. A company could post only Supply, Haul & sell, Mine and Guard; Prospect was never one of them.
 - **Now** every Post a job panel (Company → Jobs, and a base's or a colony's Holdings) has Prospect: pick a world within 6 jumps with deposits or gas wells not found yet, and how many to find.
 - **The taker** is an independent in a real Scout, built by a freeport's yard from its own materials (none in stock: the job waits). It flies the lanes, goes down through the planet's gate and passes low over each deposit; over a gas well it launches a probe. In an open system you can see it do so, and it can be shot down (no fee). An idle scout retires after an hour and its hull goes back to the yard.

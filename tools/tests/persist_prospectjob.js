@@ -1,4 +1,4 @@
-// Post a job: Prospect, from a base and a colony, for a guest on the real galaxy server (src/persist/2129_prospectjob.js; Matt, 30 Dec 2026):
+// Post a job: Prospect, from a base and a colony, for a guest on the real galaxy server (src/persist/2132_prospectjob.js; Matt, 30 Dec 2026):
 // posted through the screen, taken by an independent in a real Scout, flown out of sight and in view, paid from the treasury; ledger exact.
 //   NODE_PATH=<playwright's node_modules> node tools/tests/persist_prospectjob.js     (build first: python3 tools/build.py --persist; SHOTS=dir saves pictures)
 const {spawn}=require('child_process'),fs=require('fs'),path=require('path'),http=require('http');
