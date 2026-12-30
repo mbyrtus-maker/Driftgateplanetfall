@@ -11917,3 +11917,11 @@ Matt: "Pilots should be allowed to fabricate them on Freeport stations". Built i
 - **Make buttons off the edge, fixed with it:** the locked rows' notes (`1286_fablocks.js`) were on one line, so the Components list was about 150 px wider than the panel at every window size and each row's Make buttons sat past its right edge. The notes now wrap.
 - **Unchanged:** Calibration Matrices are made only by the freeports' works, and the overseer still orders Seals rather than making them.
 - **Test:** `tools/tests/persist_sealfab.py` (a guest through the galaxy server; ledger exact) and `persist_fablocks.py`.
+
+### "Ship here" on the Storage tab (Matt, 30 Dec 2026; persistent test copy only)
+Matt, with the Overview's "Your goods" card and its "Ship here" buttons: "This option should also be in storage". Storage had it once,
+in the old "Stored elsewhere" list; the "Across the galaxy" list that replaced it (12 Dec 2026) left the button out. Now each place
+in that list you can ship from has the button, with the same order, fee and rules as the Overview's: nothing for the store you are
+at, none where you can't dock, greyed out when you can't pay. The Overview lists only the nearest three places; Storage lists all.
+A freighter still brings at most one full load an order. Code: `src/persist/1160_hgcargo.js` (`hcShip`). Test:
+`tools/tests/persist_ownyard.py` (clicks the Storage button as a guest on the galaxy server, and the goods arrive).

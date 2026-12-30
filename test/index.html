@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'cafed01f64',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'1bfff1fd57',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -46336,6 +46336,8 @@ try{const A4=ACTS.find(a=>a.n===4);if(A4&&!A4.steps.some(x=>x[0]==='iv_share'))A
 //  - Ship > Storage (dockTab 'storage', which 526 had folded into Hangar): this station's hold/hangar table (Store/Load, as
 //    before), then "Across the galaxy": your hold, every hangar and outpost store you have goods in (jumps, tonnes, value,
 //    contents) and the ships berthed elsewhere.
+//    Each place you can ship from has the Overview's "Ship here" button (Matt, 30 Dec 2026: "This option should also be in storage");
+//    it had gone with the old "Stored elsewhere" list. Same order ('shipv'), same fee.
 //  - Every part offered for a slot (the slot's "Fit instead" list and "Your parts") says what changes against the part in that
 //    slot now: its maker's traits and the grade it would lose (a swapped part goes in at grade 1), green for better, red for worse.
 const HC={on:true};
@@ -46349,10 +46351,12 @@ function hcHtml(P){const used=invMass(P.cargo||{});
   try{const g=P.pg,n=g?((g.me||[]).length+(g.dr||[]).length):0;if(n)h+=`<div class="note" style="margin:6px 0 0">Bag: ${n} personal item${n===1?'':'s'} (no weight).</div>`}catch(e){}
   return h+`</div>`}
 function hcList(o,n){const ks=Object.keys(o||{}).filter(k=>o[k]>0&&ITEMS[k]).sort((a,b)=>mass(b)*o[b]-mass(a)*o[a]);return ks.slice(0,n||8).map(k=>`${fmt(o[k])} ${esc(ITEMS[k].name)}`).join(', ')+(ks.length>(n||8)?`, and ${ks.length-(n||8)} more`:'')}
-function hcGalaxy(P){let h=`<div class="h3" style="margin-top:18px">Across the galaxy</div><div class="tblw"><table class="t" id="hcAll"><thead><tr><th>Where</th><th class="r">Tonnes</th><th class="r">Value</th><th>What</th></tr></thead><tbody>`;
-  const used=invMass(P.cargo||{});h+=`<tr><td><b>Your hold</b><span class="mass">the ship you fly · ${fmt(Math.round(hcCap(P)-used))} t free</span></td><td class="r num">${hcT(used)}</td><td class="r num">${fmt(Math.round(invValue(P.cargo||{})))}</td><td>${hcList(P.cargo)||'<span class="note">empty</span>'}</td></tr>`;
+function hcShip(P,v){if(v.here)return'';let q=null;try{q=shipQuote(P,v.k)}catch(e){console.error(e)}if(!q||q.why)return'';const can=P.credits>=q.fee;
+  return`<div class="act" style="justify-content:flex-end"><button class="btn sm" type="button" style="white-space:nowrap" data-act="shipv" data-arg="${esc(v.k)}" ${can?'':'disabled'} title="${can?`A freighter brings ${fmt(q.m)} t here (${q.j} jump${q.j===1?'':'s'}); it can be raided on the way`:'Not enough credits'}">Ship here · ${fmt(q.fee)} cr</button></div>`}
+function hcGalaxy(P){let h=`<div class="h3" style="margin-top:18px">Across the galaxy</div><div class="tblw"><table class="t" id="hcAll"><thead><tr><th>Where</th><th class="r">Tonnes</th><th class="r">Value</th><th>What</th><th></th></tr></thead><tbody>`;
+  const used=invMass(P.cargo||{});h+=`<tr><td><b>Your hold</b><span class="mass">the ship you fly · ${fmt(Math.round(hcCap(P)-used))} t free</span></td><td class="r num">${hcT(used)}</td><td class="r num">${fmt(Math.round(invValue(P.cargo||{})))}</td><td>${hcList(P.cargo)||'<span class="note">empty</span>'}</td><td></td></tr>`;
   let V=[];try{V=vaultList(P)}catch(e){}
-  for(const v of V)h+=`<tr><td><b>${esc(vaultName(v.k))}</b><span class="mass">${v.here?'here':v.hops!=null?`${v.hops} jump${v.hops===1?'':'s'}`:'far'}${v.open===false?' · closed to you':''}${v.k.startsWith('o:')?' · outpost store':' · hangar'}</span></td><td class="r num">${hcT(v.m)}</td><td class="r num">${fmt(Math.round(v.val||0))}</td><td>${hcList(v.inv)||'<span class="note">empty</span>'}</td></tr>`;
+  for(const v of V)h+=`<tr><td><b>${esc(vaultName(v.k))}</b><span class="mass">${v.here?'here':v.hops!=null?`${v.hops} jump${v.hops===1?'':'s'}`:'far'}${v.open===false?' · closed to you':''}${v.k.startsWith('o:')?' · outpost store':' · hangar'}</span></td><td class="r num">${hcT(v.m)}</td><td class="r num">${fmt(Math.round(v.val||0))}</td><td>${hcList(v.inv)||'<span class="note">empty</span>'}</td><td class="r">${hcShip(P,v)}</td></tr>`;
   h+=`</tbody></table></div>`;
   const far=(P.ships||[]).filter(x=>x.at);if(far.length)h+=`<div class="note" style="margin:8px 0 0">Ships berthed: ${far.map(x=>`${esc(((FAC(P.faction)||{hulls:{}}).hulls||{})[x.cls]||CLASSES[x.cls].name)} at ${esc(vaultName(x.at))}`).join(' · ')}.</div>`;
   return h}
