@@ -40,7 +40,7 @@ function prsPost(P,arg){const[sid,,w,nS,bidS]=String(arg).split(':'),R=S.station
 {const o=indPlan;indPlan=function(I){if(I.role==='scout'&&I.st==='dock'&&I.sector===I.port&&S.T-(I.idleT||0)>PRS.idle){indRetire(I);return}return o.apply(this,arguments)}}
 // (a colony's job as well: 604_shipsparts.js looks only at Depots and Stations when it brings a newcomer in)
 function prsHire(){if(!indOn()||S.unb)return;for(const j of pjList()){if(j.kind!=='prospect'||j.state!=='open'||S.T<j.claimAt)continue;const R=S.stations[j.sid];if(!R||R.owner!=='player'||indTake(j))continue;
-  let I=null;for(const sid of spPortsNear(R.sid)){if(indHops(sid,R.sid)>8)break;I=indNew(sid,'scout');if(I)break}if(!I)j.claimAt=S.T+120}}
+  let I=null;for(const sid of spPortsNear(R.sid)){if(indHops(sid,R.sid)>8)break;I=indNew(sid,'scout');if(I)break}if(!I){j.claimAt=S.T+120;paNone(j)}}}
 {const o=pjTick;pjTick=function(){try{ccWith(prsHire)}catch(e){console.error(e)}const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.unb)prsTick()}catch(e){console.error(e)}return r}}
 // ---- the flight: 301_contract.js flies its runs to the base that posted the job; this one goes to the world
 {const o=pjRunStart;pjRunStart=function(j){const x=o.apply(this,arguments);if(j&&j.kind==='prospect'){const r=pjRuns().find(r=>r.job===j.id);

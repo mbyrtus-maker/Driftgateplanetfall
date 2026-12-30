@@ -11855,3 +11855,22 @@ Matt: "I can't contract jobs for prospecting in posting a job". `src/persist/213
 - **What it finds** is marked on that world and ready for a Rig Kit. It is not the pilot's own survey data, so it can't be sold on and doesn't count for the story's survey step.
 - **Fee:** 550 cr for a deposit or 900 for a well, 65% of that for each one more, plus 120 cr a jump, times the bid. It scales with what was found.
 - No storyline step of its own: Act IV already has "Post a job from the Depot". The ledger is untouched.
+
+### Every kind of job can be posted (Matt, 30 Dec 2026)
+Matt: "What other jobs can I not post, should probably go over all of them" / "Nope just add them all as options". Code: `src/persist/2135_postall.js`
+(Prospect is `2132_prospectjob.js`); test: `tools/tests/persist_postall.js`. Persistent galaxy only.
+- **The kinds**, in five tabs on every Post a job panel (dock, Company screen, colony): Trade (Supply, Haul & sell, Freight, Gas run, Smuggle),
+  Industry (Mine, Prospect, Build a rig, Salvage), Combat (Guard, Escort, Picket, Clear a system, Corvette strike, Bounty, Raid a convoy, Strike a Depot),
+  Scouting (Recon, Flip a beacon, Plant a limpet, Claim a system), Colonies (Relief, Move people, Air support). A bounty can name an outlaw: that is a warrant.
+- **Who does it:** a real independent in a real hull. Heavy Haulers, Salvage ships and Corvettes are built by a freeport's yard from its own materials;
+  with none, the job waits and the pilot is told once (Prospect too). Raids and strikes are flown by an Unbound crew from the Unbound's stores. The work happens at each stop, in view and out of view;
+  goods are loaded, carried and unloaded, so the ledger stays exact and there is no new economy exception.
+- **It can fail:** a hunter or carrier can be shot down (unpaid, its cargo is salvage), customs can take smuggled goods (15%, 25% where you are unwelcome).
+  Half done is paid for the half. In 22 trial bounties the lone hunter was shot down 10 times; no Corvette was lost in the 5 strikes that met an enemy.
+- **Standing:** paying for work against a power costs standing with it (a ship hunted -2, air support -3, a convoy raid -4, a Depot strike -6).
+- **Bounties are open to pilots:** any other pilot who shoots one down is paid a share of the fee per ship.
+- **Claim a system** is a Depot Kit from the store built into a Depot of yours in an open system, under the same limits as unpacking one by hand
+  (6 systems until declared, deeds, home space). The old outpost claims have nothing left to claim: the galaxy's only outpost is Scrapheart Haven's.
+- **Escorts and pickets** count in the defence when raiders strike where they are; a picket or a Scout lets you see that system.
+- **Found with it:** a ship of class `constructor` stopped the gunboat step on the server (`GB_CLS` was a plain object); fixed in `1973_gunboats.js`.
+- No war check: nothing here runs unless a pilot posts a job.

@@ -28,7 +28,8 @@ const GBX={price:24000,rating:7,R:30,unit:1/1.45,openR:1.2,openSpd:.76,openT:3,c
     desc:'Unbound gunboat, welded together from pieces of the other four in their old paint. Two heavy machine guns, four linked lasers and a heavy cannon. The nose guns also fire closed.'},
   thistle:{fac:'brood',name:'Thistle',who:'Brood',hull:1221,shield:0,spd:221,e:[110,22],hold:30,turn:1.75,acc:.95,agile:.8,mg:122,las:0,pods:0,msl:4,torp:0,cannon:1,acid:1,shut:null,col:'#9be35a',
     desc:'Brood gunboat. No shield and the most hull. Its petals fold back round three acid spitters and a heavy acid cannon.'}}};
-const GB_CLS={};for(const k in GBX.k)GB_CLS['gb'+k]=k;
+// no prototype: a ship of class 'constructor' found Object's own and stopped gbStep (30 Dec 2026)
+const GB_CLS=Object.create(null);for(const k in GBX.k)GB_CLS['gb'+k]=k;
 function gbKey(cls){return GB_CLS[cls]||null}
 function gbSpec(cls){const k=GB_CLS[cls];return k?GBX.k[k]:null}
 for(const cls in GB_CLS){const D=GBX.k[GB_CLS[cls]];

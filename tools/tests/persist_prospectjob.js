@@ -32,7 +32,7 @@ const until=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms){try{if(await
     // ---- the panel, through its own buttons
     await G(`(()=>{const el=document.getElementById('company');el.hidden=false;uxGo('holdings:D:${st.sid}:post');renderCompany();return 1})()`);
     const press=async s=>{const x=await g.evaluate(s=>{const b=document.querySelector('#company '+s);if(!b||b.disabled)return false;b.click();return true},s);await sleep(300);return x};
-    ok(await press('[data-arg="kind:prospect"]'),'Post a job has a Prospect button');
+    ok(await press('[data-arg="kgrp:Industry"]')&&await press('[data-arg="kind:prospect"]'),'Post a job has a Prospect button');
     const pan=()=>g.evaluate(()=>{const q=s=>[...document.querySelectorAll('#company '+s)];const b=q('[data-act="pjpost"],[data-co="pjpost"]')[0];return{w:q('[data-arg^="w:"]').map(b=>b.dataset.arg.slice(2)),n:q('[data-arg^="wn:"]').length,item:q('[data-arg^="item:"]').length,am:q('[data-arg^="n:"]').length,post:b&&b.dataset.arg,off:b&&b.disabled,txt:b&&b.textContent}});
     let p=await pan();ok(p.w.length>1&&p.n>=1&&!p.item&&!p.am&&p.post&&!p.off,'it offers worlds and a number to find, no goods',p);
     const solid=await G(`${JSON.stringify(p.w)}.find(s=>pfSolid(s)&&prsFree(s)>2)`);ok(await press(`[data-arg="w:${solid}"]`)&&await press('[data-arg="wn:2"]'),'picks a world and two deposits');
@@ -44,7 +44,7 @@ const until=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms){try{if(await
     ok(await until(()=>G(`pjList().some(j=>j.kind==='prospect')&&/Find 2 deposits on /.test(document.getElementById('company').textContent)`),20000),'and it shows on the pilot\'s screen');
     ok(await G(`(()=>{coPk.crews='post';pjForm.kind='prospect';pjForm.sid='${st.sid}';const h=jbDetail(S.player,myDepots(S.player),[],[]);return /data-arg="w:/.test(h)&&/pjpost" data-arg="${st.sid}:prospect:/.test(h)&&!/n:10"/.test(h)})()`),'Company → Jobs has the same panel');
     // ---- out of sight: a real independent Scout, step by step as the server runs it
-    const RUN=(id,stop,max)=>`(()=>{const o=[];for(let i=0;i<${max};i++){S.T+=10.02;strategicTick();const j=pjList().find(j=>j.id===${id}),r=pjRunOf(j.run);if(r&&!o.length){const I=r.ind!=null?indById(r.ind):null;o.push({cls:r.cls,role:I&&I.role,mat:I&&Object.keys(I.hullMat||{}).length,to:r.path[r.path.length-1]})}if(${stop})break}const j=pjList().find(j=>j.id===${id}),r=pjRunOf(j.run);return JSON.stringify({o,j,r})})()`;
+    const RUN=(id,stop,max)=>`(()=>{const o=[];for(let i=0;i<${max};i++){const j0=pjList().find(j=>j.id===${id});for(const q of pjRuns()){const w=q.live&&(!j0||q.id!==j0.run)&&WORLDS[q.sector];if(w)inW(w,()=>{const T=S.T;for(let k=0;k<100;k++)worldUpdate(.1002);S.T=T})}S.T+=10.02;strategicTick();const j=pjList().find(j=>j.id===${id}),r=pjRunOf(j.run);if(r&&!o.length){const I=r.ind!=null?indById(r.ind):null;o.push({cls:r.cls,role:I&&I.role,mat:I&&Object.keys(I.hullMat||{}).length,to:r.path[r.path.length-1]})}if(${stop})break}const j=pjList().find(j=>j.id===${id}),r=pjRunOf(j.run);return JSON.stringify({o,j,r})})()`;
     const id=await H(`pjList().find(j=>j.kind==='prospect').id`);
     const b0=await J(H,`JSON.stringify({left:prsLeft('${solid}').length,tr:S.econ.treasury[${P}.co.w],svd:(${P}.svd||[]).length})`);
     // the guest's own system is open: keep the scout's worlds closed for this one unless it is that system
