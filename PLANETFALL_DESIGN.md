@@ -11938,9 +11938,13 @@ Matt: "now its having trouble getting a taker" (5 gas wells on Corona Major, pos
   free pilot", not a new countdown. If every yard is bare, it still waits.
 - On that save the same job is taken at 3:00 and all 5 wells are found about 16 minutes later.
 
-### Prospect: pick the gas or ore to look for (Matt, 30 Dec 2026)
-Matt: "And at some point we should be able to select which gas correct?" `src/persist/2133_prospectjob.js`.
-- Prospect has a Gas row (Ore on a solid world): Any, or one the world still has to find. The Scout then looks only for wells that hold it,
-  and the job's title names it. The fee is the same.
-- A gas well holds two or three gases and a rig pumps all of them, as before.
-
+### Every find by band, and a rig extracts the gas you choose (Matt, 30 Dec 2026)
+Matt, on a gas picker first tried in Prospect: "No prospecting show should all the discoveries per band, and then the rigs choose which one
+to extract". `src/persist/2153_rigpick.js`; test `tools/tests/persist_takers.js`.
+- Prospect finds whatever is there. Its panel, and a prospecting job's own page, list every well found on that world under its band
+  (Upper, Middle, Deep) with the tonnes of each gas and any rig on it. A solid world lists its deposits. A world with nothing left to find
+  stays in the World row, so its finds can still be seen.
+- A rig of yours on a gas well has **Extract**: All (the default, as before) or one gas of its well. Set it in that list from anywhere, on the
+  rig's own dock, or when posting Build a rig, which now offers every well found and not only the first of each world.
+- The rate and the rig's fuel are the same: only what comes up changes, and the other gases stay in the well. When the chosen gas runs out,
+  the rig goes back to All and its owner is told. Ore deposits hold one ore, so there is nothing to choose. The powers' rigs never choose.

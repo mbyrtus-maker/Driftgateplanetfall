@@ -1,11 +1,12 @@
-// A posted job finds a taker when the freeports are bare, and Prospect can look for one gas, for a guest on the real galaxy server
-// (src/persist/2150_takers.js, 2133_prospectjob.js; Matt, 30 Dec 2026).
+// A posted job finds a taker when the freeports are bare, its finds are listed by band, and a rig extracts the gas chosen, for a guest on the real galaxy server
+// (src/persist/2150_takers.js, 2153_rigpick.js; Matt, 30 Dec 2026).
 //   NODE_PATH=<playwright's node_modules> node tools/tests/persist_takers.js     (build first: python3 tools/build.py --persist; SHOTS=dir saves pictures)
 const {spawn}=require('child_process'),fs=require('fs'),path=require('path'),http=require('http');
 const {chromium}=require('playwright');
 const ROOT=path.resolve(__dirname,'..','..'),SIG=9457,CODE='pftkr'+Date.now().toString(36),DATA=fs.mkdtempSync('/tmp/pftkr-');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m,i)=>{console.log((c?'PASS ':'FAIL ')+m+(c||i===undefined?'':' · '+JSON.stringify(i)));if(!c)fails++};
 const until=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms){try{if(await f())return true}catch(e){}await sleep(400)}return false};
+const GASES=['hy','nt','kr','sv','hl'];
 (async()=>{
   const sig=spawn(process.execPath,[path.join(__dirname,'sigserver.js'),String(SIG)]);
   const web=http.createServer((q,r)=>{const f=path.join(ROOT,path.normalize(decodeURIComponent(new URL(q.url,'http://x').pathname)));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
@@ -36,23 +37,46 @@ const until=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms){try{if(await
     // ---- which gas, by the buttons
     await G(`(()=>{const el=document.getElementById('company');el.hidden=false;uxGo('holdings:C:${st.cid}:post');renderCompany();return 1})()`);
     ok(await press('[data-arg^="kgrp:Scouting"]')&&await press('[data-arg="kind:prospect"]'),'Post a job → Scouting → Prospect at a colony');
-    const w=await G(`prsWorlds(prsBase('${st.col}')).map(o=>o.sid).find(s=>pfGas(s)&&prsGoods(s).length>1)`);ok(w&&await press(`[data-arg="w:${w}"]`),'a gas giant is picked');
-    const gas=JSON.parse(await G(`JSON.stringify(prsGoods('${w}').map(k=>[k,prsFree('${w}',k),ITEMS[k].name]))`)),pk=gas.slice().sort((a,b)=>a[1]-b[1])[0];
-    ok(await press(`[data-arg="wg:${pk[0]}"]`)&&await press('[data-arg="wn:1"]'),'and a gas',gas);
-    ok(await g.evaluate(n=>document.querySelectorAll('#company [data-arg^="wn:"]').length===n,Math.min(6,pk[1])),'it offers as many as the wells with that gas',pk);await shot('gas_pick');
-    ok(await press('[data-co="pjpost"]'),'posted');const J1=`pjList().find(j=>j.kind==='prospect'&&j.g==='${pk[0]}'&&j.sid==='${st.col}')`;
-    ok(await until(()=>H(`!!${J1}`),20000),'the server has the job, with its gas');const id=await H(J1+'.id'),job=`pjList().find(j=>j.id===${id})`;
+    const w=await G(`prsWorlds(prsBase('${st.col}')).map(o=>o.sid).find(s=>pfGas(s)&&prsFree(s)>2)`);ok(w&&await press(`[data-arg="w:${w}"]`),'a gas giant is picked');
+    ok(await g.evaluate(()=>!document.querySelector('#company [data-arg^="wg:"]')),'with no gas to pick: it finds whatever is there');await press('[data-arg="wn:3"]');
+    ok(await press('[data-co="pjpost"]'),'posted');const J1=`pjList().find(j=>j.kind==='prospect'&&j.sid==='${st.col}')`;
+    ok(await until(()=>H(`!!${J1}`),20000),'the server has the job');const id=await H(J1+'.id'),job=`pjList().find(j=>j.id===${id})`;
     // ---- nobody can take it: it says so, and does not count down again
     await H(`(()=>{const j=${job};j.claimAt=S.T;pjTick();return 1})()`);ok(await H(`${job}.state==='open'&&${job}.late===1`),'no yard can build a Scout: it waits');
     await G(`(()=>{uxGo('jobs:posted');renderCompany();return 1})()`);
-    ok(await until(async()=>/looking for a free pilot/.test(await txt()),20000),'its line says it is looking for a pilot',(await txt()).slice(0,600));ok(new RegExp(`Find 1 ${pk[2]} well on`).test(await txt()),'and names the gas');ok(!/NaN/.test(await txt()),'no broken time');await shot('late');
+    ok(await until(async()=>/looking for a free pilot/.test(await txt()),20000),'its line says it is looking for a pilot',(await txt()).slice(0,600));ok(!/NaN/.test(await txt()),'no broken time');await shot('late');
     // ---- a power's stores have the parts again: the newcomer buys the ship there
     const r=await J(H,`(()=>{const f=FAC_IDS.find(f=>tkrYards(${job}&&coById(${st.cid}).sid).some(R=>R.owner===f));S.econ.stock[f].wire=_pw[f]||40;const a=ledger(),t0=S.econ.treasury[f];${job}.claimAt=S.T;pjTick();const j=${job},I=indById(j.indPick),b=ledger(),d={};for(const k in b.tot)if(Math.abs(b.tot[k]-a.tot[k])>1e-6)d[k]=b.tot[k]-a.tot[k];
       return JSON.stringify({f,j,cls:I&&I.cls,port:I&&isFreeF(S.stations[I.port]),mat:I&&I.hullMat,wire:S.econ.stock[f].wire,paid:S.econ.treasury[f]-t0,d,cr:b.credits-a.credits})})()`);
     ok(r.j.state==='taken'&&r.cls==='scout'&&r.port&&r.mat.wire>0&&r.paid>0,'a new pilot buys a Scout from the power and takes the job',r);ok(!Object.keys(r.d).length&&Math.abs(r.cr)<.01,'the ledger is exact',r);
     // ---- out of sight, to the end
-    const e=await J(H,`(()=>{const L0=prsLeft('${w}').map(s=>s.i);for(let i=0;i<1200&&${job}.state!=='done';i++){for(const k in WORLDS)if((pjRunOf(${job}.run)||{}).sector===k)WORLDS[k].ents.length;S.T+=10.02;strategicTick()}const got=prSites('${w}').filter(s=>L0.includes(s.i)&&s.rev);return JSON.stringify({j:${job},n:got.length,has:got.every(s=>s.m['${pk[0]}']>0)})})()`);
-    ok(e.j.state==='done'&&e.n===1&&e.has&&e.j.paid===e.j.bid,'the well it finds holds that gas, and it is paid',e);
+    const e=await J(H,`(()=>{const L0=prsLeft('${w}').map(s=>s.i);for(let i=0;i<1200&&${job}.state!=='done';i++){for(const k in WORLDS)if((pjRunOf(${job}.run)||{}).sector===k)WORLDS[k].ents.length;S.T+=10.02;strategicTick()}return JSON.stringify({j:${job},n:prSites('${w}').filter(s=>L0.includes(s.i)&&s.rev).length})})()`);
+    ok(e.j.state==='done'&&e.n===3&&e.j.paid===e.j.bid,'three wells are found, and it is paid',e);
+    // ---- everything found, by band, on the job's own page and in the Prospect panel
+    await G(`(()=>{coPk.crews='p:${id}';renderCompany();return 1})()`);
+    const bands=JSON.parse(await H(`JSON.stringify(rgpFound('${w}').map(s=>({i:s.i,b:PR.bandN[s.b],g:rgpGases(s)})))`));
+    const listed=()=>g.evaluate(()=>{const f=document.querySelector('#company .rgpf');return f?{t:f.textContent,n:f.querySelectorAll('.rgpw').length,x:f.querySelectorAll('[data-co="rigx"]').length}:null});
+    ok(await until(async()=>{const l=await listed();return l&&l.n===bands.length&&bands.every(b=>l.t.includes(b.b+' band'))},45000),'the job\'s page lists every well under its band',{l:await listed(),bands});await shot('found');
+    // ---- a rig of the pilot's on one of them, told which gas to extract from the Company screen
+    const site=bands.find(b=>b.g.length>1),pk=site.g[site.g.length-1],oth=site.g.find(k=>k!==pk);
+    const rid=await H(`(()=>{let R;devLedger(()=>{R=prMakeRig('player','${w}',prSites('${w}')[${site.i}]);R.pid='owner001';inv.add(R.silo,'plate',20)});return R.id})()`);
+    await until(async()=>(await listed()).x>1,45000);await shot('rig_pick');
+    ok(await g.evaluate(a=>{const b=document.querySelector(`#company [data-co="rigx"][data-arg="${a}"]`);b&&b.click();return!!b},`${rid}:${pk}`),'its rig has Extract buttons');
+    ok(await until(()=>H(`prRig(${rid}).xg==='${pk}'`),20000),'the server has the choice');
+    ok(await until(()=>g.evaluate(a=>{const b=document.querySelector(`#company [data-co="rigx"][data-arg="${a}"]`);return!!b&&/ on/.test(b.className)},`${rid}:${pk}`),20000),'and the screen shows it');
+    const pump=k=>J(H,`(()=>{const R=prRig(${rid}),s=prSiteOf(R),a=ledger(),q={...R.silo},m={...s.m};for(let i=0;i<100;i++)prRigWork(R);const b=ledger(),d={},u={};for(const k in b.tot)if(Math.abs(b.tot[k]-a.tot[k])>1e-6)d[k]=b.tot[k]-a.tot[k];for(const k of GASES)u[k]=(R.silo[k]||0)-(q[k]||0);return JSON.stringify({d,u,st:R.st,xg:R.xg,m:[m,s.m]})})()`);
+    let u=await pump();ok(u.u[pk]>=48&&GASES.every(k=>k===pk||!u.u[k]),`100 ticks bring up only ${pk}, at the full rate`,u);ok(!Object.keys(u.d).length,'the ledger is exact',u.d);
+    await H(`(()=>{const R=prRig(${rid}),s=prSiteOf(R);devLedger(()=>{s.m['${pk}']=5;R.silo={plate:20}});return 1})()`);u=await pump();ok(u.u[pk]<=5&&u.u[oth]>30&&!u.xg&&!Object.keys(u.d).length,'when that gas runs out it goes back to every gas',u);
+    // ---- somebody else can't, and a gas the well lacks is refused
+    const act=(k,a)=>H(`runAs('${'${k}'}',()=>{dockErr='';dockAction('rigx','${'${a}'}');return dockErr})`.replace('${k}',k).replace('${a}',a));
+    const no=GASES.find(k=>!site.g.includes(k));ok(/has no/.test(await act('owner001',rid+':'+no)),'a gas the well lacks is refused');ok(/yours/.test(await H(`(()=>{const P=S.player;dockErr='';dockAction('rigx','${rid}:${oth}');return dockErr})()`)),'and another pilot');
+    // ---- the rig's own dock, and a Build a rig job
+    ok(await H(`(()=>{const R=prRig(${rid});devLedger(()=>{prSiteOf(R).m['${pk}']=500});return runAs('owner001',()=>/data-arg="${rid}:${oth}"/.test(prRigHtml({rig:R,rigMine:true},S.player)))})()`),'the rig\'s own screen has them too');
+    await H(`(()=>{devLedger(()=>{const c=coById(${st.cid});inv.add(c.store,'rigkit',1)});return 1})()`);
+    await G(`(()=>{uxGo('holdings:C:${st.cid}:post');renderCompany();return 1})()`);await until(()=>G(`(coById(${st.cid}).store.rigkit||0)>0`),30000);await press('[data-arg^="kgrp:Industry"]');await press('[data-arg="kind:rig"]');
+    const free=bands.filter(b=>b.i!==site.i);ok(await g.evaluate(([w,L])=>L.every(i=>document.querySelector(`#company [data-arg="pt:${w}~${i}"]`)),[w,free.map(b=>b.i)]),'Build a rig offers every well found, not one a world');
+    const f0=free[0];await press(`[data-arg="pt:${w}~${f0.i}"]`);ok(await press(`[data-arg="px:${f0.g[0]}"]`),'and which gas to extract');await shot('build_rig');await press('[data-co="pjpost"]');
+    ok(await until(()=>H(`pjList().some(j=>j.kind==='rig'&&j.item==='${w}~${f0.i}'&&j.xg==='${f0.g[0]}')`),20000),'the job carries the gas');
     ok(!errs.length,'no page errors',errs.slice(0,2));
   }catch(e){console.log('FAIL',e.stack,out.slice(-800));fails++}
   try{b&&await b.close()}catch(e){}srv.kill();sig.kill();web.close();fs.rmSync(DATA,{recursive:true,force:true});console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0)})();
