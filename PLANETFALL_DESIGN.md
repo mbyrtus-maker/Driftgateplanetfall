@@ -11820,3 +11820,12 @@ Matt, with a picture of his Station's DEFENCE PLATFORM sign crossed by dark slan
 - **Found by the same check:** a gallery's deck over the sign of a tall door (a colony's Exchange), a ceiling duct over a sign (the shipyard overlook at a level 5 Station, a freeport and the powers' cores; a Depot's tavern), a cable tray's hanging cables (command centres), the walkway props over the hangar's bay doors, and a colony street's lamppost in front of COLONY HALL.
 - **Now a doorway's sign counts as part of the doorway.** Ducts, trays and galleries already left out a wall whose doorway reached up to them; they now see the doorway up to the top of its sign (so the Exchange has no gallery on the wall of its tall door). Any other short piece that would cross a sign is left out, and a lamppost or flag slides past the sign's end.
 - **The check** runs sight lines from 3, 6 and 10 m to every door sign against the room's real triangles: nothing within 1 m of a sign crosses it at any station, your own bases or a colony from Outpost to Metropolis. Furniture further out (a stall's canopy, a workbench) can still stand between you and a sign from the side.
+
+### Post a job: Prospect (Matt, 30 Dec 2026; persistent test copy only)
+Matt: "I can't contract jobs for prospecting in posting a job". `src/persist/2123_prospectjob.js`; test `tools/tests/persist_prospectjob.js` (a guest on the galaxy server).
+- **Cause:** nothing was broken. A company could post only Supply, Haul & sell, Mine and Guard; Prospect was never one of them.
+- **Now** every Post a job panel (Company → Jobs, and a base's or a colony's Holdings) has Prospect: pick a world within 6 jumps with deposits or gas wells not found yet, and how many to find.
+- **The taker** is an independent in a real Scout, built by a freeport's yard from its own materials (none in stock: the job waits). It flies the lanes, goes down through the planet's gate and passes low over each deposit; over a gas well it launches a probe. In an open system you can see it do so, and it can be shot down (no fee). An idle scout retires after an hour and its hull goes back to the yard.
+- **What it finds** is marked on that world and ready for a Rig Kit. It is not the pilot's own survey data, so it can't be sold on and doesn't count for the story's survey step.
+- **Fee:** 550 cr for a deposit or 900 for a well, 65% of that for each one more, plus 120 cr a jump, times the bid. It scales with what was found.
+- No storyline step of its own: Act IV already has "Post a job from the Depot". The ledger is untouched.
