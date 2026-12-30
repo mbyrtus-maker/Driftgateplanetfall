@@ -11876,8 +11876,8 @@ Matt: "I can't contract jobs for prospecting in posting a job". `src/persist/213
 Matt: "What other jobs can I not post, should probably go over all of them" / "Nope just add them all as options". Code: `src/persist/2135_postall.js`
 (Prospect is `2133_prospectjob.js`); test: `tools/tests/persist_postall.js`. Persistent galaxy only.
 - **The kinds**, in five tabs on every Post a job panel (dock, Company screen, colony): Trade (Supply, Haul & sell, Freight, Gas run, Smuggle),
-  Industry (Mine, Prospect, Build a rig, Salvage), Combat (Guard, Escort, Picket, Clear a system, Corvette strike, Bounty, Raid a convoy, Strike a Depot),
-  Scouting (Recon, Flip a beacon, Plant a limpet, Claim a system), Colonies (Relief, Move people, Air support). A bounty can name an outlaw: that is a warrant.
+  Industry (Mine, Build a rig, Salvage), Combat (Guard, Escort, Picket, Clear a system, Corvette strike, Bounty, Raid a convoy, Strike a Depot),
+  Scouting (Prospect, Recon, Flip a beacon, Plant a limpet, Claim a system), Colonies (Relief, Move people, Air support). A bounty can name an outlaw: that is a warrant.
 - **Who does it:** a real independent in a real hull. Heavy Haulers, Salvage ships and Corvettes are built by a freeport's yard from its own materials;
   with none, the job waits and the pilot is told once (Prospect too). Raids and strikes are flown by an Unbound crew from the Unbound's stores. The work happens at each stop, in view and out of view;
   goods are loaded, carried and unloaded, so the ledger stays exact and there is no new economy exception.
@@ -11917,3 +11917,11 @@ Matt: "Pilots should be allowed to fabricate them on Freeport stations". Built i
 - **Make buttons off the edge, fixed with it:** the locked rows' notes (`1286_fablocks.js`) were on one line, so the Components list was about 150 px wider than the panel at every window size and each row's Make buttons sat past its right edge. The notes now wrap.
 - **Unchanged:** Calibration Matrices are made only by the freeports' works, and the overseer still orders Seals rather than making them.
 - **Test:** `tools/tests/persist_sealfab.py` (a guest through the galaxy server; ledger exact) and `persist_fablocks.py`.
+
+### Post a job: Prospect is under Scouting, and Industry opens at a colony (Matt, 30 Dec 2026)
+Matt: "Scouting doesn't have prospecting which was the WHOLE point of this. industry you can't click on." `src/persist/2135_postall.js`;
+test `ONLY=tabs tools/tests/persist_postall.js` (about 4 minutes).
+- **Cause:** a tab opened on the first job of its group. Industry's first is Mine, which a colony doesn't offer, so the colony's panel put the
+  pick back to Supply and showed Trade again. Prospect was in that tab, so no colony could reach it.
+- **Now** a tab opens on the first job this panel offers (Build a rig at a colony), and Prospect is the first job under Scouting.
+- The earlier test opened each job by setting it, not by its tab, so it missed this. The new one clicks every tab from the others, and every job.
