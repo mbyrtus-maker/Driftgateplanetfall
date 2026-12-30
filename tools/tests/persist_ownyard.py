@@ -167,7 +167,12 @@ async def body(K):
   await Hh("(()=>{const P=%s;devLedger(()=>{P.vaults=P.vaults||{};inv.add(P.vaults.ew=P.vaults.ew||{},'fe',20)});return 1})()"%HP);await K.wait(2500)
   st0=await Hh("invMass(S.stations[%s].stock)"%J(sid))
   await Hh("(()=>{window._osFeed=[];const o=keyFeed;keyFeed=function(k,m){if(k==='clipid1')_osFeed.push(String(m));return o.apply(this,arguments)};return 1})()")
-  m=await K.act('shipv','ew',3000)
+  # the Storage tab's "Across the galaxy" list has the Overview's button, at the same fee (Matt, 30 Dec 2026; 1160_hgcargo.js): click it
+  r=await GJ("""(()=>{const b=()=>{const e=document.querySelector('#dBody [data-act="shipv"][data-arg="ew"]');return e&&{t:e.textContent,on:!e.disabled}};dockTab='home';renderDock();const o=b();dockTab='storage';renderDock();
+    return JSON.stringify({o,s:b(),tab:dockTab,inAll:!!document.querySelector('#hcAll [data-act="shipv"][data-arg="ew"]'),n:document.querySelectorAll('#hcAll [data-act="shipv"]').length,here:!!document.querySelector('#hcAll [data-arg="%s"]'),w:$('dBody').scrollWidth-$('dBody').clientWidth})})()"""%sid)
+  chk('Storage offers "Ship here" as the Overview does, not for the store you are at',r['s'] and r['s']==r['o'] and r['s']['on'] and r['inAll'] and not r['here'] and r['w']<=1,r)
+  await G("(()=>{const e=document.getElementById('hcAll');if(e)e.scrollIntoView();return 1})()");await shot('4_storage_ship_here.png')
+  await G("(()=>{dockTab='storage';renderDock();document.querySelector('#hcAll [data-act=\"shipv\"][data-arg=\"ew\"]').click();return 1})()");await K.wait(3000);m=await G("String(dockErr||'')")
   h=await HJ("(()=>{const t=(S.traders||[]).find(t=>t.own&&t.own.k==='clipid1');return JSON.stringify(t?{to:t.own.to,load:t.load}:null)})()")
   chk('"Ship here" to your own Station is ordered, not refused',h and h['to']==sid and 'only to a station' not in (m or ''),{'msg':m,'trader':h})
   if h:
