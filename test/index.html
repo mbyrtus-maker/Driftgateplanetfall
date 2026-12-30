@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'636d6874c8',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'786b9928c9',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -45173,7 +45173,7 @@ Object.assign(A2_HOW,{
   v_hsjob:P=>[`Take a heist assignment (a fixer's design, or a contact's schemes), pull it, and deliver what you took to them. Counts when they pay.`,''],
   v_broker:P=>[`Take hidden work from a broker for a client who never gives their name, finish it and get paid. Counts on the pay-out.`,''],
   v_outlaw:P=>[`Take a warrant from a station's Jobs board and bring in that outlaw, dead or alive. Counts when the bounty pays.`,''],
-  vi_col:P=>[stSide(P)==='faction'?`Carry a Colony Kit to a solid world, fly low over it and press ${kb('mine')} to found a colony from orbit. Counts when it is founded.`:`Deliver supplies to a colony of your side (your power's, or any for the Compact) from its dock screen. Counts on the first delivery.`,''],
+  vi_col:P=>[stSide(P)==='faction'?`Carry a Colony Kit in a Heavy Hauler down to any planet with no colony, solid world or gas giant, come below 3,000 m and press ${kb('mine')} to found a colony from orbit. Counts when it is founded.`:`Deliver supplies to a colony of your side (your power's, or any for the Compact) from its dock screen. Counts on the first delivery.`,''],
   vi_needs:P=>[stSide(P)==='faction'?`Get food and alloy plate into one of your colonies' store. Counts once both are in.`:`Supply your side's colonies three times.`,stSide(P)==='faction'?'':`Supply runs so far: ${Math.min(3,stCt(P,'colsupply'))} of 3.`],
   vi_route:P=>[stSide(P)==='faction'?`On one of your colonies' screens, set a supply route from a source. Counts once a route is set.`:`Land at three different colonies or worlds.`,stSide(P)==='faction'?'':`Worlds landed on: ${Math.min(3,Object.keys(pxG(P).land||{}).length)} of 3.`],
   vi_role:P=>[stSide(P)==='faction'?`When one of your colonies reaches City size, pick its world role. Counts once a role is picked.`:`Help win a fight at a planetary gate: join a planet war's gate fight or take a job for one. Counts on the first.`,''],
@@ -63076,6 +63076,39 @@ let CSW_OV=0;
   if(kind==='supply'&&R&&!pjSrc(R,item,'supply',P)){const A=P.ov,k=sid+':'+item;if(A&&ITEMS[item]){const M=A.noMk=A.noMk||{};if(!M[k]){M[k]=S.T;ovLog(P,`${R.name} needs ${ITEMS[item].name}, but no market has any. I'll post a job once one does.`,'warn')}}return''}
   if(P.ov&&P.ov.noMk)delete P.ov.noMk[sid+':'+item]}return o.apply(this,arguments)}}
 
+//@src persist/2132_colfound.js
+// ============================================================ founding a colony from the build menu on the galaxy server (Matt,
+// 30 Dec 2026) "I can't seem to build a colony in a gas giant". Gas giants take a colony as any planet does (448_colonies.js), and
+// his ship, kit, faction and place were all good; the mining key (E) founded it. Nothing told him that, and the build menu could
+// not do it: its page (400_contractor.js) was only for pilots who had not declared a faction, and founding needs a declared one,
+// so the entry vanished the moment it could work. Chosen anyway, it ran on the pilot's own screen, where founding is left to the
+// host, so on the server it did nothing and said nothing. True of every planet, not only gas giants.
+//  - A declared faction keeps the build page (colony, Lair, Depot, Station): on Comms (I), and on O when no operation is on or a
+//    Colony Kit is aboard over a planet.
+//  - "Found a colony here" goes to the server, which founds it for that pilot (their ship, their hold, their messages).
+//  - With a Colony Kit aboard over a planet, the HUD says which key founds it, or why it can't be founded here yet.
+//  - The interact key with nothing to dock at names the founding key too.
+//  - However it is founded, the colony is that pilot's own (its pid): only the E key's path set it.
+{const o=coFoundHere;coFoundHere=function(){const had=new Set((S.cols||[]).map(c=>c.id)),r=o.apply(this,arguments);
+  try{if(!NET.cl&&S.player.pid)for(const c of S.cols||[])if(!had.has(c.id)&&c.owner==='player'&&!c.pid)c.pid=S.player.pid}catch(e){console.error(e)}return r}}
+{const o=cmDo;cmDo=function(k,T){if(k==='ctrcol'&&NET.cl){const w=coFoundWhy();if(w)flash('Found a colony: '+w+'.',true);else if(MP.host)netSend({t:'cofound'});return}return o.apply(this,arguments)}}
+{const o=hostRecv;hostRecv=function(L,m){if(m&&m.t==='cofound'&&!NET.cl){const c=MP.cl[L.peer];
+    if(c&&c.ready&&c.pid)try{const pid=c.pid,P=S.pilots&&S.pilots[pid],e=MP.rp&&MP.rp[pid];if(P&&e&&e.alive&&!P.docked)runAs(pid,()=>{if(W.player!==e)return;const w=coFoundWhy();if(w)flash('Found a colony: '+w+'.',true);else coFoundHere(false)})}catch(e){console.error(e)}
+    return}return o.apply(this,arguments)}}
+// a Colony Kit aboard, in flight over a planet
+function cfdOn(){const P=S&&S.player,p=W&&W.player;return!!(P&&p&&(P.cargo.colkit||0)>0&&!P.docked&&!W.dead&&!W.bridge&&pfIn(p)&&pfSurf(W.sid))}
+{const o=pfHud;pfHud=function(){const r=o.apply(this,arguments);try{if(!cfdOn())return r;const c=octx,w=coFoundWhy();c.save();c.font='600 12px "JetBrains Mono",monospace';c.textAlign='left';c.shadowColor='rgba(0,0,0,.95)';c.shadowBlur=5;
+  const y=VH/2+((S.player.cargo.rigkit||0)>0?80:62);
+  const t=w?`Colony Kit: ${w.length>96?w.slice(0,94)+'…':w}`:`${kb('mine')}: found a colony here`;c.fillStyle=w?'#f0b24a':'#7fe3a0';
+  c.strokeStyle='rgba(5,7,13,.85)';c.lineWidth=3;c.strokeText(t,VW/2+150,y);c.fillText(t,VW/2+150,y);
+  c.restore()}catch(e){console.error(e)}return r}}
+{const o=tryDock;tryDock=function(){const r=o.apply(this,arguments);try{if(!r&&cfdOn()&&!W.docking&&!W.coAnim&&!dockChoice()){const w=coFoundWhy();flash(w?'Found a colony: '+w+'.':`Nothing to dock with nearby. Press ${kb('mine')} to found a colony here.`,!!w)}}catch(e){console.error(e)}return r}}
+// ---- a declared faction's build page
+function cfdDecl(){const P=S&&S.player;return!!(P&&P.decl&&!P.sworn&&!S.unb&&!S.training)}
+{const o=cmOpts;cmOpts=function(T){const O=o.apply(this,arguments);try{if(cfdDecl()&&W&&T===W.player){const B=ctrBuildOpts(),ks=new Set(B.map(x=>x.k));return B.concat(O.filter(x=>!ks.has(x.k)&&x.k!=='none'))}}catch(e){console.error(e)}return O}}
+addEventListener('keydown',e=>{try{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||!S||!W||!W.player||W.dead||W.bridge||W.gunseat||LR||S.player.docked||e.code!==keyPh('op')||!cfdDecl())return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  if(['dock','map','company','help','journal'].some(k=>$(k)&&!$(k).hidden)||(friendlyOps().length&&!cfdOn()))return;e.preventDefault();e.stopImmediatePropagation();if(commsOpen())closeComms();else ctrBuildMenu()}catch(err){console.error(err)}},true);
+
 // ==== Post a job: Prospect (Matt, 30 Dec 2026: "I can't contract jobs for prospecting in posting a job"; persistent test copy only)
 // The powers post prospecting work and pilots fly it, but a company could post only Supply, Haul, Mine and Guard. Every Post a job
 // panel (Company → Jobs, a base's and a colony's Holdings) now has Prospect too: pick a world within PRS.near jumps that still has
@@ -63177,7 +63210,7 @@ function prsDraw(R,attr,draw){const F=pjForm,keep=[F.item,F.n],{o}=prsPick(R),m0
 
 // ==== Post a job: every other kind of work (Matt, 30 Dec 2026: "What other jobs can I not post, should probably go over all of
 // them" / "Nope just add them all as options"; persistent test copy only). PLANETFALL_DESIGN.md, "Every kind of job can be posted".
-// The board has some twenty kinds of work, but a company could post only Supply, Haul, Mine, Guard and (2132) Prospect. PAK below has
+// The board has some twenty kinds of work, but a company could post only Supply, Haul, Mine, Guard and (2133) Prospect. PAK below has
 // the rest. Each is one table entry: what can be picked, what it pays, and the stops its taker flies.
 //  - The taker is a real independent in a real hull (340_indep.js, 604_shipsparts.js): a hauler, fighter or Scout already at work, or
 //    a specialist (Heavy Hauler, Salvage ship, Corvette) a freeport's yard builds from its own materials. No materials, the job waits.

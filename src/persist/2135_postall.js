@@ -1,6 +1,6 @@
 // ==== Post a job: every other kind of work (Matt, 30 Dec 2026: "What other jobs can I not post, should probably go over all of
 // them" / "Nope just add them all as options"; persistent test copy only). PLANETFALL_DESIGN.md, "Every kind of job can be posted".
-// The board has some twenty kinds of work, but a company could post only Supply, Haul, Mine, Guard and (2132) Prospect. PAK below has
+// The board has some twenty kinds of work, but a company could post only Supply, Haul, Mine, Guard and (2133) Prospect. PAK below has
 // the rest. Each is one table entry: what can be picked, what it pays, and the stops its taker flies.
 //  - The taker is a real independent in a real hull (340_indep.js, 604_shipsparts.js): a hauler, fighter or Scout already at work, or
 //    a specialist (Heavy Hauler, Salvage ship, Corvette) a freeport's yard builds from its own materials. No materials, the job waits.

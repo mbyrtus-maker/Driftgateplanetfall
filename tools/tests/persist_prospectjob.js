@@ -1,4 +1,4 @@
-// Post a job: Prospect, from a base and a colony, for a guest on the real galaxy server (src/persist/2132_prospectjob.js; Matt, 30 Dec 2026):
+// Post a job: Prospect, from a base and a colony, for a guest on the real galaxy server (src/persist/2133_prospectjob.js; Matt, 30 Dec 2026):
 // posted through the screen, taken by an independent in a real Scout, flown out of sight and in view, paid from the treasury; ledger exact.
 //   NODE_PATH=<playwright's node_modules> node tools/tests/persist_prospectjob.js     (build first: python3 tools/build.py --persist; SHOTS=dir saves pictures)
 const {spawn}=require('child_process'),fs=require('fs'),path=require('path'),http=require('http');
@@ -44,7 +44,7 @@ const until=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms){try{if(await
     ok(await until(()=>G(`pjList().some(j=>j.kind==='prospect')&&/Find 2 deposits on /.test(document.getElementById('company').textContent)`),20000),'and it shows on the pilot\'s screen');
     ok(await G(`(()=>{coPk.crews='post';pjForm.kind='prospect';pjForm.sid='${st.sid}';const h=jbDetail(S.player,myDepots(S.player),[],[]);return /data-arg="w:/.test(h)&&/pjpost" data-arg="${st.sid}:prospect:/.test(h)&&!/n:10"/.test(h)})()`),'Company → Jobs has the same panel');
     // ---- out of sight: a real independent Scout, step by step as the server runs it
-    const RUN=(id,stop,max)=>`(()=>{const o=[];for(let i=0;i<${max};i++){const j0=pjList().find(j=>j.id===${id});for(const q of pjRuns()){const w=q.live&&(!j0||q.id!==j0.run)&&WORLDS[q.sector];if(w)inW(w,()=>{const T=S.T;for(let k=0;k<100;k++)worldUpdate(.1002);S.T=T})}S.T+=10.02;strategicTick();const j=pjList().find(j=>j.id===${id}),r=pjRunOf(j.run);if(r&&!o.length){const I=r.ind!=null?indById(r.ind):null;o.push({cls:r.cls,role:I&&I.role,mat:I&&Object.keys(I.hullMat||{}).length,to:r.path[r.path.length-1]})}if(${stop})break}const j=pjList().find(j=>j.id===${id}),r=pjRunOf(j.run);return JSON.stringify({o,j,r})})()`;
+    const RUN=(id,stop,max)=>`(()=>{const o=[];for(let i=0;i<${max};i++){const j0=pjList().find(j=>j.id===${id});for(const k in WORLDS){const w=WORLDS[k];if(j0&&j0.run&&(pjRunOf(j0.run)||{}).sector===k||!w.ents.some(e=>e.indId&&e.alive))continue;inW(w,()=>{const T=S.T;for(let k=0;k<50;k++)worldUpdate(.2);S.T=T})}S.T+=10.02;strategicTick();const j=pjList().find(j=>j.id===${id}),r=pjRunOf(j.run);if(r&&!o.length){const I=r.ind!=null?indById(r.ind):null;o.push({cls:r.cls,role:I&&I.role,mat:I&&Object.keys(I.hullMat||{}).length,to:r.path[r.path.length-1]})}if(${stop})break}const j=pjList().find(j=>j.id===${id}),r=pjRunOf(j.run);return JSON.stringify({o,j,r})})()`;
     const id=await H(`pjList().find(j=>j.kind==='prospect').id`);
     const b0=await J(H,`JSON.stringify({left:prsLeft('${solid}').length,tr:S.econ.treasury[${P}.co.w],svd:(${P}.svd||[]).length})`);
     // the guest's own system is open: keep the scout's worlds closed for this one unless it is that system
@@ -69,7 +69,7 @@ const until=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms){try{if(await
     await H(`(()=>{for(const s of prSites('${solid}'))s.rev=1;return 1})()`);ok(/Nothing is left/.test(await ref(solid+':1:medium')),'a world with nothing left is refused');
     // ---- shot down on the way: no fee, nothing found
     const w3=await H(`prsWorlds(S.stations['${st.sid}'])[0].sid`);ok(/^✓/.test(await ref(w3+':1:fast')),'one more');const id3=await H('pjList()[pjList().length-1].id');
-    r=await J(H,RUN(id3,'r',600));const kd=await J(H,`(()=>{const j=pjList().find(j=>j.id===${id3}),q=pjRunOf(j.run),n=prsLeft('${w3}').length,w=WORLDS[q.sector]||openWorld(q.sector);inW(w,()=>{prsTick();const e=w.ents.find(e=>e.pjRun===q.id);if(e)killShip(e)});return JSON.stringify({j,same:n===prsLeft('${w3}').length})})()`);
+    r=await J(H,RUN(id3,'r',600));const kd=await J(H,`(()=>{const j=pjList().find(j=>j.id===${id3}),q=pjRunOf(j.run),n=prsLeft('${w3}').length,w=WORLDS[q.sector]||openWorld(q.sector);inW(w,()=>{prsTick();const e=w.ents.find(e=>e.pjRun===q.id);if(e)killShip(e);for(let k=0;k<100;k++){S.T+=.1;worldUpdate(.1)}});return JSON.stringify({j,same:n===prsLeft('${w3}').length})})()`);
     ok(kd.j.state==='done'&&/shot down/.test(kd.j.msg)&&!kd.j.paid&&kd.same,'shot down: failed, unpaid, nothing found',kd);
     const L=await J(H,`(()=>{const l=ledger(),d={};for(const k in l.tot)if(Math.abs(l.tot[k]-(S.ledger0.tot[k]||0))>1e-6)d[k]=l.tot[k]-(S.ledger0.tot[k]||0);return JSON.stringify({d,cr:l.credits-S.ledger0.credits})})()`);
     ok(!Object.keys(L.d).length&&Math.abs(L.cr)<.01,'the ledger is exact',L);

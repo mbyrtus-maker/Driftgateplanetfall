@@ -11847,8 +11847,16 @@ Matt: "Maker's shelf needs filters". Trade → Makers' shelf at your own base wa
 - **When the last match sells** the picks stay and the list says nothing matches.
 - **Display only**, on the pilot's own screen: nothing reaches the server, and the picks reset when the page is reloaded. No storyline step: Act IV already has buying off your shelf.
 
+### Founding a colony, gas giants included, from the build menu (Matt, 30 Dec 2026; persistent test copy only)
+Matt: "I can't seem to build a colony in a gas giant". `src/persist/2132_colfound.js`; test `tools/tests/persist_colfound.py menu` and `… key` (a guest on the galaxy server).
+- **Gas giants were always meant to take a colony** (`448_colonies.js`): floating platforms over the clouds, wells pumped from Town up, the Refinery role. The rules are any planet's: a declared faction, a Heavy Hauler with a Colony Kit, no colony there yet, no hostile power holding the system, under 3,000 m.
+- **Cause (a copy of his save):** he met every rule over Corona Major, and the mining key (E) founded it. Nothing said so: the interact key (F) said "Nothing to dock with nearby." The build menu's page was only for pilots who have not declared a faction (`ctrOnly`), and founding needs a declared one, so "Found a colony here" vanished the moment it could work. Chosen anyway, it did nothing on the server, silently. The same on every planet.
+- **Now:** a declared faction keeps the build page (colony, Lair, Depot, Station) on Comms (I), and on O when no friendly operation is on or a Colony Kit is aboard over a planet. "Found a colony here" goes to the server.
+- With a kit aboard over a planet, the HUD says which key founds it, or why it can't be founded here yet; F says it too.
+- The storyline's colony step (Act VI) now says gas giants count and gives the hull and height.
+
 ### Post a job: Prospect (Matt, 30 Dec 2026; persistent test copy only)
-Matt: "I can't contract jobs for prospecting in posting a job". `src/persist/2132_prospectjob.js`; test `tools/tests/persist_prospectjob.js` (a guest on the galaxy server).
+Matt: "I can't contract jobs for prospecting in posting a job". `src/persist/2133_prospectjob.js`; test `tools/tests/persist_prospectjob.js` (a guest on the galaxy server).
 - **Cause:** nothing was broken. A company could post only Supply, Haul & sell, Mine and Guard; Prospect was never one of them.
 - **Now** every Post a job panel (Company → Jobs, and a base's or a colony's Holdings) has Prospect: pick a world within 6 jumps with deposits or gas wells not found yet, and how many to find.
 - **The taker** is an independent in a real Scout, built by a freeport's yard from its own materials (none in stock: the job waits). It flies the lanes, goes down through the planet's gate and passes low over each deposit; over a gas well it launches a probe. In an open system you can see it do so, and it can be shot down (no fee). An idle scout retires after an hour and its hull goes back to the yard.
@@ -11858,7 +11866,7 @@ Matt: "I can't contract jobs for prospecting in posting a job". `src/persist/213
 
 ### Every kind of job can be posted (Matt, 30 Dec 2026)
 Matt: "What other jobs can I not post, should probably go over all of them" / "Nope just add them all as options". Code: `src/persist/2135_postall.js`
-(Prospect is `2132_prospectjob.js`); test: `tools/tests/persist_postall.js`. Persistent galaxy only.
+(Prospect is `2133_prospectjob.js`); test: `tools/tests/persist_postall.js`. Persistent galaxy only.
 - **The kinds**, in five tabs on every Post a job panel (dock, Company screen, colony): Trade (Supply, Haul & sell, Freight, Gas run, Smuggle),
   Industry (Mine, Prospect, Build a rig, Salvage), Combat (Guard, Escort, Picket, Clear a system, Corvette strike, Bounty, Raid a convoy, Strike a Depot),
   Scouting (Recon, Flip a beacon, Plant a limpet, Claim a system), Colonies (Relief, Move people, Air support). A bounty can name an outlaw: that is a warrant.
@@ -11874,3 +11882,4 @@ Matt: "What other jobs can I not post, should probably go over all of them" / "N
 - **Escorts and pickets** count in the defence when raiders strike where they are; a picket or a Scout lets you see that system.
 - **Found with it:** a ship of class `constructor` stopped the gunboat step on the server (`GB_CLS` was a plain object); fixed in `1973_gunboats.js`.
 - No war check: nothing here runs unless a pilot posts a job.
+- **Not fixed, and not from this:** goods sometimes vanish from the ledger while a galaxy runs with a pilot's base in Mirrorwater (for example 57 Ferrite, 117 Cuprite, 27 Iridium, once). It happens on `main` without this change and with no job posted (2 of 2 runs of 4,000 s). It shows under "Fleets in muster", as an open system steps on the server. Cause not traced.
