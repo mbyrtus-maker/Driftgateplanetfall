@@ -178,3 +178,4 @@ Run them before publishing a change that touches what they cover; training.py af
 - `persist_loginlog.js`: the developers' login report on the galaxy server: refused without `dev`, visit lengths, `logins` in the server window, visits kept over a restart (`2117_loginlog.js`; `SHOTS=dir` saves pictures).
 
 - `persist_signclear.js`: nothing crosses a door's sign, by sight lines against the room's triangles, at every kind of station, your own bases and the colonies (`2111_signclear.js`; `DG_ONLY=own_` runs one group, `DG_OUT=dir` saves before/after pictures).
+- `persist_colfound.py menu|key`: founding a colony over a gas giant on the galaxy server, from the build menu and with the mining key, and what the HUD and the interact key say (`2132_colfound.js`; `PK_SAVE=` a server save, `SHOT=prefix` saves pictures).
