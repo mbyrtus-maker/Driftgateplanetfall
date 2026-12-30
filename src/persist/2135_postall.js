@@ -162,7 +162,7 @@ const PAK={
 function paShort(c){return coNeeds(c).filter(k=>ITEMS[k]&&coHours(c,k)<12)}
 function paEnemy(R,P,max){const L=[];for(const s in S.sectors){const h=paH(R.sid,s);if(h>max)continue;for(const f of paFoes(P)){const n=paCount(s,[f]);if(n)L.push({t:`${s}~${f}`,lab:`${paSide(f)} in ${paSys(s)}`,sub:`${paS(n,'ship')} · ${paJ(R,s)}`,sid:s,max:n,h})}}return L.sort((a,b)=>a.h-b.h)}
 function paReach(src,sid){return(src.deep||PIR_OK0.has(sid))&&(!src.cap||PIR_OK.has(sid))&&paH(src.sid,sid)<=src.reach}
-const PA_GRP=[['Trade',['supply','haul','freight','gas','bmrun']],['Industry',['mine','prospect','rig','salvage']],['Combat',['guard','escort','picket','sweep','corvette','bounty','raid','strike']],['Scouting',['recon','beacon','limpet','claim']],['Colonies',['relief','evac','air']]];
+const PA_GRP=[['Trade',['supply','haul','freight','gas','bmrun']],['Industry',['mine','rig','salvage']],['Combat',['guard','escort','picket','sweep','corvette','bounty','raid','strike']],['Scouting',['prospect','recon','beacon','limpet','claim']],['Colonies',['relief','evac','air']]];
 for(const k in PAK){PJB.kinds[k]=PAK[k].name;PJF_SAY[k]=PAK[k].say;PJR.cls[k]=IND.line[PAK[k].role]?IND.line[PAK[k].role][0]:'striker'}
 const paIs=k=>Object.prototype.hasOwnProperty.call(PAK,k);
 // ============================================================ the job
@@ -266,9 +266,11 @@ const PA_DO={load:'loading',drop:'unloading',gload:'emptying the silo',gdrop:'un
 // ============================================================ the panels
 // the kinds in groups: one group shows at a time (the group of the picked kind)
 function paKinds(h,col){if(typeof h!=='string')return h;const F=pjForm,G=PA_GRP.map(([g,L])=>[g,L.filter(k=>PJB.kinds[k]&&(col?k!=='mine':!(PAK[k]||{}).colOnly))]),cur=(G.find(g=>g[1].includes(F.kind))||G[0])[0];
-  return h.replace(/(?:<button[^>]*data-(?:act|co)="pjf" data-arg="kind:\w+"[^>]*>[^<]*<\/button>\s*)+/,m=>{const a=/data-act=/.test(m)?'act':'co',b=(on,k,t,tab)=>`<button class="${a==='act'?'btn sm':''}${on?(a==='act'?' pri':'on'):''}" type="button" data-${a}="pjf" data-arg="${tab?'kgrp':'kind'}:${k}">${t}</button>`;
-    return`${G.map(g=>b(g[0]===cur,g[0],g[0],1)).join('')}</div><div class="${a==='co'?'coopts':''}" style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0">${G.find(g=>g[0]===cur)[1].map(k=>b(F.kind===k,k,PJB.kinds[k])).join('')}`})}
-function paKgrp(g){const G=PA_GRP.find(x=>x[0]===g);if(G&&!G[1].includes(pjForm.kind))pjForm.kind=g==='Colonies'?'relief':G[1][0]}
+  return h.replace(/(?:<button[^>]*data-(?:act|co)="pjf" data-arg="kind:\w+"[^>]*>[^<]*<\/button>\s*)+/,m=>{const a=/data-act=/.test(m)?'act':'co',b=(on,k,t,tab)=>`<button class="${a==='act'?'btn sm':''}${on?(a==='act'?' pri':'on'):''}" type="button" data-${a}="pjf" data-arg="${tab?'kgrp:'+k+':'+tab:'kind:'+k}">${t}</button>`;
+    return`${G.map(g=>b(g[0]===cur,g[0],g[0],g[1][0])).join('')}</div><div class="${a==='co'?'coopts':''}" style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0">${G.find(g=>g[0]===cur)[1].map(k=>b(F.kind===k,k,PJB.kinds[k])).join('')}`})}
+// a tab names the job it opens on: the first of its group this panel offers (a colony has no Mine, and picking it there threw
+// the panel back to Trade, so Industry "can't be clicked": Matt, 30 Dec 2026)
+function paKgrp(a){const[g,k]=a.split(':'),G=PA_GRP.find(x=>x[0]===g);if(G&&!G[1].includes(pjForm.kind))pjForm.kind=k||G[1][0]}
 {const o=coClick;coClick=function(act,arg){if(act==='pjf'&&/^kgrp:/.test(String(arg))){paKgrp(String(arg).slice(5));renderCompany();return}return o.apply(this,arguments)}}
 {DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='pjf'&&/^kgrp:/.test(String(arg))){paKgrp(String(arg).slice(5));renderDock();return}return o.apply(this,arguments)},'2135_postall');}
 // what is picked, made good for this base

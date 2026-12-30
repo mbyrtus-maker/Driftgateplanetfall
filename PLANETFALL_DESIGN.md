@@ -11876,8 +11876,8 @@ Matt: "I can't contract jobs for prospecting in posting a job". `src/persist/213
 Matt: "What other jobs can I not post, should probably go over all of them" / "Nope just add them all as options". Code: `src/persist/2135_postall.js`
 (Prospect is `2133_prospectjob.js`); test: `tools/tests/persist_postall.js`. Persistent galaxy only.
 - **The kinds**, in five tabs on every Post a job panel (dock, Company screen, colony): Trade (Supply, Haul & sell, Freight, Gas run, Smuggle),
-  Industry (Mine, Prospect, Build a rig, Salvage), Combat (Guard, Escort, Picket, Clear a system, Corvette strike, Bounty, Raid a convoy, Strike a Depot),
-  Scouting (Recon, Flip a beacon, Plant a limpet, Claim a system), Colonies (Relief, Move people, Air support). A bounty can name an outlaw: that is a warrant.
+  Industry (Mine, Build a rig, Salvage), Combat (Guard, Escort, Picket, Clear a system, Corvette strike, Bounty, Raid a convoy, Strike a Depot),
+  Scouting (Prospect, Recon, Flip a beacon, Plant a limpet, Claim a system), Colonies (Relief, Move people, Air support). A bounty can name an outlaw: that is a warrant.
 - **Who does it:** a real independent in a real hull. Heavy Haulers, Salvage ships and Corvettes are built by a freeport's yard from its own materials;
   with none, the job waits and the pilot is told once (Prospect too). Raids and strikes are flown by an Unbound crew from the Unbound's stores. The work happens at each stop, in view and out of view;
   goods are loaded, carried and unloaded, so the ledger stays exact and there is no new economy exception.
@@ -11927,3 +11927,11 @@ Matt: "My galaxy is short med supplies, food, and nitrel". `src/persist/2150_foo
 - **Nitrel** needed no change: it comes from the same gas wells, and comes back as they are worked.
 - **Checked on a copy of his save, 6 game hours, one run each way:** without this, food stayed at 0 for the other powers and his creep stayed. With it, all creep was gone within an hour, Varkesh and Ostrova held about 200 and 290 t of Food, each freeport 190 t or more, and each power 120 t of Med Supplies. Faction balance was not checked.
 - No storyline step: no new thing for a pilot to do.
+
+### Post a job: Prospect is under Scouting, and Industry opens at a colony (Matt, 30 Dec 2026)
+Matt: "Scouting doesn't have prospecting which was the WHOLE point of this. industry you can't click on." `src/persist/2135_postall.js`;
+test `ONLY=tabs tools/tests/persist_postall.js` (about 4 minutes).
+- **Cause:** a tab opened on the first job of its group. Industry's first is Mine, which a colony doesn't offer, so the colony's panel put the
+  pick back to Supply and showed Trade again. Prospect was in that tab, so no colony could reach it.
+- **Now** a tab opens on the first job this panel offers (Build a rig at a colony), and Prospect is the first job under Scouting.
+- The earlier test opened each job by setting it, not by its tab, so it missed this. The new one clicks every tab from the others, and every job.
