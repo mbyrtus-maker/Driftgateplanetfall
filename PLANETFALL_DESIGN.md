@@ -12007,3 +12007,17 @@ Matt: "confusing and conflicting text" ("Bring 1 Station Kit to Bilgewater Depot
   were right. While a page is drawn each job now has a time of its own.
 - Found with it: two jobs due at the same moment both counted the same free pilot, so the second went to a power's pilot with no ship behind
   it (against "no one-off contractors", 29 Nov 2026). Each now gets a pilot of its own, or waits (`src/persist/2150_takers.js`).
+
+### Rig jobs find a pilot, and one job for one deposit (Matt, 30 Dec 2026)
+Matt: "seems we're having troubel finding pilots who will build rigs", then "oh someone took the first one". `src/persist/2150_takers.js`,
+`2165_jobtwice.js`; test `tools/tests/persist_takers.js`. Traced on a copy of the live save of that minute.
+- **Not stuck, but slow.** A rig needs a Heavy Hauler (12 Conduit). The freeports had none and only one power did, now and then; a waiting
+  job looked every 2 minutes. Both of his jobs were for the same well, so the second pilot would have found a rig standing there.
+- **Now** hauling independents who fly a Heavy Hauler take rig and Depot jobs too, and a waiting job looks again every tick.
+- **Full galaxy:** all 18 places were taken, 12 by fighters with nothing to do, and no miner was left, so a mining job waited 3 to 55 minutes
+  for someone to die. A fighter idle for an hour now changes trade for a posted job: its parts are sold and its ship is broken up at the
+  freeport for the new one (starter hulls only, the last 4 of a trade stay). The ledger is exact.
+- **One job for one target:** Build a rig, Claim a system, Flip a beacon and Plant a limpet no longer offer or accept a target one of your
+  jobs already has. An open job whose deposit has a rig, or whose twin is under way, is withdrawn with no fee.
+- **Salvage** offers only wrecks that last 15 more minutes; one with a few minutes left was gone before the ship came.
+- On that save every kind of job is taken 3 to 4 minutes after posting (before: mining up to 55, corvette strike 19, salvage 15).
