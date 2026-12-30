@@ -20,5 +20,9 @@ function pjlFix(){if(NET.cl||!S)return;for(const r of S.pjRuns||[]){if(!r.live||
 // the Company screen's Jobs page: where the contractor is, not the placeholder
 function pjlText(h){if(typeof h!=='string'||!S)return h;for(const j of pjList()){if(j.state!=='taken'||!(j.due>1e11))continue;let t=j.line||'';try{t=pjRunLine(j)||t}catch(e){}
     const old=`${fmtT(Math.max(0,j.due-S.T))} left`;if(h.includes(old))h=h.split(old).join(esc(t||'under way'))}return h}
-{const o=jbHtml;jbHtml=function(){return pjlText(o.apply(this,arguments))}}
-{const o=jbDetail;jbDetail=function(){return pjlText(o.apply(this,arguments))}}
+// Every job under way has the same placeholder time, so the first one's line was put on all of them ("Bring 1 Station Kit … prospecting
+// Corona Major", Matt, 30 Dec 2026: "confusing and conflicting text"). While the page is drawn each has a time of its own.
+function pjlDraw(draw){const L=S?pjList().filter(j=>j.state==='taken'&&j.due>1e11):[],d=L.map(j=>j.due);L.forEach((j,i)=>j.due=1e12+S.T+i*60);
+  try{return pjlText(draw())}finally{L.forEach((j,i)=>j.due=d[i])}}
+{const o=jbHtml;jbHtml=function(){const a=arguments,t=this;return pjlDraw(()=>o.apply(t,a))}}
+{const o=jbDetail;jbDetail=function(){const a=arguments,t=this;return pjlDraw(()=>o.apply(t,a))}}

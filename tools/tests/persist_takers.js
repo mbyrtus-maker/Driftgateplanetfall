@@ -74,7 +74,9 @@ const GASES=['hy','nt','kr','sv','hl'];
     ok(await H(`(()=>{const R=prRig(${rid});devLedger(()=>{prSiteOf(R).m['${pk}']=500});return runAs('owner001',()=>/data-arg="${rid}:${oth}"/.test(prRigHtml({rig:R,rigMine:true},S.player)))})()`),'the rig\'s own screen has them too');
     await H(`(()=>{devLedger(()=>{const c=coById(${st.cid});inv.add(c.store,'rigkit',1)});return 1})()`);
     await G(`(()=>{uxGo('holdings:C:${st.cid}:post');renderCompany();return 1})()`);await until(()=>G(`(coById(${st.cid}).store.rigkit||0)>0`),30000);await press('[data-arg^="kgrp:Industry"]');await press('[data-arg="kind:rig"]');
-    const free=bands.filter(b=>b.i!==site.i);ok(await g.evaluate(([w,L])=>L.every(i=>document.querySelector(`#company [data-arg="pt:${w}~${i}"]`)),[w,free.map(b=>b.i)]),'Build a rig offers every well found, not one a world');
+    
+    // (a power may have set up a rig of its own on one of them by now)
+    const rg=JSON.parse(await H(`JSON.stringify(prSites('${w}').map(s=>{const R=s.rig&&prRig(s.rig);return s.rig?(R?R.owner:String(s.rig)):0}))`));if(rg.some(x=>x&&x!=='player'))console.log('  (others hold: '+rg.join(',')+')');const free=bands.filter(b=>!rg[b.i]);ok(await g.evaluate(([w,L])=>L.every(i=>document.querySelector(`#company [data-arg="pt:${w}~${i}"]`)),[w,free.map(b=>b.i)]),'Build a rig offers every well found, not one a world',await g.evaluate(()=>document.querySelector('#company').textContent.slice(-900)));
     const f0=free[0];await press(`[data-arg="pt:${w}~${f0.i}"]`);ok(await press(`[data-arg="px:${f0.g[0]}"]`),'and which gas to extract');await shot('build_rig');await press('[data-co="pjpost"]');
     ok(await until(()=>H(`pjList().some(j=>j.kind==='rig'&&j.item==='${w}~${f0.i}'&&j.xg==='${f0.g[0]}')`),20000),'the job carries the gas');
     ok(!errs.length,'no page errors',errs.slice(0,2));
