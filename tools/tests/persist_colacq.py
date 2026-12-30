@@ -36,7 +36,7 @@ async def body(K):
   K.check('and it names the diplomatic route','cession' in g['h'],g['h'][:600])
   # locked where the guest holds no base (C), saying why
   g=await J(f"(()=>{{const c=coById({ic});return JSON.stringify({{w:cqBuyWhy(S.player,c),h:cqCard(c,S.player)}})}})()")
-  K.check('a colony in a system you do not hold: locked, saying why','Depot or Station first' in g['w'] and 'disabled' in g['h'],g['w'])
+  K.check('a colony in a system you do not hold: locked, saying why',"won't sell it from under their guns" in g['w'] and 'disabled' in g['h'],g['w'])
   pr=await K.Hh(f"cqPrice(coById({ia}))");wk=await K.Hh(f"cqWorth(coById({ia}))")
   K.check('a power asks 1.5x the worth, and the worth is hours of its tax',pr>=wk*1.4 and wk>=10*1200*12*0.99,[pr,wk])
   t0=await K.Hh("Math.floor(S.econ.treasury.co_clipid1)");v0=await K.Hh("Math.floor(S.econ.treasury.varkesh)")

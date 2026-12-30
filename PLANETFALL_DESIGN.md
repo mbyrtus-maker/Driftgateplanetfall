@@ -11883,3 +11883,12 @@ Matt: "What other jobs can I not post, should probably go over all of them" / "N
 - **Found with it:** a ship of class `constructor` stopped the gunboat step on the server (`GB_CLS` was a plain object); fixed in `1973_gunboats.js`.
 - No war check: nothing here runs unless a pilot posts a job.
 - **Not fixed, and not from this:** goods sometimes vanish from the ledger while a galaxy runs with a pilot's base in Mirrorwater (for example 57 Ferrite, 117 Cuprite, 27 Iridium, once). It happens on `main` without this change and with no job posted (2 of 2 runs of 4,000 s). It shows under "Fleets in muster", as an open system steps on the server. Cause not traced.
+
+### A deeds office on every Freeport world (Matt, 30 Dec 2026; persistent test copy only)
+Matt: "Need a deeds place on Freeport worlds." He was landed at Cindermoss Hold, a world that had gone over to the Freeport Compact. Every colony you can buy was meant to have a Deed broker on foot ("A Deed broker at every colony you can buy"), but at an Outpost-size colony neither the market nor the street has room for his booth, so he was silently left out; every Freeport world in Matt's galaxy is an Outpost. `src/persist/2138_deedoffice.js`:
+- **An office of his own.** Where no booth fits, the broker gets a room through a door signed "Deed broker" (`dlShop`, as in big places). At an Outpost it is off the spaceport hall, in sight of where you start. The powers' Outposts get it too.
+- **One rule for a Compact world, wherever it is offered** (its own office, the colony's screen, Company → Holdings, the freeports): the rule of "The Freeport Compact's deeds" (`cdColWhy`). Until now the world's own broker always asked for the system's base, and so refused worlds the freeports would sell.
+- **Its system's Compact Depot** is on sale at the office as well, as at that Depot's own broker. All other Compact deeds stay with the freeports' brokers.
+- Credits go from buyer to the Compact as before; the ledger stays exact.
+- **The Outfitter** was missing from Outposts for the same reason; he gets a shop of his own there too (Matt: "Fix both").
+- Test: `tools/tests/persist_deedoffice.py` (a guest on the galaxy server: the broker within reach at every size and owner of colony, both sales, the refusals). Also bought Cindermoss Hold from its office on a copy of Matt's save. `persist_deeds.js` can't run since the test page refuses solo games (`1820_nosolo.js`), with or without this change.
