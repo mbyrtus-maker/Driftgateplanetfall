@@ -11741,6 +11741,27 @@ Matt asked what keeps the powers from Ascendancy ("is it strain that keeps peopl
 - **The fix:** the payment is compared with the whole credits due. The numbers are unchanged: 2 hours' wait, then about 7 hours beside one power. Never the Hegemon or the power the system left.
 - **What holds Ascendancy back** (his save and 54 hours of its backups): not strain. Of 363 systems the powers lost, 269 were captured by another power, 91 were left empty and 3 rebelled. The best climb was Ostrova's 24.5, with 24 or more held for about 40 minutes. 24 hours ahead from the save, 10 copies each, strategic-only: the leader averaged 13.6 systems as it was, 13.5 without strain, 14.0 without the truce at 20, 14.8 with rebels winnable; no Ascendancy in any.
 
+### One company, one colour and one symbol (Matt, 26 Dec 2026; persistent test copy only)
+Matt: "Why do you still render my company color as crimson. Please change all references to company colors to what was selected at the time of company creation and do not default to the crimson anywhere in the code." / "And symbol". `src/persist/2108_onecolour.js`, with edits in `1316_copal.js`, `2063_visityard.js`, `1901_owncol.js` and `1011_mapslots.js`; test `tools/tests/persist_onecolour.py` (two pilots on the real galaxy server).
+- **Cause:** his save holds Cobalt. The server works out the colour of every round, laser, missile, jump flash and explosion and sends it with the effect. For a company's ships and bases it used its own pilot's company colour; that pilot has no company, and "no colour" read as the first tile, Crimson. So his crews, capitals and Stations fired and jumped in Crimson on every screen, his own too.
+- **The server** now colours each effect by its owner: a declared faction's founder's colour, else the company owned or joined; an effect with no owner takes the colour of the company holding the system. Powers, independents and weapons with a colour of their own are unchanged.
+- **No default colour or symbol:** a pilot with no company is plain gold. The company form starts with no colour and no symbol picked, and Save asks for both. A company the game has to give a colour (an old save's) gets Crimson only when every other tile is taken. A base whose company has no symbol shows a blank board, never the crown.
+- **Also in the owner's colour now:** crews and capitals in a power's hull (markers), the map's depot squares and side panel, a system's scope, a colony's buildings when another company holds the system, and pilots' names in the online lists and on the map.
+- Looks only: no rule, store or owner is touched. No storyline step: nothing new for a pilot to do.
+
+### Gunboats wear their company's colour (Matt, 26 Dec 2026; persistent test copy only)
+Matt: "I dont' think the gunboats are adopting the company colors either." True: a gunboat draws from meshes of its own
+(`1976_gbform.js`), painted only in its builder's colours, so none of the company paint reached it, on any screen.
+- **Now** a gunboat whose pilot flies for a company (or declared faction) keeps its line's plating and wears the company's colour where
+  its line's colour was: bands, panels, lit windows and drives. All six, closed and open, on every screen, your own included; also docked,
+  in either pilot's hangar, stored, berthed on a capital, and in the yard's picture of the one you fly (`gbCol`, `gbMine`, `gbPaint`).
+  The Thistle's flesh stays flesh. The Jackdaw's taken pieces keep their first owners' faded plating.
+- **Unchanged:** a pilot with no company, the makers' CEOs, and the ones for sale at a power's yard. The closed Huckster is still
+  a Medium Hauler to other pilots, in the company's colour as that pilot's other ships are.
+- A gunboat's lasers reach other screens in the company's colour (`1979_gbguns.js`), and on them a company pilot's drive burns in it
+  too, for every hull, unless the pilot has picked a trail colour (`2108_onecolour.js`).
+- **Test:** `tools/tests/persist_gbcolour.py` (two pilots on the real server).
+
 ### Desk and table labels on the furniture (Matt, 26 Dec 2026; persistent test copy only)
 Matt, in his Station's office: "Put company not on a banner but on the screen, for the command table put it on the side of the table. not on a floating banner."; of the company sign: "Goes off the screen"; of the Map table: "Move from overhead banner to label on the side"; of the command centre's wall map: "Half the screen is displayed on the wall without a background." `src/persist/2105_furnlabels.js`; test `tools/tests/persist_furnlabels.py` (a guest on the galaxy server). Graphics only.
 - **Desks:** the Company desk's name and line are on its own monitor, as the consoles' are (`wlScrDraw`). Every desk with a use point follows the same rule, so a colony's Administrator's desk and a hotel's desk do too.
@@ -11759,7 +11780,7 @@ Matt, with pictures of his Station's concourse sign over a wall and screen in an
 - **Checked:** 153 spots in 17 rooms; 2,048 sample points on signs showed through walls or floors before, none now, and none in clear sight was lost.
 
 ### Depot missions sit in the main job types, wrecks under Scavenge (Matt, 26 Dec 2026; persistent test copy only)
-Matt: "Shouldn't depot missions be categorized into the main missions?", then "We have a Scavenge ship now correct? Why not just create a new category called Scavenge, for Wrecks on land and in space?" `src/persist/987_jobcats.js` and `2108_scavenge.js`; tests `tools/tests/persist_jobstabs.py` (a guest on the galaxy server) and `jobcats.py`.
+Matt: "Shouldn't depot missions be categorized into the main missions?", then "We have a Scavenge ship now correct? Why not just create a new category called Scavenge, for Wrecks on land and in space?" `src/persist/987_jobcats.js` and `2120_scavenge.js`; tests `tools/tests/persist_jobstabs.py` (a guest on the galaxy server) and `jobcats.py`.
 - **The Depot type is gone.** Under Fight: Convoy in (Escorts), Defend (Guard, or Brood when the Brood are the attackers), Sweep (Raids), Picket (Guard). Recover the wreck is under Scavenge. Pay, who may take them and flying to the depot to take one are unchanged; the row still says which depot.
 - **Scavenge**, a type between Scout and Corvette, with two filters. A Salvage ship opens the board on it.
   - **In space:** the depots' recovery missions, every wreck drifting where you have intel (the ones your galaxy map marks with an amber ✕), and ancient wrecks you have found.
@@ -11783,6 +11804,15 @@ Matt, docked at his own Station in a Huckster: "I'm in a gunboat how come I don'
 - **Tips** on an outlaw are still sold only at freeports and the powers' stations, so the button is left off at your base.
 - **Not added:** convoy raids, power convoys' escorts and claims, still on the boards of those who post them.
 - **Checked** on a copy of his save (Corona Deep Station): warrants 0 to 8, Haul 1 to over 30, Scout 0 to about 14. The board takes about 10 ms to draw up, was under 1. No storyline step: Act V already has the warrant.
+
+### The login report (Matt, 27 Dec 2026; persistent test copy only)
+Matt: "I want a developer report on who has logged in and for how long to be pulled when requested." `src/persist/2117_loginlog.js`; test `tools/tests/persist_loginlog.js` (two guests on the galaxy server, and a server restart).
+- **Where:** "Login report" in the Galaxy server section of the developer panel (Ctrl+Alt+D), for developer pilots only (checked on the server), and `logins [days | all]` in the server window (needs `server/server.js` from this change). 24 hours, 7 days (the default), 30 days or all.
+- **What:** each pilot's time online, visits, last seen and first login, then every visit with when it began, when it ended and its length. Times are in the reader's own time zone.
+- **A visit** is the time connected, setting up a pilot and sitting idle included. Back within 5 minutes (a server restart on a new build, a reload, a lost link) goes on with the same visit, and the time away is not counted.
+- **Kept** in `pilots.json` (`rec[pid].vis`, the last 500 a pilot), so visits outlive a galaxy reset. The server looks every 2 s; if it dies without saving, a visit can be up to a minute short.
+- **Before this build** only each pilot's first and latest login were kept, so those visits have no length.
+- A developer tool: no storyline step.
 
 ### Nothing crosses a door's sign (Matt, 26 Dec 2026; persistent test copy only, graphics only)
 Matt, with a picture of his Station's DEFENCE PLATFORM sign crossed by dark slanted lines: "There's lines in front of the signs at stations and colonies". `src/persist/2111_signclear.js`; test `tools/tests/persist_signclear.js`.

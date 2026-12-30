@@ -13,7 +13,7 @@
 //             front-line resupply), Planets (colony, rig and gas jobs)
 //   Mine      Ore contracts, Maker quotas
 //   Scout     Beacons, Recon, Surveys
-//   Scavenge  In space, On planets: every wreck you know of (2108_scavenge.js)
+//   Scavenge  In space, On planets: every wreck you know of (2120_scavenge.js)
 //   Corvette  Combat, Frontier, Intel, Black market, Field (the contract's kind)
 // Depot missions (394_depotwork.js) had a Depot type of their own; (Matt, 26 Dec 2026: "Shouldn't depot missions be categorized into
 // the main missions?") each now sits with the work it is: Convoy in under Fight / Escorts, Defend under Fight / Guard (Brood when the
@@ -70,7 +70,7 @@ JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.
       detail:()=>cvJobDetail(J,P,false)})}}catch(e){console.error(e)}return out},'987_jobcats');
 // a row that sits under another type on the board: refit-parts escorts under Fight, depot missions with their work, fallen wrecks under Scavenge
 function jcMove(j){if(j.ty==='cvesc')return'fight';if(j.ty==='depot'){const d=jcDpm(j);return d?d[0]:'fight'}if(j.ty==='mine'&&jobPre(j.id)==='pjx')return'scav';return null}
-// (the layer that gives the rows their type and filter is in 2108_scavenge.js: it must be the outermost)
+// (the layer that gives the rows their type and filter is in 2120_scavenge.js: it must be the outermost)
 // the two rows, counted on every job (a job several powers offer counts once, as on the board)
 function jcBar(){const rows=JC_ALL.filter(j=>!(String(j.id).startsWith('bmr:')||j.bm)),seen=new Set(),U=[];for(const j of rows){const k=jbKey(j)||j.id;if(seen.has(k))continue;seen.add(k);U.push(j)}
   const n=f=>U.filter(f).length,btn=(act,k,lab,on,c)=>`<button class="cov${on?' on':''}" type="button" data-act="${act}" data-arg="${k}" aria-pressed="${on}">${lab} ${c}</button>`;

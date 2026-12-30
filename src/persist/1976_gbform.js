@@ -110,6 +110,12 @@ function gbPt(e,key,q,o){const M=gbPose(key,gbK(e))[q[0]],s=e.gbDis?GBX.R*1.25*G
   qRot(e.q,(M[0]*x+M[4]*y+M[8]*z+M[12])*s,(M[1]*x+M[5]*y+M[9]*z+M[13])*s,(M[2]*x+M[6]*y+M[10]*z+M[14])*s,o);o.x+=e.x;o.y+=e.y;o.z+=e.z;return o}
 
 // ---- meshes
+// The paint (Matt, 26 Dec 2026: "I don't think the gunboats are adopting the company colors either"): a company's gunboat keeps its own
+// line's plating and wears the company's colour where that line's colour was: bands and panels, lit windows and drives. gbCol is that
+// colour for a ship in the world (on every screen, its pilot's too), gbMine for your own ship and stored ones; null leaves it as built.
+function gbCol(e){try{return e?cmcCol(cmcOwnKey(e)):null}catch(x){return null}}
+function gbMine(){try{return cmcCol(cmcKey(pkeyOf(S.player)))}catch(x){return null}}
+function gbPaint(P,fac,col){if(!col)return P;const Q=mdlPal('fhc:'+col),F=hexRGB(col),c=P.c.slice();c[5]=Q.c[5];if(fac==='brood')c[6]=mixC(F,[1,1,.85],.18);else{c[3]=Q.c[3];c[6]=Q.c[6]}return{c,e:P.e}}
 function gbPal(key,own){const F={freeport:'neutral',pirate:'pirate'}[key]||key;const b=mdlPal(F);if(!own||own===key)return b;
   // a piece the Unbound took: its first owner's paint, faded and dirtied toward their sand
   const a=mdlPal(key==='freeport'?'neutral':key),u=mdlPal('pirate'),K=[.5,.45,.2,.42,0,.35,.35];return{c:a.c.map((c,i)=>i<7?scaleC(mixC(c,u.c[i],K[i]),i<4?.86:1):c),e:a.e}}
@@ -118,21 +124,27 @@ function gbTris(g,X,p,pal,M){const n=p.k,P=new Int16Array(GBM.b,p.o,n*9),R=new U
     if(M)for(let j=0;j<9;j++)v[j]*=GBX.unit;
     const ux=v[3]-v[0],uy=v[4]-v[1],uz=v[5]-v[2],wx=v[6]-v[0],wy=v[7]-v[1],wz=v[8]-v[2];let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;const l=Math.hypot(nx,ny,nz);if(l<1e-12)continue;nx/=l;ny/=l;nz/=l;
     const r=R[t],c=pal.c[r],s=H[t]/150,em=pal.e[r];for(let j=0;j<3;j++)g.d.push(v[j*3],v[j*3+1],v[j*3+2],nx,ny,nz,c[0]*s,c[1]*s,c[2]*s,em)}}
-function gbTag(m,key,R){const f=GBM_IDX[key].fac,s=f==='freeport'?'neutral':f;try{RSH.info.set(m,{mat:rshMat(s),col:rshCol(s),kind:'ship',R});if(s!=='brood')rgxMark(m)}catch(e){}return m}
+function gbTag(m,key,R,col){const f=GBM_IDX[key].fac,s=f==='freeport'?'neutral':f;try{RSH.info.set(m,{mat:rshMat(s),col:col?hexRGB(col):rshCol(s),kind:'ship',R});if(s!=='brood')rgxMark(m)}catch(e){}return m}
 function gbLine(){const L=new GB();L.seg([0,0,0],[0,0,0],[0,0,0]);return L.upload(true)}
 function gbEng(key,t){const X=GBM_IDX[key],P=gbPose(key,t),u=GBX.unit;return X.e.map(q=>{const M=P[q[0]],x=q[1],y=q[2],z=q[3];return[(M[0]*x+M[4]*y+M[8]*z+M[12])*u,(M[1]*x+M[5]*y+M[9]*z+M[13])*u,(M[2]*x+M[6]*y+M[10]*z+M[14])*u,q[4]*u*.24]})}
 // the closed ship as one mesh, in the form shipMesh gives (yards, hangars, wrecks)
-function gbWhole(key){const k='gbw'+key;if(MESH[k])return MESH[k];const X=GBM_IDX[key],P=gbPose(key,0),g=new GB();for(const p of X.parts)gbTris(g,X,p,gbPal(p.f||X.fac,X.fac),P[p.n]);
-  return MESH[k]={hull:gbTag(g.upload(),key,1),rim:gbLine(),eng:gbEng(key,0),mdl:true}}
-function gbParts(key){if(GBF.mesh[key])return GBF.mesh[key];const X=GBM_IDX[key],L={};for(const p of X.parts){const g=new GB();gbTris(g,X,p,gbPal(p.f||X.fac,X.fac),null);if(g.d.length)L[p.n]=gbTag(g.upload(),key,1.45)}return GBF.mesh[key]=L}
+function gbWhole(key,col){const k='gbw'+key+(col?':'+col:'');if(MESH[k])return MESH[k];const X=GBM_IDX[key],P=gbPose(key,0),g=new GB();for(const p of X.parts)gbTris(g,X,p,gbPaint(gbPal(p.f||X.fac,X.fac),X.fac,col),P[p.n]);
+  return MESH[k]={hull:gbTag(g.upload(),key,1,col),rim:gbLine(),eng:gbEng(key,0),mdl:true}}
+function gbParts(key,col){const k=key+(col?':'+col:'');if(GBF.mesh[k])return GBF.mesh[k];const X=GBM_IDX[key],L={};for(const p of X.parts){const g=new GB();gbTris(g,X,p,gbPaint(gbPal(p.f||X.fac,X.fac),X.fac,col),null);if(g.d.length)L[p.n]=gbTag(g.upload(),key,1.45,col)}return GBF.mesh[k]=L}
 // in the world pass the hull itself is drawn part by part (gbDraw): the ship loop gets an empty mesh and the engines' places
 function gbFly(e,key){const m=GBF.empty||(GBF.empty={hull:(()=>{const g=new GB();for(let i=0;i<3;i++)g.d.push(0,0,0,0,1,0,0,0,0,0);const u=g.upload();try{RSH.info.set(u,{mat:'civ',col:[0,0,0],kind:'none',R:1})}catch(x){}return u})(),rim:gbLine()});
   // engine points are laid out at the ship's drawn scale; a disguised or open ship's radius differs from it
   const s=(e.gbDis?GBX.R:(e.st.gb0&&e.st.gb0.r)||GBX.R)/(e.st.radius||GBX.R);return{hull:m.hull,rim:m.rim,eng:gbEng(key,gbK(e)).map(v=>v.map(x=>x*s)),mdl:true}}
 {const o=draw3D;draw3D=function(){GBF.on=1;try{return o.apply(this,arguments)}finally{GBF.on=0;GBF.cur=null}}}
-{const o=meshFac;meshFac=function(e){if(GBF.on&&GBM.ready&&e&&e.type==='ship'&&gbOf(e)){GBF.cur=e;return'gbfly'}return o.apply(this,arguments)}}
+{const o=meshFac;meshFac=function(e){if(GBF.on&&GBM.ready&&e&&e.type==='ship'&&gbOf(e)){GBF.cur=e;return'gbfly'}
+  // docked, in a hangar, a jump or a wreck: the closed ship in its owner's paint (a stored ship has no owner of its own: it is yours)
+  if(e&&GB_CLS[e.cls]){const c=e.type==='ship'?gbCol(e):e.side==='player'?gbMine():null;if(c)return'fhc:'+c}return o.apply(this,arguments)}}
 {const o=shipMesh;shipMesh=function(fac,cls){if(fac==='gbfly'){const e=GBF.cur,k=gbOf(e);if(e&&k)return gbFly(e,k);arguments[0]='halcyon'}
-  const k=GB_CLS[cls];if(!k)return o.apply(this,arguments);if(GBM.ready)return gbWhole(k);arguments[1]='heavy';return o.apply(this,arguments)}}
+  const k=GB_CLS[cls];if(!k)return o.apply(this,arguments);
+  if(GBM.ready)return gbWhole(k,GBF.yard||(typeof fac!=='string'?null:fac.startsWith('fhc:')?fac.slice(4):fac==='freehold'||fac==='player'?gbMine():null));arguments[1]='heavy';return o.apply(this,arguments)}}
+
+// the yard's picture of the gunboat you already fly
+{const o=yardSpin;yardSpin=function(){try{GBF.yard=S&&S.player&&(yardSel||S.player.cls)===S.player.cls?gbMine():null}catch(e){}try{return o.apply(this,arguments)}finally{GBF.yard=null}}}
 
 // ---- the point-defense heads: turned from the part's rest toward the last shot, back to rest after 2 s
 const _gbv={x:0,y:0,z:0},_gbw={x:0,y:0,z:0};
@@ -142,10 +154,13 @@ function gbHead(e,i,R,par,out){const top=i===0,L=e._gbPd&&e._gbPd[i],now=W.t,A=e
     ty=Math.atan2(x,z);tp=clamp(Math.asin(clamp(y,-1,1))*(top?1:-1),-.05,1.35)}
   const dt=clamp(now-(h.t||now),0,.1);h.t=now;let d=ty-h.y;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;h.y+=clamp(d,-9*dt,9*dt);h.p+=clamp(tp-h.p,-6*dt,6*dt);
   gbRot(_gbA,[0,1,0],h.y);gbRot(_gbB,[1,0,0],(top?-1:1)*(h.p-.244));return mMul(out,_gbA,_gbB)}
-function gbDraw(e){const key=gbOf(e),X=GBM_IDX[key],s=e.gbDis?GBX.R*1.25*GBX.unit:gbScale(e);if(!inView(e.x,e.y,e.z,s*2.4))return;const R=gbPose(key,gbK(e)),L=gbParts(key),em=W.t-e.lastHit<.08?[.35,.25,.15]:ZERO3,B=GBF.base||(GBF.base=new Float32Array(16));
+function gbDraw(e){const key=gbOf(e),X=GBM_IDX[key],s=e.gbDis?GBX.R*1.25*GBX.unit:gbScale(e);if(!inView(e.x,e.y,e.z,s*2.4))return;const R=gbPose(key,gbK(e)),L=gbParts(key,gbCol(e)),em=W.t-e.lastHit<.08?[.35,.25,.15]:ZERO3,B=GBF.base||(GBF.base=new Float32Array(16));
   mModel(B,e.x,e.y,e.z,e.q,s,s,s);
   for(const p of X.parts){const m=L[p.n];if(!m)continue;const h=p.n==='pdT'?0:p.n==='pdB'?1:-1;if(h>=0){gbHead(e,h,R,p.p,_gbM);gbAbout(_gbM,p.v);mMul(_gbM,R[p.n],_gbM);mMul(MM,B,_gbM)}else mMul(MM,B,R[p.n]);drawMesh(m,MM,ONE3,em)}}
-{const o=drawBerthed;drawBerthed=function(){try{if(GBF.on&&W&&GBM.ready&&G){const hp=(cam.mode==='cockpit')||S.player.docked||W.dead;let n=0;
+{const o0=drawBerthed,o=function(){// a gunboat berthed on a capital ship's hull: its pilot's company colour
+    const sw=[];try{for(const P of[S.player,...Object.values(S.pilots||{})])if(P&&GB_CLS[P.cls]&&P.docked==='bridge'){const c=P===S.player?gbMine():cmcCol(cmcKey(pkeyOf(P)));if(c){sw.push([P,P.faction]);P.faction='fhc:'+c}}}catch(e){gbErr(e)}
+    try{return o0.apply(this,arguments)}finally{for(const[P,f]of sw)P.faction=f}};
+  drawBerthed=function(){try{if(GBF.on&&W&&GBM.ready&&G){const hp=(cam.mode==='cockpit')||S.player.docked||W.dead;let n=0;
     for(const e of W.ents)if(e.type==='ship'&&e.alive&&gbOf(e)&&!(e.isPlayer&&hp)){if(!n++)useMesh();gbDraw(e)}if(n)useMesh()}}catch(err){gbErr(err)}return o.apply(this,arguments)}}
 // the chase camera and the keys strip
 {const o=keysNow;keysNow=function(){const k=o.apply(this,arguments);try{const p=W&&W.player;if(p&&!S.player.docked&&!W.dead&&!W.bridge&&!W.gunseat&&!LR&&!W.bdOn&&GB_CLS[S.player.cls]&&!touchUI())k.unshift([kb('stealth'),p.gbo?'close up':'battle formation'])}catch(e){}return k}}

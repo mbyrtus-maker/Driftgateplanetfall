@@ -1,4 +1,4 @@
-//@src persist/2108_scavenge.js
+//@src persist/2120_scavenge.js
 // ==== Scavenge on the Jobs board: every wreck you know of, in space and on planets (Matt, 26 Dec 2026; persistent galaxy only)
 // Matt: "Why not just create a new category called Scavenge, for Wrecks on land and in space?" A job type of its own beside Haul, Mine,
 // Fight, Scout and Corvette (987_jobcats.js), with two filters:
@@ -29,10 +29,10 @@ function scvRows(P){const out=[],note=t=>`<p class="note" style="margin:0 0 6px"
       need:land&&mn?'':sv?'':`Needs a Salvage ship, ${land?'a corvette with a Salvage Bay, or a miner':'or a corvette with a Salvage Bay'}.`,
       detail:()=>note(`${esc(ruName(s))} ${esc(on)}, marked on your HUD there. ${land?'Cut it with a salvage laser or a miner\'s mining laser':'Cut it with a salvage laser'}, with room in your hold for what it holds.${s.capHalf?' The Freeport Compact takes half of what comes out.':''}`)+(s.capHalf?note('No contract and no fee.'):free)}))}
   return out}
-JOBS_H.on(null,o=>function(c,P){const out=o.apply(this,arguments);try{if(JB_CAT&&!JB_BM&&Array.isArray(out)&&S&&P&&!S.unb&&!S.training&&c)out.push(...scvRows(P))}catch(e){console.error(e)}return out},'2108_scavenge');
+JOBS_H.on(null,o=>function(c,P){const out=o.apply(this,arguments);try{if(JB_CAT&&!JB_BM&&Array.isArray(out)&&S&&P&&!S.unb&&!S.training&&c)out.push(...scvRows(P))}catch(e){console.error(e)}return out},'2120_scavenge');
 // ---- the board's types and filters (987_jobcats.js). This layer must stay the outermost: rows added after it miss the filters, as
 // survey jobs did while it stood in 987 (they showed under every Scout filter)
 JOBS_H.on(null,o=>function(){const out=o.apply(this,arguments);if(!JB_CAT||!Array.isArray(out))return out;
   for(const j of out){const m=j.pin||j._ty0?null:jcMove(j);if(m){j._ty0=j.ty;j.ty=m}j._sub=j.pin?null:jobSubOf(j)}
-  JC_ALL=out.slice();if(jobSub==='all'||jobFilter==='all')return out;return out.filter(j=>j.ty!==jobFilter||(j._sub||'other')===jobSub)},'2108_scavenge');
+  JC_ALL=out.slice();if(jobSub==='all'||jobFilter==='all')return out;return out.filter(j=>j.ty!==jobFilter||(j._sub||'other')===jobSub)},'2120_scavenge');
 {const o=jbBoard;jbBoard=function(){const h=o.apply(this,arguments);return jobFilter==='scav'&&!JB_BM?h.replace(/No jobs of this kind right now\.(?: Try All\.)?/,'No wrecks you know of right now. Wrecks show here where you have intel; find more on planets with a Scout.'):h}}

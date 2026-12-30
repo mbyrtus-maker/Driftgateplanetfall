@@ -42,7 +42,7 @@ function gbAim(e,key,A,m){const n=A.length,P=A.map(q=>gbPt(e,key,q,{x:0,y:0,z:0}
     if(D.acid){c.sty='spore';c.col=D.col}W.shots.push(c);if(!MUTE)gbLk('gbM',{x:p.x,y:p.y,z:p.z,dx:dx/l,dy:dy/l,dz:dz/l,c:rgb(c.col),t:W.t,T:.07})}}}
 {const o=fireLaser;fireLaser=function(e){const key=e&&(e.isPlayer||e.rp||e.npc)?gbOf(e):null;if(!key||!W)return o.apply(this,arguments);const M=gbGuns(e,key,'l');if(!M){gbShut(e,key,'l');return}
   const n0=W.beams.length,d=e.st.dmg;e.st.dmg=2*M.dps/LASER_ROF*(d/8);try{o.apply(this,arguments)}finally{e.st.dmg=d}
-  if(W.beams.length!==n0+1)return;const b=W.beams.pop();gbBeams(e,key,M.A,b.x,b.y,b.z,b.col);if(NET.host)cvgnEv(['gl',cvgnId(e),r1(b.x),r1(b.y),r1(b.z),b.col])}}
+  if(W.beams.length!==n0+1)return;const b=W.beams.pop();if(NET.host)ocShot(b,e);gbBeams(e,key,M.A,b.x,b.y,b.z,b.col);if(NET.host)cvgnEv(['gl',cvgnId(e),r1(b.x),r1(b.y),r1(b.z),b.col])}}
 // ---- the linked guns' own look: a thin beam a barrel, drawn here because the game's single beam (7 m wide) would swallow a twin
 function gbLk(k,v){const L=W[k]||(W[k]=[]);if(L.length>=80)L.shift();L.push(v)}
 function gbBeams(e,key,A,x,y,z,col){if(MUTE)return;const c=rgb(col);for(const q of gbAim(e,key,A,{x,y,z}))gbLk('gbB',{e,ox:q.p.x-e.x,oy:q.p.y-e.y,oz:q.p.z-e.z,x:q.x,y:q.y,z:q.z,c,t:W.t,T:.12})}
