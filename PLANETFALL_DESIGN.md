@@ -11854,3 +11854,12 @@ Matt: "I can't seem to build a colony in a gas giant". `src/persist/2132_colfoun
 - **Now:** a declared faction keeps the build page (colony, Lair, Depot, Station) on Comms (I), and on O when no friendly operation is on or a Colony Kit is aboard over a planet. "Found a colony here" goes to the server.
 - With a kit aboard over a planet, the HUD says which key founds it, or why it can't be founded here yet; F says it too.
 - The storyline's colony step (Act VI) now says gas giants count and gives the hull and height.
+
+### A deeds office on every Freeport world (Matt, 30 Dec 2026; persistent test copy only)
+Matt: "Need a deeds place on Freeport worlds." He was landed at Cindermoss Hold, a world that had gone over to the Freeport Compact. Every colony you can buy was meant to have a Deed broker on foot ("A Deed broker at every colony you can buy"), but at an Outpost-size colony neither the market nor the street has room for his booth, so he was silently left out; every Freeport world in Matt's galaxy is an Outpost. `src/persist/2138_deedoffice.js`:
+- **An office of his own.** Where no booth fits, the broker gets a room through a door signed "Deed broker" (`dlShop`, as in big places). At an Outpost it is off the spaceport hall, in sight of where you start. The powers' Outposts get it too.
+- **One rule for a Compact world, wherever it is offered** (its own office, the colony's screen, Company → Holdings, the freeports): the rule of "The Freeport Compact's deeds" (`cdColWhy`). Until now the world's own broker always asked for the system's base, and so refused worlds the freeports would sell.
+- **Its system's Compact Depot** is on sale at the office as well, as at that Depot's own broker. All other Compact deeds stay with the freeports' brokers.
+- Credits go from buyer to the Compact as before; the ledger stays exact.
+- The Outfitter is missing from Outposts for the same reason (no room for his booth); not changed here.
+- Test: `tools/tests/persist_deedoffice.py` (a guest on the galaxy server: the broker within reach at every size and owner of colony, both sales, the refusals). Also bought Cindermoss Hold from its office on a copy of Matt's save. `persist_deeds.js` can't run since the test page refuses solo games (`1820_nosolo.js`), with or without this change.
