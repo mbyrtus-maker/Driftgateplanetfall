@@ -17,9 +17,11 @@ function tkrNew(sid,role){for(const p of spPortsNear(sid)){if(indHops(p,sid)>TKR
     transfer('neutral',R.owner,spAiPrice(I.cls));const free=indFree;indFree=x=>x===R||free(x);try{indShop(I,R)}catch(e){console.error(e)}finally{indFree=free}
     I.port=port;return I}
   return null}
-function tkrTick(){if(!indOn())return;for(const j of pjList()){if(j.state!=='open'||(typeof paIs==='function'&&paIs(j.kind)&&PAK[j.kind].crew))continue;const R=S.stations[j.sid];if(!R||R.owner!=='player')continue;
-  if(S.T<j.claimAt){if(j.late&&indTake(j))j.claimAt=S.T;continue}
-  if(indTake(j)||tkrNew(R.sid,indRoleOfJob(j.kind)))continue;j.late=1}}
+// one pilot answers one job: two jobs due together each counted the same free pilot, and the second went to a pilot with no ship behind it
+function tkrTick(){if(!indOn())return;const held=[],hold=I=>{if(I){held.push(I);I.st='held'}return!!I};
+  try{for(const j of pjList()){if(j.state!=='open'||(paIs(j.kind)&&PAK[j.kind].crew))continue;const R=S.stations[j.sid];if(!R||R.owner!=='player')continue;
+    if(S.T<j.claimAt){if(j.late&&hold(indTake(j)))j.claimAt=S.T;continue}
+    if(hold(indTake(j)||tkrNew(R.sid,indRoleOfJob(j.kind))))continue;j.late=1;j.claimAt=S.T+120;paNone(j)}}finally{for(const I of held)I.st='dock'}}
 {const o=pjTick;pjTick=function(){try{if(!NET.cl&&S&&!S.unb)ccWith(()=>coRun(tkrTick))}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // ---- the screens
 function tkrSay(draw){const L=S&&!S.unb?pjList().filter(j=>j.late&&j.state==='open'):[],at=L.map(j=>j.claimAt);for(const j of L)j.claimAt=NaN;
