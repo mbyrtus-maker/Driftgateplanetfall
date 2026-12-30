@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'5a926a49bc',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'8360b15ee3',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -63010,10 +63010,17 @@ try{const st=document.createElement('style');st.textContent='#shfBar{margin:0 0 
 //    its way comes home. A Rig Build job a pilot has taken is left alone.
 //  - The company overseer posts a supply job only when some market that deals with the company has the good (it used to post Med
 //    Supplies every ten minutes, each one failing with "no market has it").
+//  - A pilot's own worlds (Matt's galaxy, 30 Dec 2026: the powers' sweeps stopped at Umbral Deep and Ashen Expanse once he held them): a
+//    base of theirs with fighters in its hangar sends three of them (CSW.own) to creep on a world that pilot holds or has a colony on,
+//    with the same rules. The wing is the hangar's own fighters (R.hg), so nothing is built for it; a base sends its wing to its own
+//    world with three in the bays, and to another world only with CSW.spare left at home. What comes back goes back in the bays.
 // Goods move only as ships' loads, so the ledger stays exact.
-const CSW={max:2,every:60,nestT:60,toll:.03,stay:3600,cool:600,near:1800,reach:900,min:.0001};
+const CSW={max:2,every:60,nestT:60,toll:.03,stay:3600,cool:600,near:1800,reach:900,min:.0001,own:3,spare:2,reachOwn:6};
 function cswOn(){return !!S&&S.glen==='persist'&&!NET.cl&&!S.training}
 function cswNeeds(f,sid){const w=S.pw&&S.pw[sid];return !!(w&&w.creep>CSW.min&&w.cs&&PLANETS[sid]&&DEF[sid]&&sectorOwner(sid)===f)}
+// whose sweep it is: a power, or the pilot whose hangar sent it (r.pid)
+function cswMine(pid,sid){const R=S.stations[sid],c=coOf(sid);return !!((R&&R.owner==='player'&&(R.pid||'me')===pid)||(c&&c.owner==='player'&&(c.pid||'me')===pid))}
+function cswStill(r){const sid=r.sweep;if(!r.pid)return cswNeeds(r.side,sid);const w=S.pw&&S.pw[sid];return !!(w&&w.creep>CSW.min&&w.cs)&&cswMine(r.pid,sid)}
 function cswOf(f){return(S.raids||[]).filter(r=>r.sweep&&r.side===f)}
 // ---- sending one
 function cswSend(f){const out=cswOf(f);if(out.length>=CSW.max)return null;const cd=S.cswCd=S.cswCd||{},L=[];
@@ -63023,20 +63030,37 @@ function cswSend(f){const out=cswOf(f);if(out.length>=CSW.max)return null;const 
   L.sort((a,b)=>a.p-b.p||a.h-b.h);const t=L[0],kit=raidShips(f,t.src.srcs);if(!kit)return null;
   // .ret keeps it out of the count of raiders a side may have out, .sweep is set before it can appear in an open system
   CSW_NEW=t.sid;try{return raidSend(f,{src:t.src,tgt:null,dep:null,c:t.sid},kit)}finally{CSW_NEW=null}}
-let CSW_NEW=null;
-function cswTag(r){if(CSW_NEW&&r&&!r.sweep&&r.dest===CSW_NEW&&r.state==='out'){r.sweep=CSW_NEW;r.ret=true}}
-{const o=raidSpawn;raidSpawn=function(r){cswTag(r);return o.apply(this,arguments)}}
+let CSW_NEW=null,CSW_PID=null;
+// a pilot's: three fighters out of a hangar, their loads as the wing's kit
+function cswSendOwn(pid){if(cswOf('player').filter(r=>r.pid===pid).length>=CSW.max)return null;const cd=S.cswCd=S.cswCd||{};let best=null;
+  for(const sid in PLANETS){const w=S.pw&&S.pw[sid];if(!(w&&w.creep>CSW.min&&w.cs)||!cswMine(pid,sid)||cd[sid]>S.T||(S.raids||[]).some(r=>r.sweep===sid))continue;
+    for(const id in S.stations){const R=S.stations[id];if(R.owner!=='player'||(R.pid||'me')!==pid||(R.hitT&&S.T-R.hitT<300))continue;const h=(HOP[id]||{})[sid];if(h==null||h>CSW.reachOwn||!trPath(id,sid))continue;
+      if((R.hg||[]).length<CSW.own+(id===sid?0:CSW.spare))continue;const v=(pfGas(sid)?0:100)+h;if(!best||v<best.v)best={v,sid,R,id}}}
+  if(!best)return null;const F=best.R.hg.splice(0,CSW.own),need={},ships=F.map(x=>({cls:x.cls,tier:x.tier,ld:{...x.load}}));for(const x of F)inv.addAll(need,x.load);
+  CSW_NEW=best.sid;CSW_PID=pid;try{const r=raidSend('player',{src:{sid:best.id,srcs:[{...need}],cap:null},tgt:null,dep:null,c:best.sid},{ships,need});
+    keyFeed(pid,`${best.R.name} sent three fighters to burn the Brood nests on ${PLANETS[best.sid].name}.`,'info');return r}finally{CSW_NEW=null;CSW_PID=null}}
+// it flies home to the base that sent it, or the pilot's nearest if that is gone; into the bays, or the store when they are full
+function cswBase(r){const ok=id=>{const R=S.stations[id];return R&&R.owner==='player'&&(R.pid||'me')===r.pid};if(ok(r.src))return r.src;return Object.keys(S.stations).filter(id=>ok(id)&&HOP[r.sector][id]!=null).sort((a,b)=>HOP[r.sector][a]-HOP[r.sector][b])[0]||null}
+{const o=raidUnload;raidUnload=function(r){if(!r||!r.pid||r.side!=='player')return o.apply(this,arguments);const R=S.stations[r.sector];
+  if(!(R&&R.owner==='player')){toDebris(S.sectors[r.sector],r.kit);r.kit={}}else{R.hg=R.hg||[];for(const sh of r.ships){const ld={};for(const k in sh.ld){const m=Math.min(sh.ld[k],r.kit[k]||0);if(m>0)ld[k]=inv.take(r.kit,k,m)}
+    if(R.hg.length<hgCap(R))R.hg.push({cls:sh.cls,tier:sh.tier,load:ld});else inv.addAll(storeOf(R),ld)}inv.addAll(storeOf(R),r.kit);r.kit={}}
+  if(R&&R.owner==='player')inv.addAll(storeOf(R),r.loot||{});else toDebris(S.sectors[r.sector],r.loot||{});r.loot={};S.raids.splice(S.raids.indexOf(r),1)}}
+{const o=raidWho;raidWho=function(side){return side==='player'?'company':o.apply(this,arguments)}}
+function cswTag(r){if(CSW_NEW&&r&&!r.sweep&&r.dest===CSW_NEW&&r.state==='out'){r.sweep=CSW_NEW;r.ret=true;if(CSW_PID)r.pid=CSW_PID}}
+{const o=raidSpawn;raidSpawn=function(r){cswTag(r);const x=o.apply(this,arguments);if(r&&r.pid&&r.side==='player'&&W){const P=lairOwner({pid:r.pid}),f=P&&FACTIONS[P.faction]?P.faction:'halcyon';for(const e of W.ents)if(e.raidR===r.id){e.fac=f;e.owner=r.pid}}return x}}
 {const o=raidArrive;raidArrive=function(r){cswTag(r);if(r&&r.sweep&&r.state!=='home'){r.state='wait';r.until=1e12;return}return o.apply(this,arguments)}}
 {const o=raidSend;raidSend=function(){const r=o.apply(this,arguments);cswTag(r);return r}}
 {const o=raidStillOn;raidStillOn=function(r){if(r&&r.sweep)return true;return o.apply(this,arguments)}}
-{const o=raidHome;raidHome=function(r){if(r&&r.sweep){(S.cswCd=S.cswCd||{})[r.sweep]=S.T+CSW.cool;r.sweep=null}return o.apply(this,arguments)}}
-{const o=raidWipe;raidWipe=function(r){if(r&&r.sweep)(S.cswCd=S.cswCd||{})[r.sweep]=S.T+CSW.cool;return o.apply(this,arguments)}}
+{const o=raidHome;raidHome=function(r){if(r&&r.sweep){(S.cswCd=S.cswCd||{})[r.sweep]=S.T+CSW.cool;r.sweep=null}
+  if(r&&r.pid&&r.side==='player'){const to=cswBase(r);r.state='home';r.tgt=null;r.dep=null;r.dest=to||r.sector;r.path=to?trPath(r.sector,to):[r.sector];r.leg=0;r.next=Math.max(r.next,S.T+RAID.hop*.5);return}
+  return o.apply(this,arguments)}}
+{const o=raidWipe;raidWipe=function(r){if(r&&r.sweep){(S.cswCd=S.cswCd||{})[r.sweep]=S.T+CSW.cool;if(r.pid)keyFeed(r.pid,`⚠ The fighters you sent against the Brood nests on ${PLANETS[r.sweep].name} were lost.`,'bad')}return o.apply(this,arguments)}}
 // ---- at work
 // one nest burned, as a shot burns it (1592_nesttgt.js)
 function cswBurn(sid){const w=S.pw[sid],n=crpNests(sid,w)[0];if(!n)return false;w.nh=w.nh||{};w.nk=w.nk||{};w.nh[n.i]=CRP.nestHp;w.nk[n.i]=S.T+1800;w.creep=Math.max(0,w.creep-CRP.nestK);return true}
 function cswTick(){if(!cswOn())return;S.raids=S.raids||[];
   for(const r of S.raids.slice()){if(!r.sweep||!S.raids.includes(r)||r.state==='home')continue;const sid=r.sweep;
-    if(!cswNeeds(r.side,sid)){const w=S.pw&&S.pw[sid];if(w&&!(w.creep>CSW.min)&&sectorOwner(sid)===r.side&&r.sector===sid)allFeed(`✔ ${FACTIONS[r.side].name} cleared the Brood creep from ${PLANETS[sid].name}.`,'news');raidHome(r);continue}
+    if(!cswStill(r)){const w=S.pw&&S.pw[sid];if(w&&!(w.creep>CSW.min)&&r.sector===sid){if(r.pid)keyFeed(r.pid,`✔ Your fighters cleared the Brood creep from ${PLANETS[sid].name}. They are flying home.`,'good');else if(sectorOwner(sid)===r.side)allFeed(`✔ ${FACTIONS[r.side].name} cleared the Brood creep from ${PLANETS[sid].name}.`,'news')}raidHome(r);continue}
     if(r.sector!==sid)continue;if(r.swT==null)r.swT=S.T;if(S.T-r.swT>CSW.stay){raidHome(r);continue}
     if(r.live||WORLDS[sid]||r.state!=='wait')continue;
     // a hostile garrison comes first, by the measured fight (raidVsDefense)
@@ -63044,7 +63068,7 @@ function cswTick(){if(!cswOn())return;S.raids=S.raids||[];
     r.swA=(r.swA||0)+10*r.ships.length/3;if(!crpNests(sid,S.pw[sid]).length){r.swA=0;continue}
     if(r.swA<CSW.nestT)continue;r.swA-=CSW.nestT;cswBurn(sid);
     if(Math.random()<CSW.toll){const n=Math.floor(Math.random()*r.ships.length);cswLose(r,n,sid);if(!r.ships.length){raidWipe(r,sid,null);continue}if(r.ships.length<2)raidHome(r)}}
-  if(S.T<300||S.T<(S.cswT||0))return;S.cswT=S.T+CSW.every;for(const f of FAC_IDS)cswSend(f)}
+  if(S.T<300||S.T<(S.cswT||0))return;S.cswT=S.T+CSW.every;for(const f of FAC_IDS)cswSend(f);const own=new Set();for(const id in S.stations){const R=S.stations[id];if(R.owner==='player'&&(R.hg||[]).length>=CSW.own)own.add(R.pid||'me')}for(const k of own)cswSendOwn(k)}
 function cswLose(r,i,sid){const sh=r.ships.splice(i,1)[0],ld={};if(!sh)return;for(const k in sh.ld){const m=Math.min(sh.ld[k],r.kit[k]||0);if(m>0)ld[k]=inv.take(r.kit,k,m)}toDebris(S.sectors[sid],ld)}
 {const o=raidsTick;raidsTick=function(){try{cswTick()}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // ---- in an open system: down through the planet's gate, nest by nest
@@ -63701,6 +63725,183 @@ function rgpFoundHtml(sid){const L=rgpFound(sid);if(!L.length)return'';const G=p
   return`<div class="rgpf" style="margin:10px 0 4px"><div class="lab">Found on ${esc(PLANETS[sid].name)}</div>${G.filter(g=>g[1].length).map(([n,W2])=>`<div class="note" style="margin:6px 0 2px">${n}</div>${W2.map(rgpRow).join('')}`).join('')}</div>`}
 {const o=jbDetail;jbDetail=function(){const h=o.apply(this,arguments);try{const k=String(coPk.crews||'');if(typeof h==='string'&&k.startsWith('p:')){const j=pjList().find(q=>'p:'+q.id===k);if(j&&j.kind==='prospect'&&PLANETS[j.item])return h+rgpFoundHtml(j.item)}}catch(e){console.error(e)}return h}}
 {const o=prRigHtml;prRigHtml=function(c,P){const h=o.apply(this,arguments);const R=c&&c.rig,x=rgpMine(R,P)?rgpPick(R):'';return x?h.replace('<div class="act">',()=>x+'<div class="act" style="margin-top:8px">'):h}}
+
+//@src persist/2156_foodrun.js
+// ==== Spare Food and Med Supplies travel, and the shelves hold more (Matt, 30 Dec 2026: "My galaxy is short med supplies, food, and
+// nitrel"; persistent test copy only)
+// Halcyon held 7,616 t of Food while Varkesh, Ostrova and every freeport had none: AI merchants only ever carried ores and metal goods
+// (TRADE_ITEMS), so a power whose farm world failed could never feed it again. And each power stopped making Med Supplies at 30 t.
+//  - Supply runs: a power with more than FDR.g[k].keep of Food or Med Supplies sends a freighter with a lot of it to the freeport that has
+//    least; the Compact pays for what it can afford. A power below .want buys a lot at the nearest freeport that has some, from its
+//    treasury. One run a good, a power and a direction at a time. They are the merchants of 03_economy.js (S.traders): real loads on the
+//    lanes, one jump a leg, real ships in view, paid through both treasuries.
+//  - A power makes Med Supplies up to FDR.med (was 30) and a freeport up to FDR.fpMed (was 12), from the same gases and Conduit.
+const FDR={med:120,fpMed:30,every:60,g:{food:{keep:400,want:150,fp:240,lot:60},med:{keep:60,want:20,fp:30,lot:15}}};
+function fdrOn(){return !!S&&S.glen==='persist'&&!NET.cl&&!S.training&&!!S.colV}
+function fdrBusy(f,k,out){return S.traders.some(t=>t.fdr===(out?'out':'in')&&t.side===f&&t.item===k)}
+function fdrGo(f,k,n,A,B,out){const path=trPath(A.sid,B.sid);if(!path||path.length<2)return null;const got=inv.take(mkStock(A),k,n);if(!got)return null;
+  const t={id:S.nextId++,side:f,item:k,n:got,from:A.sid,to:B.sid,path,leg:0,sector:A.sid,next:S.T+TRADER_HOP*.6,load:{[k]:got},cls:got*mass(k)>60?'bulker':'freighter',T0:S.T,fdr:out?'out':'in'};S.traders.push(t);
+  if(WORLDS[t.sector])inW(WORLDS[t.sector],()=>spawnTrader(t,false));return t}
+function fdrRun(f){const home=S.stations[FAC_HOME(f)],st=S.econ.stock[f];if(!home||!st||home.owner!==f)return;const fps=FREEPORTS.map(F=>S.stations[F.sid]).filter(isFreeF);
+  for(const k in FDR.g){const G=FDR.g[k],have=st[k]||0;
+    if(have>G.keep+G.lot&&!fdrBusy(f,k,true)){const way=R=>S.traders.reduce((a,t)=>a+(t.fdr==='out'&&t.item===k&&t.to===R.sid?t.n:0),0)+(dStore(R)[k]||0);
+      const B=fps.filter(R=>way(R)+G.lot<=G.fp).sort((a,b)=>way(a)-way(b)||HOP[home.sid][a.sid]-HOP[home.sid][b.sid])[0];
+      if(B&&(S.econ.treasury.neutral||0)>=stPrice(B,k)*G.lot)fdrGo(f,k,G.lot,home,B,true)}
+    else if(have<G.want&&!fdrBusy(f,k,false)){const A=fpNear(home.sid,s=>(s[k]||0)>=8);if(!A)continue;const pr=Math.ceil(stPrice(A,k)*1.06),n=Math.min(G.lot,dStore(A)[k]||0,Math.floor((S.econ.treasury[f]||0)/pr));if(n<4)continue;
+      const t=fdrGo(f,k,n,A,home,false);if(t)transfer(f,'neutral',pr*t.n)}}}
+{const o=tradersTick;tradersTick=function(){try{if(fdrOn()&&!(S.T<S.fdrT)){S.fdrT=S.T+FDR.every;S.traders=S.traders||[];for(const f of FAC_IDS)fdrRun(f)}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// a delivery moves the market's local level, which only the trade goods have from the start
+{const o=traderArrive;traderArrive=function(t){try{if(t&&t.fdr){const B=S.stations[t.to];if(B){const m=mkOf(B);m[t.item]=m[t.item]||0}}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+{const o=factionIndustry;factionIndustry=function(f){const r=o.apply(this,arguments);try{if(fdrOn()&&FAC_IDS.includes(f))craftAbstract(S.econ.stock[f],'med',1,FDR.med)}catch(e){console.error(e)}return r}}
+{const o=neutralIndustry;neutralIndustry=function(){const r=o.apply(this,arguments);try{if(fdrOn())for(const st of fpStores())craftAbstract(st,'med',1,FDR.fpMed)}catch(e){console.error(e)}return r}}
+
+//@src persist/2159_gatewing.js
+// ==== A planetary gate holds six fighters of its own (Matt, 30 Dec 2026: "A planetary gate should be able to hold 6 fighters as well
+// which should be responsible for gate skippers, scanning/smuggling, and protection"; persistent test copy only)
+// Before: a power's gate made three fighters from nothing for a pilot it refused, and on the galaxy server never even that: the gate's
+// scan ran only on the pilot's own screen, whose fighters never launch (pfGateLaunch stops on a guest). A pilot's own gate had nothing.
+// Now:
+//  - The wing: a held gate over a world with a colony has GWG.cap fighters (S.pw[sid].gf.n in the bays). They are free: they come with the
+//    colony and are replaced for nothing (Matt, the same day: "These fighters are free they come with the colony and are freely
+//    replenished", an exception to the economy rule). They carry no goods, so a destroyed one leaves no salvage and the ledger never
+//    counts them. A lost one is replaced after GWG.refill s, one at a time (Matt: "Give them a slight delay so you aren't spammed with
+//    them constantly"). A gate that goes dark, changes hands or falls to the Brood loses its wing and fills up again the same way.
+//  - Pickets: with a pilot in the system, GWG.picket of them fly before the ring. A power's pickets are patrols like any other, so they
+//    also do its customs scans.
+//  - Scanning: gate control now scans each pilot on the server. Contraband (or a pilot who is wanted) at a power's gate brings the usual
+//    customs stop there (bribe, surrender or run; hidden containers and Smuggling Bays count). At a pilot's gate, outsiders carrying
+//    contraband are told to turn back; the owner's company and faction pass. The Compact's gates scan nobody.
+//  - Gate skippers: whoever goes through the ring refused, or in the middle of a stop, or runs from one, has the whole wing after them,
+//    through the ring and over the surface, for GWG.chase s or until they lose it behind the terrain, leave or dock.
+//  - Protection: the wing goes for anything hostile near the ring or the colony: Brood, Unbound, outlaws, enemies of the holder. Out of
+//    sight a wing slows a siege of its gate and loses fighters to it, counts as guards against the Brood's raids (three or more), and may
+//    catch an Unbound contraband freighter bound for a hidden market: its goods go to the colony's store.
+const GWG={cap:6,picket:2,refill:180,near:3600,col:3500,chase:150,far:12000,calm:15,gap:1.1,lost:12,siege:.05,siegeLoss:.004,raidMin:3,seize:.06,stop:SM.scanT};
+let GWG_RAW=0;
+function gwgOn(){return !!S&&S.glen==='persist'&&!NET.cl&&!S.training}
+function gwgErr(e){if(!GWG.err)GWG.err=console.error(e)||1}
+// whose wing it is: {side, pid, k}, or null for a gate with no colony below, a dark gate, the Brood's or nobody's
+function gwgHolder(sid){if(!PLANETS[sid]||!coOf(sid)||pfBroodGate(sid)||pwDark(sid))return null;const f=pfGateOwner(sid);if(f)return{side:f,k:f};
+  const R=S.stations[sid],c=coOf(sid);for(const o of[R,c])if(o&&o.owner==='player')return{side:'player',pid:o.pid||'me',k:'p:'+(o.pid||'me')};
+  if((R&&R.owner==='neutral')||(c&&c.owner==='neutral'))return{side:'neutral',k:'neutral'};return null}
+function gwgOf(sid){const w=pwOf(sid);return w&&(w.gf||(w.gf={n:GWG.cap,out:0}))}
+function gwgOut(sid){const w=WORLDS[sid];return w?w.ents.filter(e=>e.gwg===sid&&e.alive):[]}
+function gwgHas(sid){const G=S.pw&&S.pw[sid]&&S.pw[sid].gf;return G?G.n+(G.out||0):0}
+function gwgSame(o,H){return !!o&&(H.side==='player'?o.owner==='player'&&(o.pid||'me')===H.pid:o.owner===H.side)}
+// ---- replacing lost fighters: one every GWG.refill s, the clock starting when the wing is first short
+function gwgFill(G){if(G.n+G.out>=GWG.cap){G.nx=null;return}if(G.nx==null){G.nx=S.T+GWG.refill;return}if(S.T<G.nx)return;G.n++;G.nx=G.n+G.out<GWG.cap?S.T+GWG.refill:null}
+function gwgTick(){if(!gwgOn())return;for(const sid in PLANETS){if(!DEF[sid]||!S.sectors[sid])continue;const H=gwgHolder(sid),w=S.pw&&S.pw[sid];
+    if(!H){if(w&&w.gf){if(coOf(sid)){w.gf.n=0;w.gf.nx=null;w.gf.k=null}else delete w.gf}continue}
+    const G=gwgOf(sid);G.out=gwgOut(sid).length;if(G.k&&G.k!==H.k){G.n=0;G.nx=null}G.k=H.k;
+    if(w&&w.war&&w.war.ph==='siege'&&!WORLDS[sid]&&G.n&&Math.random()<GWG.siegeLoss*10)G.n--;
+    gwgFill(G)}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{gwgTick()}catch(e){gwgErr(e)}return r},'2159_gatewing');}
+// ---- out of sight
+{const o=ccGuardK;ccGuardK=function(c){const k=o.apply(this,arguments);try{if(c&&gwgOn())return k*(1-GWG.siege*Math.min(GWG.cap,gwgHas(c.sid)))}catch(e){gwgErr(e)}return k}}
+{const o=loyGuards;loyGuards=function(c){return o.apply(this,arguments)||!!(c&&gwgOn()&&gwgHas(c.sid)>=GWG.raidMin&&gwgSame(c,gwgHolder(c.sid)||{}))}}
+{const o=haulArrive;haulArrive=function(t){try{if(t&&t.hmSid&&gwgOn()){const sid=t.hmSid,H=gwgHolder(sid),c=coOf(sid);
+  if(H&&H.side!=='neutral'&&gwgSame(c,H)&&Math.random()<GWG.seize*gwgHas(sid)){cvEnd(t,true);inv.addAll(c.store,t.load);t.load={};
+    if(H.pid)keyFeed(H.pid,`Your gate fighters over ${PLANETS[sid].name} caught an Unbound contraband freighter. Its goods are in ${c.name}'s store.`,'good');return}}}catch(e){gwgErr(e)}return o.apply(this,arguments)}}
+// ---- in an open system
+function gwgName(H){return H.side==='player'?((lairOwner({pid:H.pid})||{}).co||{}).name||'The colony':H.side==='neutral'?'Compact':FACTIONS[H.side].short}
+function gwgSkips(){return W.gwSk||(W.gwSk=new Map())}
+function gwgMates(H,k){return H.side==='player'&&(H.pid===k||(k==='me'||isMe(k))&&isMe(H.pid)||pvpMates(H.pid,pvpK(k)))}
+function pvpK(k){return k==='me'?NET.me||'me':k}
+function gwgKey(e){return e.isPlayer?'me':e.rp}
+function gwgPilotOut(e){return e.alive&&(e.isPlayer?W===LW&&!S.player.docked&&!W.dead:!!(S.pilots[e.rp]&&!S.pilots[e.rp].docked))}
+// a pilot has run the gate: the whole wing goes after them
+function gwgSkip(e,P,key,H,why){const M=gwgSkips(),was=M.get(key);M.set(key,{until:S.T+GWG.chase,seen:0});if(H.side!=='player'&&FACTIONS[H.side])(P.aggro||(P.aggro={}))[H.side]=S.T+120;
+  if(was&&was.until>S.T)return;const n=gwgHas(W.sid);
+  scanSay(key,n?`⚠ ${gwgName(H)} gate control: ${why}. ${n===1?'Its fighter is':`Its ${n} fighters are`} coming after you.`:`⚠ ${gwgName(H)} gate control: ${why}. It has no fighters to send.`,true);
+  if(H.pid&&H.pid!==key)keyFeed(H.pid,`⚠ ${P.name||'A pilot'} ran your planetary gate at ${PLANETS[W.sid].name}.${n?' Your gate fighters are after them.':''}`,'warn')}
+// what gate control finds on a pilot coming in: {kind, L}
+function gwgScan(e,P,H){if(H.side==='neutral')return{kind:'free'};
+  if(H.side==='player'){const k=pvpKey(e);if(gwgMates(H,k))return{kind:'own'};if(pvpFeud(H.pid,k))return{kind:'hostile'};
+    const L=[];for(const k in P.cargo)if(P.cargo[k]>0&&((ITEMS[k]||{}).cash||k==='hmkit'))L.push({k,n:P.cargo[k]});if(!L.length)return{kind:'clear'};
+    return gwgMask(P,2)?{kind:'masked'}:{kind:'turn',L}}
+  const f=H.side;if(P.sworn===f)return{kind:'clear'};GWG_RAW++;try{if(e.isPlayer?hostile('player',f):hostE(f,e))return{kind:'hostile'}}finally{GWG_RAW--}
+  const L=contraFor(P,f),hot=wntOn(P,f)&&!(P.wntT&&P.wntT[f]>S.T);if(!L.length&&!hot)return{kind:'clear'};if(!hot&&gwgMask(P,factionTier(f)))return{kind:'masked'};return{kind:'stop',L,hot}}
+function gwgMask(P,t){return fitHas(P,'smask')&&Math.random()>clamp(.5-.12*(fitUG(P,'smask')-1)+.05*(t-1),.05,.85)}
+function gwgControl(H){const g=pfGeo(W.sid),n=g.n,pl=PLANETS[W.sid],M=W.gwS||(W.gwS={}),way=pl.type==='gas'?'the upper atmosphere':'descent';
+  for(const e of W.ents.slice()){if(e.type!=='ship'||!(e.isPlayer||e.rp)||!gwgPilotOut(e))continue;const key=gwgKey(e),P=e.isPlayer?S.player:S.pilots[e.rp],inn=pfIn(e),was=e._gwIn;e._gwIn=inn;
+    let C=M[key];
+    if(was===false&&inn){ // through the ring: cleared, or a skipper?
+      if(H&&C&&C.deny&&!C.done){C.done=1;if(P.scan&&P.scan.pg)P.scan=null;if(P.caught&&!P.caught.done&&C.kind==='stop')scanChoice('run',P);gwgSkip(e,P,key,H,'you went through without clearance')}continue}
+    if(inn)continue;const al=(e.x-g.ring.x)*n.x+(e.y-g.ring.y)*n.y+(e.z-g.ring.z)*n.z,d=d3(e,g.ring),near=al<0&&al>-PF_SCN.ahead&&d<PF_SCN.r;
+    if(!near){if(C&&(C.away=C.away||W.t)&&W.t-C.t>30&&W.t-C.away>4)delete M[key];continue}
+    if(C)C.away=0;if(pfBroodGate(W.sid))continue;
+    if(!C){if(e.stealth)continue;const R=H?gwgScan(e,P,H):{kind:'dark'},say=(t,b)=>scanSay(key,t,b),N=H?gwgName(H):'',have=gwgHas(W.sid);C=M[key]={t:W.t,kind:R.kind,deny:R.kind==='stop'||R.kind==='turn'};
+      if(R.kind==='dark'||R.kind==='free')say(`📡 ${pl.name} gate: nobody checks your hold here. Cleared for ${way}.`);
+      else if(R.kind==='own')say(`📡 ${pl.name} gate control: welcome home. Cleared for ${way}.`);
+      else if(R.kind==='clear'||R.kind==='masked')say(`📡 ${N} gate control at ${pl.name}: your hold is clean. Cleared for ${way}.${R.kind==='masked'?' (Your scan masker held.)':''}`);
+      else if(R.kind==='hostile')say(`⛔ ${N} gate control at ${pl.name}: you are hostile here.${have?' Fighters launching.':''}`,true);
+      else if(R.kind==='turn')say(`⛔ ${N} gate control at ${pl.name}: contraband aboard (${R.L.map(x=>`${x.n} ${ITEMS[x.k].name}`).join(', ')}). Turn back${have?', or the gate\'s fighters come after you':''}.`,true);
+      else if(!have){C.deny=false;smHeat(P,H.side,8,'contraband at a planetary gate');say(`⛔ ${N} gate control at ${pl.name}: ${R.L.length?'contraband aboard':'you are wanted'}. It has no fighters to stop you, but it has reported you.`,true)}
+      else if(!P.scan&&!P.caught){P.scan={f:H.side,t:GWG.stop,by:null,key,pg:1};say(`⛔ ${N} gate control at ${pl.name}: hold there. Its fighters are coming to look at your cargo (${GWG.stop} s).`,true)}}
+    // told to turn back, and still coming
+    if(C.kind==='turn'&&H&&!C.done&&(W.t-C.t>14||d<1100)){C.done=1;gwgSkip(e,P,key,H,'you did not turn back')}
+    if(C.kind==='stop'&&!P.scan&&!P.caught)C.deny=false}}
+// the answer to a stop at a gate: running sets the wing on you, settling it calls the wing off
+{const o=scanChoice;scanChoice=function(ch,P){P=P||S.player;const C=P&&P.caught,f=C&&C.f,r=o.apply(this,arguments);try{if(gwgOn()&&f&&!P.caught)for(const w of Object.values(WORLDS)){if(!w.gwS)continue;
+  const e=w.ents.find(x=>x.alive&&(x.isPlayer?P===S.player&&w===LW:x.rp&&S.pilots[x.rp]===P));if(!e)continue;inW(w,()=>{const key=gwgKey(e),H=gwgHolder(w.sid),R=w.gwS[key];if(!H||H.side!==f)return;
+    if(ch==='run'){if(R)R.done=1;if(R&&R.kind==='stop'||d3(e,pfGeo(w.sid).ring)<GWG.near)gwgSkip(e,P,key,H,'you ran from its customs')}else{if(R)R.deny=false;gwgSkips().delete(key)}})}}catch(e){gwgErr(e)}return r}}
+// what the wing goes for, as W.gwFoe: ship -> the gate's side
+function gwgFoes(H){const F=new Map(),g=pfGeo(W.sid),c=coOf(W.sid),q=c?coPos(c):null,Sk=gwgSkips(),out=gwgOut(W.sid);
+  for(const[k,x]of Sk){const e=W.ents.find(e=>e.type==='ship'&&(e.isPlayer||e.rp)&&gwgKey(e)===k);if(!e||!gwgPilotOut(e)||x.until<S.T||d3(e,pfIn(e)?g.sring:g.ring)>GWG.far){Sk.delete(k);continue}
+    const same=out.filter(o=>pfIn(o)===pfIn(e));if(same.length){if(!x.seen||same.some(o=>!mHid(e,o)))x.seen=W.t;else if(W.t-x.seen>GWG.lost){Sk.delete(k);scanSay(k,'You lost the gate\'s fighters. They are going home.');continue}}
+    F.set(e,H.side)}
+  GWG_RAW++;try{for(const e of W.ents){if(e.type!=='ship'||!e.alive||e.gwg||F.has(e)||e.side===H.side&&!e.rp&&!e.isPlayer||e.role==='limpet'||e.role==='drone'||e.yielded||e.stealth)continue;
+    const a=pfIn(e)?Math.min(q?d3(e,q)-(GWG.col-GWG.near):1e9,d3(e,g.sring)+1600):d3(e,g.ring);if(a>GWG.near)continue;
+    if(e.isPlayer||e.rp){if(!gwgPilotOut(e))continue;if(H.side==='player'?!gwgMates(H,pvpKey(e))&&pvpFeud(H.pid,pvpKey(e)):H.side!=='neutral'&&(e.isPlayer?hostile('player',H.side):hostE(H.side,e)))F.set(e,H.side);continue}
+    if(e.crewId||e.side==='player'&&H.side!=='player')continue;
+    if(H.side==='player'?e.side==='brood'||dfCrim(e)||!!(W.dfFoes&&W.dfFoes.has(e)):e.side==='pirate'||akOutlaw(e)||hostE(H.side,e))F.set(e,H.side)}}finally{GWG_RAW--}
+  W.gwFoe=F.size?F:null;return F}
+{const o=hostE;hostE=function(a,e){if(!GWG_RAW&&e&&W&&W.gwFoe&&W.gwFoe.get(e)===a)return true;return o.apply(this,arguments)}}
+function gwgLaunch(H,G,t){G.n--;const f=H.side==='player'?sideNorm('player'):H.side,e=makeNPC('patrol',H.side,(G.n%3)===2?'striker':'interceptor',Math.min(3,factionTier(f)||1),{},'pgt:'+W.sid),g=pfGeo(W.sid),n=g.n,a=rnd(TAU),l=hyp(n.x,n.z)||1;
+  e.gwg=W.sid;e.pfGate=1;e._pfZ=0;e.gwT=W.t;if(H.side==='player'){const P=lairOwner({pid:H.pid});e.fac=P&&FACTIONS[P.faction]?P.faction:'halcyon';e.owner=H.pid}else if(H.side==='neutral'&&!FAC(e.fac))e.fac='halcyon';
+  e.x=g.ring.x-n.z/l*Math.cos(a)*600-n.x*120;e.y=g.ring.y+Math.sin(a)*600-n.y*120;e.z=g.ring.z+n.x/l*Math.cos(a)*600-n.z*120;e.vx=-n.x*120;e.vy=-n.y*120;e.vz=-n.z*120;qLook(-n.x,-n.y,-n.z,0,1,0,e.q);
+  const used=new Set(gwgOut(W.sid).map(x=>x.gwSlot));for(e.gwSlot=0;used.has(e.gwSlot);)e.gwSlot++;
+  if(bay2GateOk())try{const E=bay2Gate(),L=bay2GateBays(E,t&&!pfIn(t)?t:{x:g.ring.x-n.x*4000,y:g.ring.y-n.y*4000,z:g.ring.z-n.z*4000});if(L&&bayLaunch(E,e,120,L[e.gwSlot%L.length]))e._byS=1}catch(x){gwgErr(x)}
+  W.ents.push(e);G.out++;return e}
+function gwgHomeIn(e){e._byWarp=W.t;despawn(e)}
+// landed, or its system closed: back in its bay; a save counts those flying as in their bays
+{const o=returnHome;returnHome=function(e){try{if(e&&e.gwg&&!e.gwGo&&!e.killed&&!NET.cl){const G=S.pw&&S.pw[e.gwg]&&S.pw[e.gwg].gf;if(G&&G.n<GWG.cap){G.n++;G.out=Math.max(0,(G.out||0)-1)}}}catch(x){gwgErr(x)}return o.apply(this,arguments)}}
+{const o=serialize;serialize=function(){const c=o.apply(this,arguments);try{for(const sid in c.pw||{}){const G=c.pw[sid].gf;if(G){G.n=Math.min(GWG.cap,G.n+gwgOut(sid).length);G.out=0}}}catch(x){gwgErr(x)}return c}}
+function gwgLive(){const H=gwgHolder(W.sid),out=gwgOut(W.sid),G=gwgOf(W.sid);if(!G)return;
+  gwgControl(H);if(!H){W.gwFoe=null;for(const e of out)e.gwGo=1;return}
+  for(const e of out)if(e.side!==H.side||H.pid&&e.owner!==H.pid)e.gwGo=1;
+  const F=gwgFoes(H),L=[...F.keys()],mine=out.filter(e=>!e.gwGo),skip=L.some(e=>(e.isPlayer||e.rp)&&gwgSkips().has(gwgKey(e)));G.out=out.length;
+  const want=skip?GWG.cap:L.length?Math.min(GWG.cap,Math.max(3,L.length*2+1)):GWG.picket;
+  if(L.length)W.gwCalm=W.t;const calm=W.t-(W.gwCalm||-99)>GWG.calm;
+  if(G.n&&mine.length<want&&W.t>(W.gwNx||0)){W.gwNx=W.t+GWG.gap;mine.push(gwgLaunch(H,G,L[0]))}
+  // each takes the foe nearest it, spread over them; a skipper counts first
+  const n=new Map();for(const e of mine){if(e.gwF&&F.has(e.gwF)&&e.gwF.alive)n.set(e.gwF,(n.get(e.gwF)||0)+1);else e.gwF=null}
+  for(const e of mine){if(e.gwF||!L.length)continue;let b=null,bv=1e12;for(const f of L){const v=d3(f,e)*(1+(n.get(f)||0))*(gwgSkips().has(gwgKey(f)||'')?.3:1)+(pfIn(f)!==pfIn(e)?3000:0);if(v<bv){bv=v;b=f}}e.gwF=b;n.set(b,(n.get(b)||0)+1)}
+  if(L.length)for(const e of mine)e.gwRet=0;else if(calm&&mine.length>GWG.picket)mine.slice().sort((a,b)=>a.hull/a.st.hull-b.hull/b.st.hull).slice(0,mine.length-GWG.picket).forEach(e=>e.gwRet=1);
+  // a hurt picket goes in for another
+  if(!L.length&&calm)for(const e of mine)if(!pfIn(e)&&e.hull<e.st.hull*.6&&G.n)e.gwRet=1;
+  const S1=L.find(e=>!(e.isPlayer||e.rp));if(H.pid&&S1&&W.t-(W.gwSay||-99)>60&&mine.length){W.gwSay=W.t;keyFeed(H.pid,`Your gate fighters over ${PLANETS[W.sid].name} are going for ${S1.side==='brood'?'the Brood':S1.side==='pirate'?'the Unbound':'a hostile ship'}.`,'info')}}
+function gwgThink(e,dt){const ai=e.ai,g=pfGeo(W.sid),n=g.n;ai.t-=dt;e.life+=dt;e.mining=null;e.thrusting=false;e.boosting=false;e.role='patrol';if(jamDark(e))return;
+  const t=!e.gwGo&&e.gwF&&e.gwF.alive&&W.ents.includes(e.gwF)&&W.gwFoe&&W.gwFoe.has(e.gwF)?e.gwF:null;
+  if(t){ai.tgt=t;ai.hunt=t;ai.huntUntil=W.t+30;if(pfIn(t)!==pfIn(e)){steer(e,t.x,t.y,t.z,dt,false,1.25);faceDir(e,e.vx,e.vy,e.vz,dt);e.thrusting=true}else fight(e,t,dt);if(pfIn(e))ndfPull(e,dt);return}
+  ai.tgt=null;ai.hunt=null;e.gwF=null;const l=hyp(n.x,n.z)||1,ux=-n.z/l,uz=n.x/l;
+  if(e.gwRet||e.gwGo){const x=g.ring.x-n.x*140+ux*560,y=g.ring.y-n.y*140,z=g.ring.z-n.z*140+uz*560,d=steer(e,x,y,z,dt,true,.9);faceDir(e,x-e.x,y-e.y,z-e.z,dt);e.thrusting=d>60;if(d<130&&!pfIn(e))gwgHomeIn(e);return}
+  // coming alongside a pilot being stopped
+  for(const p of W.ents)if((p.isPlayer||p.rp)&&p.type==='ship'&&!pfIn(p)&&gwgPilotOut(p)){const P=p.isPlayer?S.player:S.pilots[p.rp],C=P.scan||P.caught;if(C&&W.gwS&&W.gwS[gwgKey(p)]&&W.gwS[gwgKey(p)].kind==='stop'){const a=e.gwSlot*2.4+W.t*.1,x=p.x+Math.cos(a)*170,z=p.z+Math.sin(a)*170;const d=steer(e,x,p.y+50,z,dt,true,1.2);faceDir(e,p.x-e.x,p.y-e.y,p.z-e.z,dt);e.thrusting=d>60;return}}
+  // the picket: two wide circles in front of the ring
+  const a=W.t*.07+e.gwSlot*Math.PI,R=e.gwSlot<2?620:900,x=g.ring.x-n.x*900+ux*Math.cos(a)*R,y=g.ring.y-n.y*900+Math.sin(a)*R*.45,z=g.ring.z-n.z*900+uz*Math.cos(a)*R;steer(e,x,y,z,dt,true,.55);const v=hyp(e.vx,e.vy,e.vz);if(v>5)faceDir(e,e.vx,e.vy,e.vz,dt);if(pfIn(e))ndfPull(e,dt)}
+{const o=npcThink;npcThink=function(e,dt){try{if(e&&e.gwg&&!NET.cl&&W&&e.gwg===W.sid){gwgThink(e,dt);return}}catch(x){gwgErr(x)}return o.apply(this,arguments)}}
+{WORLD_H.on(null,o=>function(dt){try{if(W&&PLANETS[W.sid]&&gwgOn()){W.gwT=(W.gwT||0)-dt;if(W.gwT<=0){W.gwT=.25;gwgLive()}}}catch(e){gwgErr(e)}return o.apply(this,arguments)},'2159_gatewing');}
+// ---- the old scan and its three fighters give way: on a pilot's screen only the ring's speed warning is left of it
+function gwgSpeed(){const p=W&&W.player,g=pfGeo(W.sid),n=g.n;if(!p||S.player.docked||W.dead)return;const al=(p.x-g.ring.x)*n.x+(p.y-g.ring.y)*n.y+(p.z-g.ring.z)*n.z;if(!(al<0&&al>-PF_SCN.ahead&&d3(p,g.ring)<PF_SCN.r)){W.gwOk=null;return}
+  const ok=pfBandOk(hyp(p.vx,p.vy,p.vz),p);if(W.gwOk!==ok){W.gwOk=ok;if(!ok)flash(`${PLANETS[W.sid].name} gate control: slow down. Cut the afterburner: the ring only passes ships below top speed.`,true)}}
+{const o=pfScanTick;pfScanTick=function(){const p=W&&W.player;if(S&&S.glen==='persist'&&!S.training&&p&&W===LW&&PLANETS[W.sid]&&!pfIn(p)&&!pfBroodGate(W.sid)){W.pfScan=null;gwgSpeed();return}return o.apply(this,arguments)}}
+{const o=pfGateLaunch;pfGateLaunch=function(f){if(S&&S.glen==='persist'&&!S.training&&f!=='brood'){if(W.pfScan)W.pfScan.launched=1;return}return o.apply(this,arguments)}}
+// ---- on screen: the colony's card, and the map
+function gwgLine(sid){const w=S.pw&&S.pw[sid],G=w&&w.gf;if(!G||pwDark(sid)||pfBroodGate(sid))return'';const n=G.n+(G.out||0);let t=`Gate fighters: ${n} of ${GWG.cap}${G.out?` (${G.out} flying)`:''}.`;
+  if(n<GWG.cap)t+=G.nx>S.T?` The next replacement comes in ${Math.max(1,Math.ceil((G.nx-S.T)/60))} min.`:'';return t}
+{const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{if(S.glen==='persist'&&c&&typeof h==='string'){const own=c.owner==='player',t=gwgLine(c.sid);if(t){const b=`<div class="note" style="margin:6px 0"><b>${esc(t)}</b>${own?' They stop gate skippers, scan outsiders for contraband, and protect the gate and the colony. They cost nothing: lost ones are replaced one at a time.':''}</div>`,i=h.lastIndexOf('</div>');h=i>=0?h.slice(0,i)+b+h.slice(i):h+b}}}catch(e){gwgErr(e)}return h}}
+{const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const el=$('mapSide'),t=S.glen==='persist'&&PLANETS[mapSel]?gwgLine(mapSel):'';if(t&&el){const nt=[...el.querySelectorAll('.note')].filter(n=>/^(Planet|Colony):/.test(n.textContent)).pop();if(nt)nt.insertAdjacentHTML('afterend',`<div class="note" style="margin:0 0 8px">${esc(t)}</div>`)}}catch(e){}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop
