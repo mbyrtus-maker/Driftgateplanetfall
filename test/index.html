@@ -22080,7 +22080,7 @@ function ruRebase(){const l=ledger();S.ledger0={tot:l.tot,credits:l.credits}}
 {LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Ruins']=rawZ();for(const s of S.ruins||[])invVec(s.loot||{},L);for(const e of RAWS)r.tot[e]+=L[e]}catch(e){console.error(e)}return r},'493_handover');}
 function ruPos(s){if(!s.sid)return{x:s.x,y:s.y,z:s.z};if(pfGas(s.sid))return{x:s.x,y:PF.Y+pfH(s.sid,s.x,s.z)-(s.depth||200),z:s.z};return{x:s.x,y:PF.Y+pfH(s.sid,s.x,s.z)+(s.sz==='V'?110:0),z:s.z}}
 function ruSeen(s,P){P=P||S.player;return!s.spent&&!s.pool&&(!s.hidden||s.found[pkeyOf(P)])&&!!s.found[pkeyOf(P)]}
-function ruFound(s,P,how){const k=pkeyOf(P);if(s.found[k])return;s.found[k]=1;if(P===S.player){flash(`${ruName(s)} found${s.sid?' on '+PLANETS[s.sid].name:''}: ${how}.`);feed(`⌖ ${ruName(s)} found${s.sid?' on '+PLANETS[s.sid].name:' in '+DEF[s.sec||W.sid].name}. ${s.sid?'A miner can cut it with a mining laser.':'A Salvage ship, or a corvette with a Salvage Bay, can cut it.'}`,'good')}}
+function ruFound(s,P,how){const k=pkeyOf(P);if(s.found[k])return;s.found[k]=1;if(P===S.player){flash(`${ruName(s)} found${s.sid?' on '+PLANETS[s.sid].name:''}: ${how}.`);feed(`⌖ ${ruName(s)} found${s.sid?' on '+PLANETS[s.sid].name:' in '+DEF[s.sec||W.sid].name}. ${s.sid?svWk(s)?'A miner with a mining laser, a Salvage ship or a corvette with a Salvage Bay can cut it.':'A miner can cut it with a mining laser.':'A Salvage ship, or a corvette with a Salvage Bay, can cut it.'}`,'good')}}
 // ---- finding: a Scout low over the ground, a Scout's probe in a gas band, an anomaly scan in quiet space
 function ruFindTick(){const P=S.player,p=W&&W.player;if(!p||!p.alive||P.docked||!isScoutCls(P.cls))return;
   if(pfIn(p)&&pfSolid(W.sid)&&pfAgl(p)<RU.findAlt)for(const s of ruL()){if(s.sid!==W.sid||s.hidden||s.spent||s.found[pkeyOf(P)]||pfGas(s.sid))continue;if(hyp(p.x-s.x,p.z-s.z)<RU.findR)ruFound(s,P,'your scanners picked it up under the surface')}}
@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'d5953b8088',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'46fe786255',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -42840,28 +42840,35 @@ JOBS_H.on(null,o=>function(c,P){const out=o.apply(this,arguments);
 // Matt asked first for the Fight tab to become Bounties (with culls), Escorts, Raids, Guard and Brood, then (same day): "Actually split
 // it into two buttons, first button defaults to the ship type you have, Mine/Haul/Fight. Then you can filter or sort those jobs. The new
 // categories now become filters under fight. We'll look at other jobs filters next or create them where you see them."
-// So the board has two rows. The first is the job type (Haul, Mine, Fight, Scout, Depot, Corvette), opened on your hull's type
+// So the board has two rows. The first is the job type (Haul, Mine, Fight, Scout, Scavenge, Corvette), opened on your hull's type
 // (a corvette opens on Corvette). The second filters the chosen type (the Sort stays above the list); a filter shows only when it
 // has jobs. Neither row has an All button (Matt): nothing picked is all, and clicking the picked type or filter again turns it off.
 //   Fight     Bounties (bounties and culls, Wanted posters, the Dread Pirate, assassinations), Escorts (supply, refit-parts and maker
 //             convoys: the old separate Escort tab is folded in), Raids (convoy raids and plunder, strikes, interdiction, sabotage,
 //             capital hunts, outpost claims, air support for an attacker), Guard (Defend contracts, counter-attacks, guarding a miner,
-//             breaking a gate lock, air support for a defender, pod rescues), Brood (every fight job against the Brood)
+//             breaking a gate lock, air support for a defender, pod rescues, defending a power's depot), Brood (every fight job against the Brood)
 //   Haul      Freight (freight, makers' freight, contracts), Deliveries (freeport requests, Riftstone), Front line (blockade runs,
 //             front-line resupply), Planets (colony, rig and gas jobs)
-//   Mine      Ore contracts, Maker quotas, Salvage
+//   Mine      Ore contracts, Maker quotas
 //   Scout     Beacons, Recon, Surveys
-//   Depot     Convoys, Pickets, Sweeps, Recoveries (wrecks to recover)
+//   Scavenge  In space, On planets: every wreck you know of (2120_scavenge.js)
 //   Corvette  Combat, Frontier, Intel, Black market, Field (the contract's kind)
+// Depot missions (394_depotwork.js) had a Depot type of their own; (Matt, 26 Dec 2026: "Shouldn't depot missions be categorized into
+// the main missions?") each now sits with the work it is: Convoy in under Fight / Escorts, Defend under Fight / Guard (Brood when the
+// Brood are coming), Sweep under Fight / Raids, Picket under Fight / Guard, Recover the wreck under Scavenge / In space. The row still says which depot to fly to, and they are still taken only there.
 // Anything else lands in Other. Only the board sorts this way: each job keeps its own kind for everything else (the job you fly and its
 // issuer's bounties, Comms jobs, the HUD); the board puts the kinds back once it is drawn.
 // Corvette jobs were only listed while you flew a corvette, so in any other hull the Corvette tab read 0 though every power's
 // station and every freeport posts two or three. They are now listed in any hull too, marked "Needs a corvette", and taken in one.
 const JOB_SUB={fight:[['bounty','Bounties'],['escort','Escorts'],['raid','Raids'],['guard','Guard'],['brood','Brood']],
-  haul:[['freight','Freight'],['deliver','Deliveries'],['front','Front line'],['planet','Planets']],mine:[['contract','Ore contracts'],['quota','Maker quotas'],['salvage','Salvage']],
-  scout:[['beacon','Beacons'],['recon','Recon'],['survey','Surveys']],depot:[['convoy','Convoys'],['picket','Pickets'],['sweep','Sweeps'],['salvage','Recoveries']],
+  haul:[['freight','Freight'],['deliver','Deliveries'],['front','Front line'],['planet','Planets']],mine:[['contract','Ore contracts'],['quota','Maker quotas']],
+  scout:[['beacon','Beacons'],['recon','Recon'],['survey','Surveys']],
+  scav:[['space','In space'],['land','On planets']],
   corv:[['combat','Combat'],['frontier','Frontier'],['intel','Intel'],['black','Black market'],['field','Field']]};
-const JB_TYPES=['haul','mine','fight','scout','depot','corv'];
+// a depot mission's kind: its type and filter on the board
+const JB_DPM={def:['fight','guard'],swp:['fight','raid'],conv:['fight','escort'],pick:['fight','guard'],wreck:['scav','space']};
+function jcDpm(j){if(j.ty!=='depot'&&j._ty0!=='depot')return null;const m=dpmAll().find(x=>'dpm:'+x.id===String(j.id));if(!m)return null;
+  return m.k==='def'&&m.who==='brood'?['fight','brood']:JB_DPM[m.k]||null}
 let JB_CAT=false,jobSub='all',JC_ALL=[];
 // a fight job's filter
 function jobCat(j){const t=String(j.title||'').replace(/<[^>]+>/g,'');if(/\bBrood\b/i.test(t))return'brood';
@@ -42882,16 +42889,16 @@ function jobCat(j){const t=String(j.title||'').replace(/<[^>]+>/g,'');if(/\bBroo
   }catch(e){}
   return j._ty0==='cvesc'?'escort':'raid'}
 // any row's filter within its type (null: Other)
-function jobSubOf(j){const ty=j.ty,pre=jobPre(j.id),t=String(j.title||'').replace(/<[^>]+>/g,'');
+function jobSubOf(j){const dm=jcDpm(j);if(dm)return dm[1];const ty=j.ty,pre=jobPre(j.id),t=String(j.title||'').replace(/<[^>]+>/g,'');
   if(ty==='fight')return jobCat(j);
   if(ty==='haul')return['fr','mf','k'].includes(pre)?'freight':['r','rs'].includes(pre)?'deliver':['b','s'].includes(pre)?'front':['pjx','gj'].includes(pre)?'planet':null;
-  if(ty==='mine')return pre==='k'?'contract':pre==='oq'?'quota':pre==='pjx'?'salvage':null;
+  if(ty==='mine')return pre==='k'?'contract':pre==='oq'?'quota':null;
+  if(ty==='scav')return j._scv||'land';
   if(ty==='scout'){if(pre==='bm'||/^Beacon/i.test(t))return'beacon';if(/^Recon/i.test(t)||(pre==='pjx'&&/recon/i.test(t)))return'recon';if(pre==='gj'||pre==='pjx'||/Prospect|Survey/i.test(t))return'survey';return null}
-  if(ty==='depot')return/^Convoy/i.test(t)?'convoy':/^Picket/i.test(t)?'picket':/^Sweep/i.test(t)?'sweep':/^Recover/i.test(t)?'salvage':null;
   if(ty==='corv')return/Combat/.test(t)?'combat':/Frontier/.test(t)?'frontier':/Intel/.test(t)?'intel':/Black-market/.test(t)?'black':/Field|Compact/.test(t)?'field':null;
   return null}
-// the board's types: the old Escort tab folded into Fight, "Depot missions" shortened to Depot
-function jcTypes(T){const o={};for(const k in T){if(k==='cvesc')continue;o[k]=k==='depot'?'Depot':T[k]}return o}
+// the board's types: the old Escort and Depot missions tabs are folded into the others
+function jcTypes(T){const o={};for(const k of['haul','mine','fight','scout','scav',...Object.keys(T)]){if(k==='cvesc'||k==='depot'||!T[k])continue;o[k]=T[k]}return o}
 // ---- corvette jobs on the board in any hull: listed, marked, not taken
 JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||S.training||!c||c.kind!=='station'||!P||P.cls==='corvette'||!Array.isArray(out))return out;
   const gold=!((pxOf(P).cnt||{}).cvgold);
@@ -42899,10 +42906,9 @@ JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.
     out.push({id:J.id,by:J.f,sid:sid||P.sector,ty:'corv',title:`${gold?'★ ':''}${esc(J.title)} · ${J.steps.length} tasks`,sub:esc(J.steps.map(s=>cvJobName(s.k)).join(', '))+' · '+esc(mods),hops,where:hops?`${hops} jump${hops>1?'s':''}`:'here',payN:tot,
       pay:`${fmt(tot)} cr${gold?' · ★ story bonus':''}`,gold,need:'Needs a corvette: fly one here (Hangar or shipyard) to take it',btn:null,
       detail:()=>cvJobDetail(J,P,false)})}}catch(e){console.error(e)}return out},'987_jobcats');
-// the rows get their board type and filter; rows outside the chosen filter are left off (outermost layer: every file's rows are in)
-JOBS_H.on(null,o=>function(){const out=o.apply(this,arguments);if(!JB_CAT||!Array.isArray(out))return out;
-  for(const j of out){if(j.ty==='cvesc'&&!j._ty0){j._ty0='cvesc';j.ty='fight'}j._sub=j.pin?null:jobSubOf(j)}
-  JC_ALL=out.slice();if(jobSub==='all'||jobFilter==='all')return out;return out.filter(j=>j.ty!==jobFilter||(j._sub||'other')===jobSub)},'987_jobcats');
+// a row that sits under another type on the board: refit-parts escorts under Fight, depot missions with their work, fallen wrecks under Scavenge
+function jcMove(j){if(j.ty==='cvesc')return'fight';if(j.ty==='depot'){const d=jcDpm(j);return d?d[0]:'fight'}if(j.ty==='mine'&&jobPre(j.id)==='pjx')return'scav';return null}
+// (the layer that gives the rows their type and filter is in 2120_scavenge.js: it must be the outermost)
 // the two rows, counted on every job (a job several powers offer counts once, as on the board)
 function jcBar(){const rows=JC_ALL.filter(j=>!(String(j.id).startsWith('bmr:')||j.bm)),seen=new Set(),U=[];for(const j of rows){const k=jbKey(j)||j.id;if(seen.has(k))continue;seen.add(k);U.push(j)}
   const n=f=>U.filter(f).length,btn=(act,k,lab,on,c)=>`<button class="cov${on?' on':''}" type="button" data-act="${act}" data-arg="${k}" aria-pressed="${on}">${lab} ${c}</button>`;
@@ -45132,7 +45138,7 @@ Object.assign(A2_HOW,{
   iii_rig:P=>[`Carry a Rig Kit in a Heavy Hauler to a deposit a Scout has surveyed (flown under 600 m over it) or a gas well a Scout's probe has charted. Press ${kb('mine')} within 340 m of a deposit (no need to land), or between the cloud tops and 600 m above a gas well. Counts when the rig is down.`,''],
   iii_haul:P=>[`Dock with your rig once its silo has something in it and move a load from the silo into your hold. Counts on the first load out.`,''],
   iii_gas:P=>[`A station's Jobs tab lists gas jobs for its power. A Prospect job wants probe data from the band it names (probe it, then hand in the survey at that power's station). Rig Build and Gas Delivery are the others. Counts when you hand one in.`,''],
-  iii_wreck:P=>[`Wrecks lie in the Middle and Deep bands of gas giants. A Scout's probe in a band reads any wreck within 3 km of it ("found", then a marker). Then cut it like a ruin: a Medium or Heavy Miner, nose on the wreck from within 380 m, hold ${kb('mine')}. A Light Miner in the Deep band loses hull to the pressure.`,
+  iii_wreck:P=>[`Wrecks lie in the Middle and Deep bands of gas giants. A Scout's probe in a band reads any wreck within 3 km of it ("found", then a marker). Then cut it like a ruin: a Salvage ship, a corvette with a Salvage Bay, or a Medium or Heavy Miner, nose on the wreck from within 380 m, hold ${kb('mine')}. A Light Miner in the Deep band loses hull to the pressure.`,
     (()=>{const L=a2GasWrecks(P);return L.length?'Wrecks you have found: '+L.map(s=>`${ruName(s)} ${a2RuinWhere(s)}${s.dig>0?` (${Math.floor(s.dig*100)}% cut)`:''}`).join(', ')+'.':'No gas-giant wrecks found yet.'})()],
   iii_board:P=>[`Beside a wreck you have found, press ${kb('mine')} to go aboard on foot, pick up its salvage and carry it out to your ship. Counts when you bring it out.`,''],
   v_dealer:P=>[`Roaming black-market dealers travel between colonies and lawless places, and rumours and leads say where one is. Find them on foot and buy anything from them. Counts on the purchase.`,''],
@@ -45779,7 +45785,7 @@ function rlDigHtml(P){const k=pkeyOf(P),s=rlTarget(P),L=rlOf(P),ls=L&&ruById(L.i
   let hold='';if(s){const m=digNeed(s),room=digRoom(P,W&&W.player);hold=` Everything in it comes out into your hold at the end: it needs ${m} t free${miner?` (you have ${room} t free${m>room?': empty your hold or bring a bigger miner':''})`:''}. A Medium Miner holds about ${CLASSES.prospector.cargo} t, a Heavy Miner about ${CLASSES.dredger.cargo} t.`}
   const holdOk=!s||!miner||digNeed(s)<=digRoom(P,W&&W.player);
   // (23 Dec 2026) an old hull in open space takes salvage gear, not a miner (2000_salvage.js)
-  if(s&&!s.sid){const C=svCap(P),m=digNeed(s),rm=digRoom(P,W&&W.player);h+=row(C&&m<=rm?ok:no,`<b>2. Come back in a Salvage ship (or a corvette with a Salvage Bay) with room in the hold.</b>`,esc(`${C?`You're flying a ${CLASSES[P.cls].name}.`:`You're in a ${CLASSES[P.cls]?CLASSES[P.cls].name:P.cls}.`} Everything in it comes out into your hold at the end: it needs ${m} t free${C?` (you have ${rm} t free)`:''}. A Salvage ship holds ${ECX.k.salvor.hold} t.`));
+  if(s&&(!s.sid||svWk(s)&&svCap(P))){const C=svCap(P),m=digNeed(s),rm=digRoom(P,W&&W.player);h+=row(C&&m<=rm?ok:no,`<b>2. Come back in a Salvage ship (or a corvette with a Salvage Bay) with room in the hold.</b>`,esc(`${C?`You're flying a ${CLASSES[P.cls].name}.`:`You're in a ${CLASSES[P.cls]?CLASSES[P.cls].name:P.cls}.`} Everything in it comes out into your hold at the end: it needs ${m} t free${C?` (you have ${rm} t free)`:''}. A Salvage ship holds ${ECX.k.salvor.hold} t.`));
     h+=row(no,`<b>3. Cut it out.</b>`,esc(`Point your nose at it from within 380 m and hold ${kb('mine')}. ${s.dig>0?`It's ${Math.floor(s.dig*100)}% cut: about ${rlTime(rlMins(s,true))} more of beam.`:`It takes about ${rlTime(rlMins(s,true))} of beam.`} The last 20% is the core cut: keep the crosshair in the ring and don't get hit. Done when it's cut out with the core intact${s.core==='ok'?'':'. This one\'s core is cracked: find another'}.`));
     return`<div class="note st-how" style="margin:0 0 8px 18px;line-height:1.4">${h}</div>`}
   h+=row(miner&&holdOk?ok:no,`<b>2. Come back in a miner with a mining laser and room in the hold.</b>`,esc((miner?`You're flying a ${CLASSES[P.cls].name} with a mining laser.`:`You're in a ${CLASSES[P.cls]?CLASSES[P.cls].name:P.cls}. A Medium or Heavy Miner carries a mining laser; a Light Miner needs one fitted.`)+hold));
@@ -59941,7 +59947,9 @@ function ecDraw(e){const X=ecIdx(e);if(!X)return;const s=e.st.radius*1.25;if(!in
 //  - Tractor beams work on their own: loose salvage, chunks and spilled crates near the ship are drawn in and taken aboard. A crate
 //    that belongs to a power is left alone (taking it is theft: fly into it, as before).
 //  - A miner's charges and lasers do nothing to a wreck, and no AI miner works one (Brood grazers still eat them).
-//  - Ancient wrecks in space need one too, cut by the same seams and ring as before. Ruins and wrecks on planets stay with the miners.
+//  - Ancient wrecks in space need one too, cut by the same seams and ring as before.
+//  - Wrecks on planets (a capital that came down, a hull in a gas giant's bands) take salvage gear as well as a miner (Matt, 27 Dec
+//    2026: "Wrecks on land should be able to use Salvage ships as well"). Ruins and the Vault stay with the miners.
 //  - Wrecks last 30 minutes (CONST.txt; was 5). Outlaws' hulks keep 15.
 // The cut and the beams run on the server for every pilot; each screen draws the same beams from what it sees.
 const SVG={ship:{k:'ship',rate:4,beams:4,pull:8},bay:{k:'bay',rate:2,beams:2,pull:4},rng:380,beamR:600,beamV:55,cone:.35,armR:420,keep:120,hide:0};
@@ -59998,7 +60006,7 @@ function svNoMiner(P){return!S.training&&blHull(P.cls)&&!svCap(P)}
       if(ru){p.blHeld=true;p.mining=null;svRuCut(p,P,ru,dt);return}
       if(hold&&!(P.cls==='corvette'&&W.tgt&&W.tgt.kind==='ship')){const pt=svAim(p,sec);
         if(pt){p.blHeld=true;p.mining=pt;p.svPt=pt.id;if(!(W.tgt&&W.tgt.ref===pt))W.tgt={kind:'wpt',ref:pt};if(!NET.cl)svCut(p,P,pt,dt,sec);return}}
-      if(C.k==='ship'){const press=hold&&!p.blHeld;p.blHeld=hold;p.mining=null;if(press)ldSay(p,wptsIn(sec).length?`Salvage laser: point at a glowing section of the wreck, within ${SVG.rng} m.`:'Salvage laser: no wreck in reach. Wrecks show on the galaxy map as an amber ✕.');return}}
+      if(C.k==='ship'){const press=hold&&!p.blHeld;p.blHeld=hold;p.mining=null;if(press)ldSay(p,ruTarget(p)?'Ruins take a miner with a mining laser. A salvage laser cuts wrecks.':wptsIn(sec).length?`Salvage laser: point at a glowing section of the wreck, within ${SVG.rng} m.`:'Salvage laser: no wreck in reach. Wrecks show on the galaxy map as an amber ✕.');return}}
     else if(hold&&svNoMiner(P)&&W.tgt&&W.tgt.kind==='wpt'&&validTgt(W.tgt)&&svAhead(p,W.tgt.ref)<1e9){p.blHeld=true;p.mining=null;ldSay(p,SV_TXT,true);return}
   }catch(e){console.error(e)}return o.apply(this,arguments)}}
 const SV_TXT='Mining gear does nothing to a wreck. It takes a Salvage ship, or a corvette with a Salvage Bay.';
@@ -60007,10 +60015,12 @@ const SV_TXT='Mining gear does nothing to a wreck. It takes a Salvage ship, or a
 
 // ---- ancient wrecks in space (517_ruins.js, sites with s.sec and no s.sid): salvage gear only, cut as 1148_salvgame.js has it
 {const o=ruTarget;ruTarget=function(p){const s=o.apply(this,arguments);if(s&&!s.sid&&!SVG.ru&&!svCap(S.player))return null;return s}}
-function svRuin(p){const s=ruTarget(p);return s&&!s.sid&&s.sec?s:null}
+// a wreck, not a ruin: any site in space, a fallen capital, a hull in a gas giant
+function svWk(s){return!!s&&s.sz!=='V'&&(s.sid?s.sz==='C'||pfGas(s.sid):!!s.sec)}
+function svRuin(p){const s=ruTarget(p);return svWk(s)?s:null}
 // the miner that points at one is told why nothing happens
 function svRuMiner(p){SVG.ru=1;try{const s=ruTarget(p);return s&&!s.sid?s:null}finally{SVG.ru=0}}
-{const o=ruDigRate;ruDigRate=function(P,s){if(s&&!s.sid&&svCap(P))return 1/RU.sz[s.sz].lt[1];return o.apply(this,arguments)}}
+{const o=ruDigRate;ruDigRate=function(P,s){if(svWk(s)&&svCap(P))return 1/RU.sz[s.sz].lt[1];return o.apply(this,arguments)}}
 function svRuCut(p,P,s,dt){p.svRu=s.id;if(!NET.cl){ruDig(p,P,s,dt);return}p.ruDig=s.id;const G=sgTarget(s,p,sgDig(s));W.beams.push({src:p,x:G.T.x,y:G.T.y,z:G.T.z,ttl:.06,col:sgAimDist(p,G.T)<=G.tol?'#c8a8ff':'#ff9a7a',ml:1})}
 {const o=blPilotUpdate;blPilotUpdate=function(p,P,st,sec,dt){try{if((keys.KeyF||mouse.r||touch.mine)&&svNoMiner(P)&&!P.docked&&svRuMiner(p)&&!ruTarget(p)){p.blHeld=true;p.mining=null;if(NET.cl)p.ruDig=0;ldSay(p,'An ancient hull in space takes a Salvage ship, or a corvette with a Salvage Bay.',true);return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // the seams and the ring on the screen (1148's own drawing asks for a miner)
@@ -60025,7 +60035,7 @@ function svRuCut(p,P,s,dt){p.svRu=s.id;if(!NET.cl){ruDig(p,P,s,dt);return}p.ruDi
 {const o=netWorld;netWorld=function(dt){o.apply(this,arguments);try{const now=performance.now(),sec=S.sectors[W.sid];
   for(const e of W.ents.slice()){if(!e.rp||!e.alive)continue;const P=S.pilots[e.rp],C=svCap(P);if(!C||P.docked)continue;svPull(e,P,dt,sec);
     const u=MP.inp[e.rp];if(!u||now-u.at>600)continue;
-    if(u.ru){const s=ruById(u.ru);if(s&&!s.sid&&!s.spent&&s.found&&s.found[e.rp])runAs(e.rp,()=>{const t=svRuin(e);if(t&&t.id===s.id)ruDig(e,P,s,dt)})}
+    if(u.ru){const s=ruById(u.ru);if(svWk(s)&&!s.spent&&s.found&&s.found[e.rp])runAs(e.rp,()=>{const t=svRuin(e);if(t&&t.id===s.id)ruDig(e,P,s,dt)})}
     else if(u.m&&!(sec.clouds||[]).some(c=>c.id===u.m)){let pt=wptsIn(sec).find(x=>x.id===u.m);   // a section the guest's screen still shows after it's stripped: on to the next one ahead
       if(!pt||svAhead(e,pt)>=1e9)pt=svAim(e,sec);if(pt)svCut(e,P,pt,dt,sec)}}}catch(err){console.error(err)}}}
 // a guest's screen: another ship's laser on a wreck (the shared code looked for rocks only)
@@ -60048,6 +60058,7 @@ function svHide(f){SVG.hide++;try{return f()}finally{SVG.hide--}}
 // ---- what the screens say
 {const o=keysNow;keysNow=function(){const k=o.apply(this,arguments);try{const P=S.player,p=W&&W.player;if(p&&!P.docked&&!W.bridge&&!W.gunseat&&svCap(P)&&(W.tgt&&W.tgt.kind==='wpt'||svRuin(p)||svAim(p,S.sectors[W.sid])))k.unshift([kb('mine'),'hold: cut the wreck'])}catch(e){}
   try{if(svNoMiner(S.player)&&W.tgt&&W.tgt.kind==='wpt')return k.filter(x=>x[1]!=='charge')}catch(e){}return k}}
+{const o=pjxDetail;pjxDetail=function(j){return j&&j.kind==='salvage'?`A capital ship's wreck lies on ${esc(PLANETS[j.sid].name)}. Cut it with a Salvage ship, a corvette's Salvage Bay or a miner's mining laser: about ${rlTime(RU.sz.C.lt[1])} of beam. The Freeport Compact takes half of what comes out; the rest is yours.`:o.apply(this,arguments)}}
 function svTip(){return svCap(S.player)?`Hold ${kb('mine')} with it ahead of you, within ${SVG.rng} m. All of it comes aboard${S.player.cls==='salvor'?'':' (at half a Salvage ship\'s rate)'}.`:'Needs a Salvage ship, or a corvette with a Salvage Bay.'}
 
 //@src persist/2003_salvruns.js
@@ -62865,6 +62876,45 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('lgn')){e.stopImmediatePro
 (function(){const at=document.querySelector('#dev [data-dev="pst:resetpilots"]');if(!at)return;const d=document.createElement('div');d.className='dv-s wr';
   d.innerHTML='<button type="button" class="btn" data-dev="pst:logins">Login report</button>';at.parentNode.parentNode.insertBefore(d,at.parentNode)})();
 {const o=devDo;devDo=function(k){if(k!=='pst:logins')return o.apply(this,arguments);$('devMsg').textContent=NET.cl?'Asked the galaxy server…':'';lgnAsk();try{SFX.clunk()}catch(e){}}}
+
+//@src persist/2120_scavenge.js
+// ==== Scavenge on the Jobs board: every wreck you know of, in space and on planets (Matt, 26 Dec 2026; persistent galaxy only)
+// Matt: "Why not just create a new category called Scavenge, for Wrecks on land and in space?" A job type of its own beside Haul, Mine,
+// Fight, Scout and Corvette (987_jobcats.js), with two filters:
+//   In space    a depot's Recover the wreck missions, and the wrecks drifting where you have intel (the systems whose amber ✕ your
+//               galaxy map shows), with what is left in them; ancient wrecks you have found. They take a Salvage ship or a Salvage Bay.
+//   On planets  the Freeport Compact's Wreck salvage jobs, and the wrecks you have found on a planet or in a gas giant. They take a
+//               Salvage ship, a Salvage Bay or a miner.
+// A wreck nobody posted a job for has no contract and no fee: the row says what it is worth and sets the course. Nothing new is told:
+// only wrecks your map or your own finds already show. Ruins aren't wrecks and stay off it. These rows are on the board only (never
+// the guide's next job or the Comms list). A Salvage ship opens the board on Scavenge.
+JOB_TY.scav='Scavenge';JB_SH.scav='5,5 15,11 25,5 19,15 25,25 15,19 5,25 11,15';if(!JOB_ORDER.includes('scav'))JOB_ORDER.push('scav');
+{const o=jobFit;jobFit=function(cls){return cls==='salvor'?['scav','haul']:o.apply(this,arguments)}}
+function scvHop(P,sid){const h=HOP[P.sector]&&HOP[P.sector][sid];return h==null?99:h}
+function scvRow(P,o){const h=scvHop(P,o.sid);return Object.assign({by:null,ty:'scav',hops:h,where:h?`${h} jump${h===1?'':'s'}`:'here',btn:h?['croute',o.sid,'Set course']:null},o)}
+function scvRows(P){const out=[],note=t=>`<p class="note" style="margin:0 0 6px">${t}</p>`,free=note('No contract and no fee: what you recover is yours.');
+  const sv=svCap(P),mn=blHull(P.cls),K=intelSectors(P);
+  for(const sid in S.sectors){if(!K.has(sid)||!DEF[sid])continue;
+    for(const w of S.sectors[sid].wrecks||[]){if(w.train||!(w.until>S.T))continue;let m=0,v=0;for(const p of w.pts||[]){m+=invMass(p.ore);v+=invValue(p.ore)}if(m<1)continue;
+      const dep=dpmAll().filter(d=>d.k==='wreck'&&d.wid===w.id&&!d.taker&&S.stations[d.sid]);
+      out.push(scvRow(P,{id:'scw:'+w.id,sid,_scv:'space',title:`Wreck: ${esc(w.name)}`,sub:`about ${fmt(Math.round(m))} t · breaks up in ${fmtT(w.until-S.T)}`,payN:v,pay:`~${fmt(Math.round(v))} cr`,
+        need:sv?'':'Needs a Salvage ship, or a corvette with a Salvage Bay.',
+        detail:()=>note(`The ${esc(w.name)} wreck is drifting in ${esc(DEF[sid].name)} with about ${fmt(Math.round(m))} t of salvage left in it. It breaks up in ${fmtT(w.until-S.T)}.${sv?" "+esc(svTip()):""}`)+free+(dep.length?note(`Depots paying extra for it: ${dep.map(d=>esc(S.stations[d.sid].name)).join(', ')} (take the mission there first).`):'')}))}}
+  for(const s of ruL()){if(!ruSeen(s,P)||s.sz==='V')continue;const land=!!s.sid;if(land?!(s.sz==='C'||pfGas(s.sid)):!s.sec)continue;const sid=land?s.sid:s.sec;if(!DEF[sid])continue;
+    // one the Compact has a job out for is that job's row
+    if(s.job){const j=pjxById(s.job);if(j&&(!j.taken||P.pjx===j.id))continue}
+    const on=land?`${pfGas(sid)?'in the clouds of':'on'} ${PLANETS[sid].name}`:`in ${DEF[sid].name}`,pc=s.dig>0?` · ${Math.floor(s.dig*100)}% cut`:'';
+    out.push(scvRow(P,{id:'scr:'+s.id,sid,_scv:land?'land':'space',title:`${esc(ruName(s))} ${esc(on)}`,sub:`found, not yet stripped${pc}`,payN:0,pay:'unknown finds',
+      need:land&&mn?'':sv?'':`Needs a Salvage ship, ${land?'a corvette with a Salvage Bay, or a miner':'or a corvette with a Salvage Bay'}.`,
+      detail:()=>note(`${esc(ruName(s))} ${esc(on)}, marked on your HUD there. ${land?'Cut it with a salvage laser or a miner\'s mining laser':'Cut it with a salvage laser'}, with room in your hold for what it holds.${s.capHalf?' The Freeport Compact takes half of what comes out.':''}`)+(s.capHalf?note('No contract and no fee.'):free)}))}
+  return out}
+JOBS_H.on(null,o=>function(c,P){const out=o.apply(this,arguments);try{if(JB_CAT&&!JB_BM&&Array.isArray(out)&&S&&P&&!S.unb&&!S.training&&c)out.push(...scvRows(P))}catch(e){console.error(e)}return out},'2120_scavenge');
+// ---- the board's types and filters (987_jobcats.js). This layer must stay the outermost: rows added after it miss the filters, as
+// survey jobs did while it stood in 987 (they showed under every Scout filter)
+JOBS_H.on(null,o=>function(){const out=o.apply(this,arguments);if(!JB_CAT||!Array.isArray(out))return out;
+  for(const j of out){const m=j.pin||j._ty0?null:jcMove(j);if(m){j._ty0=j.ty;j.ty=m}j._sub=j.pin?null:jobSubOf(j)}
+  JC_ALL=out.slice();if(jobSub==='all'||jobFilter==='all')return out;return out.filter(j=>j.ty!==jobFilter||(j._sub||'other')===jobSub)},'2120_scavenge');
+{const o=jbBoard;jbBoard=function(){const h=o.apply(this,arguments);return jobFilter==='scav'&&!JB_BM?h.replace(/No jobs of this kind right now\.(?: Try All\.)?/,'No wrecks you know of right now. Wrecks show here where you have intel; find more on planets with a Scout.'):h}}
 
 //@src 17_main.js
 // ============================================================ main loop

@@ -8,7 +8,9 @@
 //  - Tractor beams work on their own: loose salvage, chunks and spilled crates near the ship are drawn in and taken aboard. A crate
 //    that belongs to a power is left alone (taking it is theft: fly into it, as before).
 //  - A miner's charges and lasers do nothing to a wreck, and no AI miner works one (Brood grazers still eat them).
-//  - Ancient wrecks in space need one too, cut by the same seams and ring as before. Ruins and wrecks on planets stay with the miners.
+//  - Ancient wrecks in space need one too, cut by the same seams and ring as before.
+//  - Wrecks on planets (a capital that came down, a hull in a gas giant's bands) take salvage gear as well as a miner (Matt, 27 Dec
+//    2026: "Wrecks on land should be able to use Salvage ships as well"). Ruins and the Vault stay with the miners.
 //  - Wrecks last 30 minutes (CONST.txt; was 5). Outlaws' hulks keep 15.
 // The cut and the beams run on the server for every pilot; each screen draws the same beams from what it sees.
 const SVG={ship:{k:'ship',rate:4,beams:4,pull:8},bay:{k:'bay',rate:2,beams:2,pull:4},rng:380,beamR:600,beamV:55,cone:.35,armR:420,keep:120,hide:0};
@@ -65,7 +67,7 @@ function svNoMiner(P){return!S.training&&blHull(P.cls)&&!svCap(P)}
       if(ru){p.blHeld=true;p.mining=null;svRuCut(p,P,ru,dt);return}
       if(hold&&!(P.cls==='corvette'&&W.tgt&&W.tgt.kind==='ship')){const pt=svAim(p,sec);
         if(pt){p.blHeld=true;p.mining=pt;p.svPt=pt.id;if(!(W.tgt&&W.tgt.ref===pt))W.tgt={kind:'wpt',ref:pt};if(!NET.cl)svCut(p,P,pt,dt,sec);return}}
-      if(C.k==='ship'){const press=hold&&!p.blHeld;p.blHeld=hold;p.mining=null;if(press)ldSay(p,wptsIn(sec).length?`Salvage laser: point at a glowing section of the wreck, within ${SVG.rng} m.`:'Salvage laser: no wreck in reach. Wrecks show on the galaxy map as an amber ✕.');return}}
+      if(C.k==='ship'){const press=hold&&!p.blHeld;p.blHeld=hold;p.mining=null;if(press)ldSay(p,ruTarget(p)?'Ruins take a miner with a mining laser. A salvage laser cuts wrecks.':wptsIn(sec).length?`Salvage laser: point at a glowing section of the wreck, within ${SVG.rng} m.`:'Salvage laser: no wreck in reach. Wrecks show on the galaxy map as an amber ✕.');return}}
     else if(hold&&svNoMiner(P)&&W.tgt&&W.tgt.kind==='wpt'&&validTgt(W.tgt)&&svAhead(p,W.tgt.ref)<1e9){p.blHeld=true;p.mining=null;ldSay(p,SV_TXT,true);return}
   }catch(e){console.error(e)}return o.apply(this,arguments)}}
 const SV_TXT='Mining gear does nothing to a wreck. It takes a Salvage ship, or a corvette with a Salvage Bay.';
@@ -74,10 +76,12 @@ const SV_TXT='Mining gear does nothing to a wreck. It takes a Salvage ship, or a
 
 // ---- ancient wrecks in space (517_ruins.js, sites with s.sec and no s.sid): salvage gear only, cut as 1148_salvgame.js has it
 {const o=ruTarget;ruTarget=function(p){const s=o.apply(this,arguments);if(s&&!s.sid&&!SVG.ru&&!svCap(S.player))return null;return s}}
-function svRuin(p){const s=ruTarget(p);return s&&!s.sid&&s.sec?s:null}
+// a wreck, not a ruin: any site in space, a fallen capital, a hull in a gas giant
+function svWk(s){return!!s&&s.sz!=='V'&&(s.sid?s.sz==='C'||pfGas(s.sid):!!s.sec)}
+function svRuin(p){const s=ruTarget(p);return svWk(s)?s:null}
 // the miner that points at one is told why nothing happens
 function svRuMiner(p){SVG.ru=1;try{const s=ruTarget(p);return s&&!s.sid?s:null}finally{SVG.ru=0}}
-{const o=ruDigRate;ruDigRate=function(P,s){if(s&&!s.sid&&svCap(P))return 1/RU.sz[s.sz].lt[1];return o.apply(this,arguments)}}
+{const o=ruDigRate;ruDigRate=function(P,s){if(svWk(s)&&svCap(P))return 1/RU.sz[s.sz].lt[1];return o.apply(this,arguments)}}
 function svRuCut(p,P,s,dt){p.svRu=s.id;if(!NET.cl){ruDig(p,P,s,dt);return}p.ruDig=s.id;const G=sgTarget(s,p,sgDig(s));W.beams.push({src:p,x:G.T.x,y:G.T.y,z:G.T.z,ttl:.06,col:sgAimDist(p,G.T)<=G.tol?'#c8a8ff':'#ff9a7a',ml:1})}
 {const o=blPilotUpdate;blPilotUpdate=function(p,P,st,sec,dt){try{if((keys.KeyF||mouse.r||touch.mine)&&svNoMiner(P)&&!P.docked&&svRuMiner(p)&&!ruTarget(p)){p.blHeld=true;p.mining=null;if(NET.cl)p.ruDig=0;ldSay(p,'An ancient hull in space takes a Salvage ship, or a corvette with a Salvage Bay.',true);return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // the seams and the ring on the screen (1148's own drawing asks for a miner)
@@ -92,7 +96,7 @@ function svRuCut(p,P,s,dt){p.svRu=s.id;if(!NET.cl){ruDig(p,P,s,dt);return}p.ruDi
 {const o=netWorld;netWorld=function(dt){o.apply(this,arguments);try{const now=performance.now(),sec=S.sectors[W.sid];
   for(const e of W.ents.slice()){if(!e.rp||!e.alive)continue;const P=S.pilots[e.rp],C=svCap(P);if(!C||P.docked)continue;svPull(e,P,dt,sec);
     const u=MP.inp[e.rp];if(!u||now-u.at>600)continue;
-    if(u.ru){const s=ruById(u.ru);if(s&&!s.sid&&!s.spent&&s.found&&s.found[e.rp])runAs(e.rp,()=>{const t=svRuin(e);if(t&&t.id===s.id)ruDig(e,P,s,dt)})}
+    if(u.ru){const s=ruById(u.ru);if(svWk(s)&&!s.spent&&s.found&&s.found[e.rp])runAs(e.rp,()=>{const t=svRuin(e);if(t&&t.id===s.id)ruDig(e,P,s,dt)})}
     else if(u.m&&!(sec.clouds||[]).some(c=>c.id===u.m)){let pt=wptsIn(sec).find(x=>x.id===u.m);   // a section the guest's screen still shows after it's stripped: on to the next one ahead
       if(!pt||svAhead(e,pt)>=1e9)pt=svAim(e,sec);if(pt)svCut(e,P,pt,dt,sec)}}}catch(err){console.error(err)}}}
 // a guest's screen: another ship's laser on a wreck (the shared code looked for rocks only)
@@ -115,4 +119,5 @@ function svHide(f){SVG.hide++;try{return f()}finally{SVG.hide--}}
 // ---- what the screens say
 {const o=keysNow;keysNow=function(){const k=o.apply(this,arguments);try{const P=S.player,p=W&&W.player;if(p&&!P.docked&&!W.bridge&&!W.gunseat&&svCap(P)&&(W.tgt&&W.tgt.kind==='wpt'||svRuin(p)||svAim(p,S.sectors[W.sid])))k.unshift([kb('mine'),'hold: cut the wreck'])}catch(e){}
   try{if(svNoMiner(S.player)&&W.tgt&&W.tgt.kind==='wpt')return k.filter(x=>x[1]!=='charge')}catch(e){}return k}}
+{const o=pjxDetail;pjxDetail=function(j){return j&&j.kind==='salvage'?`A capital ship's wreck lies on ${esc(PLANETS[j.sid].name)}. Cut it with a Salvage ship, a corvette's Salvage Bay or a miner's mining laser: about ${rlTime(RU.sz.C.lt[1])} of beam. The Freeport Compact takes half of what comes out; the rest is yours.`:o.apply(this,arguments)}}
 function svTip(){return svCap(S.player)?`Hold ${kb('mine')} with it ahead of you, within ${SVG.rng} m. All of it comes aboard${S.player.cls==='salvor'?'':' (at half a Salvage ship\'s rate)'}.`:'Needs a Salvage ship, or a corvette with a Salvage Bay.'}
