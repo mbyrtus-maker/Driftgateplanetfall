@@ -29,7 +29,7 @@ async def body(K):
   K.check('a power\'s colony has a Deed broker',g['v']=='Deed broker',g)
   K.check('he sells this colony with a live Buy where the guest holds the base',g['btn'] and 'disabled' not in g['btn'] and 'Deed broker' in g['h'],g)
   g=await J(pan.format(id=ic))
-  K.check('where the guest holds no base: locked, saying why','disabled' in g['btn'] and 'Depot or Station first' in g['h'],g)
+  K.check('where the guest holds no base: locked, saying why','disabled' in g['btn'] and "won't sell it from under their guns" in g['h'],g)
   # land the guest at colony A (on the server and on their screen), walk it: the broker is placed
   await K.Hh(f"(()=>{{const Q=S.pilots.clipid1;Q.docked='col';Q.colId={ia};Q.sector={json.dumps(A)};return 1}})()")
   await K.wait(2500)

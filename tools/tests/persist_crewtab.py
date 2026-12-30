@@ -1,4 +1,4 @@
-# The Company screen's Jobs section (2138_crewtab.js; Matt, 30 Dec 2026), as a guest on the real galaxy server: a posted job for a
+# The Company screen's Jobs section (2141_crewtab.js; Matt, 30 Dec 2026), as a guest on the real galaxy server: a posted job for a
 # colony you no longer hold doesn't blank the view, and Jobs, Crews and Black market are tabs of their own.
 #   python3 tools/tests/persist_crewtab.py     (build first: python3 tools/build.py --persist; DG_OUT=<folder> keeps screenshots)
 #   PK_SAVE=<a server latest.json> CT_AS=<pilot key>: draws that galaxy's own jobs, crews and dock board as that pilot sees them
