@@ -1,5 +1,5 @@
 # A guest through the real galaxy server (pkit.py): filters on Trade → Makers' shelf at your own base
-# (src/persist/2123_shelffilt.js; Matt, 30 Dec 2026: "Maker's shelf needs filters")
+# (src/persist/2126_shelffilt.js; Matt, 30 Dec 2026: "Maker's shelf needs filters")
 #   python3 tools/tests/persist_shelffilt.py     (build the persistent copy first; DG_OUT=<dir> saves screenshots)
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))

@@ -1,4 +1,4 @@
-//@src persist/2123_shelffilt.js
+//@src persist/2126_shelffilt.js
 // ============================================================ filters on your base's makers' shelf (Matt, 30 Dec 2026; persistent galaxy only)
 // Matt: "Maker's shelf needs filters". A Station's shelf (1556_pbshelf.js) holds every maker's lines in one long list.
 //  - Rows of buttons above the list: Part (the Market's own categories: Drive, Reactors, Shields, Weapons…), Type under Weapons
@@ -37,6 +37,6 @@ function shfBar(P,ks){const rows=[];
   const i=h.indexOf('</p>');return i<0?bar+h:h.slice(0,i+4)+bar+h.slice(i+4)}}
 DOCKCLICK_H.on(null,o=>function(act,arg){if(typeof act!=='string'||!act.startsWith('shf_'))return o.apply(this,arguments);const f=act.slice(4),v=String(arg);
   if(f==='clear')shfClear();else if(f==='fits')SHF.fits=!SHF.fits;else if(f in SHF){SHF[f]=SHF[f]===v?null:v;if(f==='kind')SHF.type=null}
-  renderDock()},'2123_shelffilt');
+  renderDock()},'2126_shelffilt');
 try{const st=document.createElement('style');st.textContent='#shfBar{margin:0 0 10px}#shfBar .shfrow{display:flex;gap:8px;margin:0 0 5px}#shfBar .shfrow>.lab{flex:0 0 42px;margin:0;padding-top:5px}'+
   '#shfBar .obox-row{margin:0;gap:4px;flex-wrap:wrap;align-items:center}#shfBar .obox-sys .obox{padding:4px 8px 3px;gap:5px}#shfBar .obox.shfit{margin-left:12px}';document.head.appendChild(st)}catch(e){console.error(e)}
