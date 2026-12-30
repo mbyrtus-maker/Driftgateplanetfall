@@ -13,8 +13,28 @@
 // limit. The limits now count only your own capitals (cuqMine, 1529), and a ship in your slip counts toward its class's limit
 // (before, a ship in the slip was not counted, so a limit could be passed by one). Captures (568_cvconsole.js) count the same way.
 // Nothing moves: the ledger is untouched.
+// Beyond the limit (Matt, 30 Dec 2026: "add the ability for an empire to build capital ships beyond its limit but it adds a lot to
+// strain per category, escorts being the least and carriers being the most"). At a limit, Build beyond the limit lays down (or
+// queues) one more all the same. While it is afloat it strains the faction as CAPX.w more systems would (1557_pflead.js: garrison
+// pay at every base and loyalty at every colony, the capital's too). It is always a deliberate press (arg 'sid:kind:over'; a
+// queued project carries x.over): an ordinary Queue, the overseer and projects queued before this still wait for room. The powers
+// and the Brood keep to their limits, and so do captures.
 const CL_K=[['esc','Escort','Escorts','escbuild'],['dst','Destroyer','Destroyers','dstbuild'],['car','Carrier','Carrier','frigbuild']];
 let CL_INTAB=false;
+// how many systems' worth of strain each ship beyond its class's limit adds
+const CAPX={w:{esc:2,dst:4,car:8}};
+let CAPX_ON=false;
+// faction k's ships afloat beyond each limit, and the systems' worth of strain they add (capitals are the head's: only it builds them)
+function capxOver(k){const H=pflHead(k),pid=String(k).slice(3),o={esc:0,dst:0,car:0};if(!H)return o;
+  for(const t of S.frigates||[]){if(!t||t.alive===false||!(t.owner===pid||H===S.player&&cuqMine(t,H)))continue;const c=['esc','dst','car'].find(x=>clIs(x,t));if(c)o[c]++}
+  for(const c in o)o[c]=Math.max(0,o[c]-clCap(c));return o}
+function capxSys(k){const o=capxOver(k);return CAPX.w.esc*o.esc+CAPX.w.dst*o.dst+CAPX.w.car*o.car}
+// what n systems' worth of ship strain costs pilot P's faction: garrison pay an hour, and the most loyalty a colony of it loses an hour
+function capxCost(P,n){const k=ascpPfOf(pkeyOf(P)),r={cr:0,loy:0};if(!k)return r;const cap=pflCap(k);
+  for(const sid in S.stations){const R=S.stations[sid];if(!R||R.owner!=='player'||R.rebel||ascpPfOf(R.pid)!==k)continue;const s=n*pflPer(k,sid,cap);r.cr+=OVR.pay*s;
+    if((S.cols||[]).some(c=>c.sid===sid&&c.owner==='player'&&ascpPfOf(c.pid)===k))r.loy=Math.max(r.loy,s)}return r}
+function capxTxt(P,kind){const n=CAPX.w[kind],c=capxCost(P,n);return`the strain of ${n} more systems: about −${fmt(Math.round(c.cr))} cr/h in garrison pay${c.loy>0?` and up to −${c.loy.toFixed(1)} loyalty an hour at your colonies`:''}`}
+function capxBtn(sid,k){return`<button class="btn sm" type="button" data-co="capbld" data-act="capbld" data-arg="${sid}:${k}:over">Build beyond the limit</button>`}
 function clCap(k){return k==='esc'?(ESC_CAP.player||3):k==='dst'?(DST.cap||2):1}
 function clLvl(k){return k==='esc'?3:k==='dst'?DST.lvl:5}
 function clIs(k,t){return k==='esc'?isEsc(t):k==='dst'?isDst(t):isCar(t)}
@@ -32,23 +52,34 @@ function clWhy(P,k,R){const L=clOf(P,k);if(typeof capRight==='function'&&!capRig
   if(R&&!hasB(R,'yard'))return'This station has no Orbital Shipyard';
   if(R&&staLvl(R)<L.lvl)return`Needs a level ${L.lvl} station (this one is level ${staLvl(R)})`;return''}
 function clPanel(P,R){const right=typeof capRight!=='function'||capRight(P);
-  let h=`<div class="h3 clh" style="margin-top:0">Capital limits · your faction</div><p class="note" style="margin:0 0 8px">A declared faction may keep ${clCap('esc')} Escorts, ${clCap('dst')} Destroyers and ${clCap('car')} Carrier at once. A ship in your slip counts toward its limit, and each class is laid down one at a time across all your yards. Captured capitals count too; a ship lost frees its place. Queued ships wait for room.</p>`;
+  let h=`<div class="h3 clh" style="margin-top:0">Capital limits · your faction</div><p class="note" style="margin:0 0 8px">A declared faction may keep ${clCap('esc')} Escorts, ${clCap('dst')} Destroyers and ${clCap('car')} Carrier at once. A ship in your slip counts toward its limit, and each class is laid down one at a time across all your yards. Captured capitals count too; a ship lost frees its place. Queued ships wait for room, unless you build beyond the limit: each Escort over it strains your faction as ${CAPX.w.esc} more systems would, a Destroyer as ${CAPX.w.dst} and a Carrier as ${CAPX.w.car}, for as long as the ship is afloat. That strain falls on every base and colony, your capital included.</p>`;
   if(!right)h+=`<p class="note" style="margin:0 0 8px"><span class="req no">Locked</span> ${esc(typeof CAP_RIGHT_MSG==='string'?CAP_RIGHT_MSG:'Capital ships need a declared faction.')}</p>`;
-  h+=`<div class="tblw"><table class="t cltbl"><thead><tr><th>Class</th><th class="r">Limit</th><th class="r">Afloat</th><th class="r">In a slip</th><th class="r">Queued</th><th>Station level</th><th>Can you lay one down?</th></tr></thead><tbody>`;
+  h+=`<div class="tblw"><table class="t cltbl"><thead><tr><th>Class</th><th class="r">Limit</th><th class="r">Afloat</th><th class="r">In a slip</th><th class="r">Queued</th><th>Station level</th></tr></thead>`;
   for(const[k]of CL_K){const L=clOf(P,k),why=clWhy(P,k,R),room=Math.max(0,L.cap-L.used),lvOk=!R||staLvl(R)>=L.lvl;
-    const slip=L.slip?`1 <span class="mass" style="margin:0">${esc(clSlipAt(L.slip))}${L.slip.until!=null?', '+fmtT(Math.max(0,L.slip.until-S.T)):''}</span>`:'0';
-    h+=`<tr><td><b>${esc(L.name)}</b></td><td class="r num">${L.cap}</td><td class="r num">${L.afloat}</td><td class="r num">${slip}</td><td class="r num">${L.queued}</td><td>${L.lvl}${R?(lvOk?' <span class="req ok">✓</span>':` <span class="mass" style="margin:0">here: ${staLvl(R)}</span>`):''}</td>`+
-      `<td>${why?`<span class="req no">${esc(why)}</span>`:`<span class="req ok">Yes · room for ${room} more</span>`}</td></tr>`}
-  return h+`</tbody></table></div>`}
+    const slip=L.slip?`1 <span class="mass" style="margin:0">${L.slip.until!=null?fmtT(Math.max(0,L.slip.until-S.T)):''}</span>`:'0';
+    // the answer sits on a line of its own under the class: as a last column it ran off the side of the Company screen
+    const st=why?`<span class="req no">${esc(why)}</span>${L.afloat>L.cap?` <span class="mass" style="margin:0">${L.afloat-L.cap} over: strain of ${(L.afloat-L.cap)*CAPX.w[k]} more systems</span>`:''}`:`<span class="req ok">Yes · room for ${room} more</span>`;
+    h+=`<tbody><tr><td style="border-bottom:0"><b>${esc(L.name)}</b></td><td class="r num">${L.cap}</td><td class="r num">${L.afloat}</td><td class="r num">${slip}</td><td class="r num">${L.queued}</td><td>${L.lvl}${R?(lvOk?' <span class="req ok">✓</span>':` <span class="mass" style="margin:0">here: ${staLvl(R)}</span>`):''}</td></tr><tr><td colspan="6" style="padding-top:0">${st}</td></tr></tbody>`}
+  return h+`</table></div>`}
 // the limit checks count only your own capitals, and a ship in your slip
 {const o=capBuild;capBuild=function(P,R,kind){if(!P||!R||!['esc','dst','car'].includes(kind)||(typeof capRight==='function'&&!capRight(P)))return o.apply(this,arguments);
-  const L=clOf(P,kind);if(!L.slip&&L.used>=L.cap)return`Your faction's ${L.cap===1?L.name:L.plural} are at their limit: ${L.used} of ${L.cap}. Lose or scrap one to make room.`;
-  const fm=fMine;fMine=function(t){return cuqMine(t,P)};try{return o.apply(this,arguments)}finally{fMine=fm}}}
+  const L=clOf(P,kind);if(!CAPX_ON&&!L.slip&&L.used>=L.cap)return`Your faction's ${L.cap===1?L.name:L.plural} are at their limit: ${L.used} of ${L.cap}. Build beyond the limit to lay one down anyway, at a cost in strain.`;
+  const fm=fMine;fMine=CAPX_ON?()=>false:function(t){return cuqMine(t,P)};try{return o.apply(this,arguments)}finally{fMine=fm}}}
+// Build beyond the limit: 'sid:kind:over'. A project already queued there for this class is cleared to go over instead of a second one
+{DOCK_ACT.on(['capbld'],o=>function(act,arg){const a=String(arg).split(':');if(act!=='capbld'||a[2]!=='over'||NET.cl)return o.apply(this,arguments);
+  const P=S.player,R=S.stations[a[0]],x=R&&(P.pq||[]).find(y=>y.sid===a[0]&&y.kind===a[1]);
+  if(x&&capRight(P)){x.over=1;delete x.why;dockErr=`✓ The ${pqName(x)} queued at ${R.name} will be laid down beyond the limit once it is funded. Afloat, it adds ${capxTxt(P,a[1])}.`;return}
+  const p=CAPX_ON;CAPX_ON=true;try{return o.call(this,act,a[0]+':'+a[1])}finally{CAPX_ON=p}},'1547_caplimits');}
+{const o=pqAdd;pqAdd=function(P,R,kind){const m=o.apply(this,arguments);if(CAPX_ON&&CAPX.w[kind]&&P&&R){const x=(P.pq||[]).find(y=>y.sid===R.sid&&y.kind===kind);if(x)x.over=1}return m}}
+{const o=pqLay;pqLay=function(P,x){const p=CAPX_ON;CAPX_ON=!!(x&&x.over);try{return o.apply(this,arguments)}finally{CAPX_ON=p}}}
 {const o=cvCapOwned;cvCapOwned=function(kind){try{const P=S.player;if(!P)return o.apply(this,arguments);return clOf(P,kind).used}catch(e){return o.apply(this,arguments)}}}
 // the yard's capital section: the limits first (unless the Capital ships sub-tab already shows them), and why a class is blocked
 {const o=bbCaps;bbCaps=function(P,R){let h=o.apply(this,arguments);if(!h)return h;try{
     for(const[k]of CL_K){const why=clWhy(P,k,null);if(!why||/^Declare/.test(why))continue;
-      h=h.replace(new RegExp(`<button[^>]*data-co="capbld" data-arg="${R.sid}:${k}"[^>]*>[^<]*</button>`),`<span class="req no" title="${esc(why)}">${esc(why)}</span>`)}
+      h=h.replace(new RegExp(`<button[^>]*data-co="capbld" data-arg="${R.sid}:${k}"[^>]*>[^<]*</button>`),`<span class="req no" title="${esc(why)}">${esc(why)}</span>`);
+      // at the limit: one more, and what it costs, under the class's heading
+      if(!/^Limit/.test(why)||!capRight(P)||staLvl(R)<clLvl(k))continue;const q=(P.pq||[]).find(x=>x.sid===R.sid&&x.kind===k),i=h.indexOf(`<b style="flex:1">${CL_K.find(r=>r[0]===k)[1]} `),j=i<0?-1:h.indexOf('<div class="tblw">',i);if(j<0)continue;
+      h=h.slice(0,j)+`<div class="capx" style="display:flex;gap:10px;align-items:center;margin:0 0 6px"><span class="note" style="flex:1;margin:0">${q&&q.over?'Queued beyond the limit. Afloat, it adds':'One more adds'} ${esc(capxTxt(P,k))}.</span>${q&&q.over?'':capxBtn(R.sid,k)}</div>`+h.slice(j)}
     if(!CL_INTAB){const i=h.indexOf('</p>');const p=clPanel(P,R).replace('margin-top:0','margin-top:12px');h=i<0?h+p:h.slice(0,i+4)+p+h.slice(i+4)}}catch(e){console.error(e)}return h}}
 // Build & upgrade → Capital ships: the limits at the top
 {const o=bbBuild;bbBuild=function(P,R,dock){if(!(typeof cuqOpen==='function'&&cuqOpen(P))||coBSub!=='caps')return o.apply(this,arguments);

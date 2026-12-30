@@ -11948,3 +11948,15 @@ to extract". `src/persist/2153_rigpick.js`; test `tools/tests/persist_takers.js`
   rig's own dock, or when posting Build a rig, which now offers every well found and not only the first of each world.
 - The rate and the rig's fuel are the same: only what comes up changes, and the other gases stay in the well. When the chosen gas runs out,
   the rig goes back to All and its owner is told. Ore deposits hold one ore, so there is nothing to choose. The powers' rigs never choose.
+
+### Capital ships beyond the limit, at a cost in strain (Matt, 30 Dec 2026; persistent copy)
+Matt: "We need to add the ability for an empire to build capital ships beyond its limit but it adds a lot to strain per category, escorts being the least and carriers being the most." `src/persist/1547_caplimits.js` (`CAPX`), `1557_pflead.js`, `1667_strainbook.js`, `2144_sealorders.js`:
+- The limits (3 Escorts, 2 Destroyers, 1 Carrier) stay, but a declared faction may pass them. At a limit, Build & upgrade → Capital ships offers **Build beyond the limit**, with what one more costs in cr an hour and loyalty. Still one ship of each class in a slip at a time.
+- **Strain:** each ship afloat beyond its class's limit strains the faction as more systems would: **Escort 2, Destroyer 4, Carrier 8** (`CAPX.w`; starting values). It falls on every base, the capital included and even below 6 systems, with the same multipliers as system strain (distance, a new conquest, Hegemon). It ends when the ship is lost. A ship in the slip adds nothing yet.
+- **Loyalty:** strain from systems stays capped at 7 an hour (`OVR.cap`); the ships' part comes on top, uncapped, so stocked and guarded colonies (+8) no longer hold against a big fleet.
+- **On Matt's save of 30 Dec** (18 systems, 13,538 cr an hour of strain): one more Escort costs about 2,331 cr an hour and up to 0.8 loyalty an hour, a Destroyer 4,663 and 1.7, a Carrier 9,325 and 3.3.
+- **Always a deliberate press:** an ordinary Queue, the overseer, and projects queued before this still wait for room. The same press on a queued ship clears it to go over (`x.over`), and only then are its Compact Seals bought.
+- Income, Needs you and each base's booked strain name the ships over the limits.
+- The powers and the Brood keep to their limits (letting them pass needs a war check), and captures still need room. There is no way to scrap a capital; the old refusal said "lose or scrap one" and no longer does.
+- The limits table's last column ran off the Company screen; the answer is now on a line under each class.
+- Test: `tools/tests/persist_caplimits.py` (guest on the real server).

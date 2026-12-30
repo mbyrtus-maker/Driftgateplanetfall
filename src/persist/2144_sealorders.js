@@ -28,7 +28,7 @@ function sloFill(c){const D=S.stations[c.dest];if(!D||D.owner!=='player')return;
     else{const t=haulSend('neutral',R.sid,c.dest,{[k]:got},SLO.key+c.pqx+':'+S.nextId,`supplies for ${D.name}`);if(!t){inv.add(fs,k,got);return}t.depSid=c.dest;t.pqs=c.pqx}
     transfer('player','neutral',c.unit*got);R.mk[k]=(R.mk[k]||0)-got;c.n-=got;resPrice(c)}}
 // which queued capitals of one pilot have no room under the limit; those already holding or awaiting a Seal count first
-function sloWaits(P){const out=new Set();for(const k of['esc','dst','car']){const L=(P.pq||[]).filter(x=>x.kind===k);if(!L.length)continue;const C=clOf(P,k);let room=C.cap-C.used;
+function sloWaits(P){const out=new Set();for(const k of['esc','dst','car']){const L=(P.pq||[]).filter(x=>x.kind===k&&!x.over);if(!L.length)continue;const C=clOf(P,k);let room=C.cap-C.used;
     const has=x=>(x.fund&&x.fund.seal>0)||sloWay(x,'seal')>0;for(const x of[...L.filter(has),...L.filter(x=>!has(x))])if(room>0)room--;else if(!has(x))out.add(x.id)}return out}
 function sloTick(){if(NET.cl||!S||!S.contracts)return;const Q={},full=new Set();
   for(const L of resPlayerQueues()){if(!L.length)continue;for(const x of L){Q[x.id]=x;delete x.way;delete x.full}
@@ -39,9 +39,9 @@ function sloTick(){if(NET.cl||!S||!S.contracts)return;const Q={},full=new Set();
   S.contracts=S.contracts.filter(c=>!(c.pq&&FP_ONLY.has(c.item)&&Q[c.pqx]&&!(c.n>0)))}
 {const o=resPlayerTick;resPlayerTick=function(){const r=o.apply(this,arguments);if(!CTX)try{sloTick()}catch(e){console.error(e)}return r}}
 // the queue, on the Works view and the Company screen: what is on its way
-function sloNote(h,P){for(const x of(P&&P.pq)||[]){if(!x.way&&!x.full)continue;
-  const s=x.way?'On its way by Compact freighter: '+Object.keys(x.way).map(k=>`${x.way[k]} ${ITEMS[k].name}`).join(', '):'No room under the capital limit yet: its Compact Seals are bought when there is.';
-  h=h.replace(`data-arg="${x.id}">Cancel</button>`,m=>`${m}<div class="note">${esc(s)}</div>`)}return h}
+function sloNote(h,P){for(const x of(P&&P.pq)||[]){if(!x.way&&!x.full&&!x.over)continue;
+  const s=x.over&&!x.way?'Will be laid down beyond the capital limit, at a cost in strain.':x.way?'On its way by Compact freighter: '+Object.keys(x.way).map(k=>`${x.way[k]} ${ITEMS[k].name}`).join(', '):'No room under the capital limit yet: its Compact Seals are bought when there is.';
+  h=h.replace(`data-arg="${x.id}">Cancel</button>`,m=>`${m}${x.full&&!x.over?' '+capxBtn(x.sid,x.kind):''}<div class="note">${esc(s)}</div>`)}return h}
 {const o=worksHtml;worksHtml=function(c,P){const h=o.apply(this,arguments);try{return sloNote(h,P)}catch(e){console.error(e);return h}}}
 {const o=coDetail;coDetail=function(P){const h=o.apply(this,arguments);try{return sloNote(h,P)}catch(e){console.error(e);return h}}}
 // the powers' Seal runs and ordinary merchants see the shelf without the pilots' share

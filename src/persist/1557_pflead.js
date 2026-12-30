@@ -19,6 +19,8 @@
 // 4. Strain: a faction past OVR.from (6) systems pays garrison pay for every base but its capital (it has no home systems) from the base
 //    owner's company treasury (or credits before it opens) to the Compact, its colonies lose loyalty, and a base whose colonies
 //    riot declares for the Freeport Compact (the powers then court it; it never goes back to the faction).
+//    Capital ships beyond the faction's limits (1547_caplimits.js; Matt, 30 Dec 2026) add to it: each strains every base, the
+//    capital included and at any size, as CAPX.w more systems would; their part of the loyalty loss comes on top of OVR.cap.
 // Persistent copy only; everything is a wrapper here. On the server only the host decides (NET.cl never sieges or pays).
 const PFL={every:2,focus:3};
 let PFL_FIGHT=null,PFL_SID=null;
@@ -78,9 +80,13 @@ function pflPair(a,b){if(a==='player'&&FAC_IDS.includes(b))return b;if(b==='play
 // ---- 4. strain on a faction past OVR.from systems (912_overreach.js's numbers)
 // the faction's capital: its head's first Station, else its head's first base
 function pflCap(k){let st=null,any=null;for(const sid in S.stations){const R=S.stations[sid];if(!R||R.owner!=='player'||ascpPfOf(R.pid)!==k)continue;if(R.pid===String(k).slice(3)){if(R.pst&&!st)st=sid;if(!any)any=sid}}return st||any}
-function pflStrain(k,sid,pc){pc=pc||ascpPfCounts();const over=(pc[k]||0)-OVR.from;if(over<=0)return 0;const cap=pflCap(k);if(sid===cap)return 0;
-  const h=cap&&HOP[cap]?Math.min(6,HOP[cap][sid]||0):0,R=S.stations[sid];let s=OVR.k*over*(1+OVR.far*h/6);
+// the strain one system over puts on this base
+function pflPer(k,sid,cap){const h=cap&&HOP[cap]?Math.min(6,HOP[cap][sid]||0):0,R=S.stations[sid];let s=OVR.k*(1+OVR.far*h/6);
   if(R&&R.built&&S.T-R.built<OVR.freshT)s*=OVR.fresh;if(S.hegemon===k)s*=OVR.heg;return s}
+// the part of a base's strain that comes from capital ships beyond the limits
+function pflShips(k,sid){const n=capxSys(k);return n>0?n*pflPer(k,sid,pflCap(k)):0}
+function pflStrain(k,sid,pc){pc=pc||ascpPfCounts();const cap=pflCap(k),over=sid===cap?0:Math.max(0,(pc[k]||0)-OVR.from),n=over+capxSys(k);
+  return n>0?n*pflPer(k,sid,cap):0}
 // garrison pay from the base owner's company treasury (or their credits before it opens) to the Compact
 function pflPay(P,n){n=Math.floor(n);if(!P||n<=0)return 0;const tr=typeof coFunded==='function'&&coFunded(P);
   const have=tr?(S.econ.treasury[P.co.w]||0):(P.credits||0),m=Math.max(0,Math.min(n,have));if(!m)return 0;
@@ -97,4 +103,4 @@ function pflOvrHour(h){const pc=ascpPfCounts();
 {const o=ovrHour;ovrHour=function(h){const r=o.apply(this,arguments);try{if(pflOn())pflOvrHour(h)}catch(e){console.error(e)}return r}}
 // a faction's colonies in a strained system lose loyalty, capped as the powers' are
 {const o=coTick;coTick=function(c){const r=o.apply(this,arguments);try{if(pflOn()&&!NET.cl&&c&&c.owner==='player'&&c.pid){const k=ascpPfOf(c.pid),R=S.stations[c.sid];
-    if(k&&R&&R.owner==='player'&&ascpPfOf(R.pid)===k){const st=pflStrain(k,c.sid);if(st>0)loyAdd(c,-Math.min(st,OVR.cap)*coH())}}}catch(e){console.error(e)}return r}}
+    if(k&&R&&R.owner==='player'&&ascpPfOf(R.pid)===k){const st=pflStrain(k,c.sid),sh=pflShips(k,c.sid);if(st>0)loyAdd(c,-(Math.min(st-sh,OVR.cap)+sh)*coH())}}}catch(e){console.error(e)}return r}}
