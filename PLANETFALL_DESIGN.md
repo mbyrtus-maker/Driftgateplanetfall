@@ -11977,3 +11977,24 @@ to extract". `src/persist/2153_rigpick.js`; test `tools/tests/persist_takers.js`
   rig's own dock, or when posting Build a rig, which now offers every well found and not only the first of each world.
 - The rate and the rig's fuel are the same: only what comes up changes, and the other gases stay in the well. When the chosen gas runs out,
   the rig goes back to All and its owner is told. Ore deposits hold one ore, so there is nothing to choose. The powers' rigs never choose.
+
+### A farm world feeds itself and two others, and five feed the galaxy (30 Dec 2026)
+Matt: "double check but a farm world should supply enough food for itself regardless of size and enough for at least 2 other worlds", then "do the math to make sure if all the possible farm worlds were converted to farm they would produce enough food for the entire galaxy". `src/persist/2162_farmrule.js`.
+
+**The check.** Neither held. Five of the 15 worlds can farm (Calder, Vorhaal, Cindermoss, Thalassa, Shoalmere). Food an hour, all five on the Farm role (their appetite cuts for the owner's worlds next door counted):
+
+| Matt's galaxy (save at hour 205) | Eaten | Made before | Made now, up to |
+|---|---|---|---|
+| Today, 334k people | 98 | 206 (178 of it Calder) | 493 |
+| Every world full | 1,217 | 936 | 1,968 |
+| Every world full, with 4 biodomes | 1,947 | 936 | 3,149 |
+
+With every world owned by somebody else (no appetite cuts) the full galaxy eats 1,366 to 1,500 and the farms make 1,740 or more; with biodomes 2,185 to 2,400 against 2,784.
+
+**Causes.** Farming counted only a world's first 40k people. The Farm role stopped below City. Unrest halved output, so Vorhaal (500 people, 96% unrest) made less than it ate. And the drift's Biomass went to the first world on the list, so Shoalmere and Cindermoss had none left to farm.
+
+**Now.** A farm world makes at least its own need plus what two unterraformed rock or ice worlds of its own size eat, counting all its people, whatever its unrest (a sabotaged power plant or retooling still stops it). "Farm world" is a colony with the Farm role at any size, or a jungle or ocean colony still too small to pick one. Food still takes 3 t of Biomass a crate and nothing is made from nothing: the drift's Biomass now goes to the land with the fewest hours of farming left, farm worlds first. The extra stops when the owner is well stocked (1,500 in a power's warehouse, or 24 hours in the colony's store).
+
+**Assumed size (Matt gave none):** the two other worlds are the size of the farm world itself. So small farms cannot feed much bigger worlds; the galaxy total holds when farm worlds grow along with the rest.
+
+**Checked:** `tools/tests/persist_farmrule.py` (every size from 500 to 200k people, calm and at 95% unrest; galaxy totals; 48 hours of 15 worlds on five farms with no one hungry and Biomass exact). On a copy of Matt's save, 12 hours: Shoalmere made 1,571 Food (53 without the change), Cindermoss 97 (44), Vorhaal 34 (14). Faction balance not checked.
