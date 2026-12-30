@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'4c6e0ab645',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'d539499b04',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -44533,8 +44533,12 @@ function pjlFix(){if(NET.cl||!S)return;for(const r of S.pjRuns||[]){if(!r.live||
 // the Company screen's Jobs page: where the contractor is, not the placeholder
 function pjlText(h){if(typeof h!=='string'||!S)return h;for(const j of pjList()){if(j.state!=='taken'||!(j.due>1e11))continue;let t=j.line||'';try{t=pjRunLine(j)||t}catch(e){}
     const old=`${fmtT(Math.max(0,j.due-S.T))} left`;if(h.includes(old))h=h.split(old).join(esc(t||'under way'))}return h}
-{const o=jbHtml;jbHtml=function(){return pjlText(o.apply(this,arguments))}}
-{const o=jbDetail;jbDetail=function(){return pjlText(o.apply(this,arguments))}}
+// Every job under way has the same placeholder time, so the first one's line was put on all of them ("Bring 1 Station Kit … prospecting
+// Corona Major", Matt, 30 Dec 2026: "confusing and conflicting text"). While the page is drawn each has a time of its own.
+function pjlDraw(draw){const L=S?pjList().filter(j=>j.state==='taken'&&j.due>1e11):[],d=L.map(j=>j.due);L.forEach((j,i)=>j.due=1e12+S.T+i*60);
+  try{return pjlText(draw())}finally{L.forEach((j,i)=>j.due=d[i])}}
+{const o=jbHtml;jbHtml=function(){const a=arguments,t=this;return pjlDraw(()=>o.apply(t,a))}}
+{const o=jbDetail;jbDetail=function(){const a=arguments,t=this;return pjlDraw(()=>o.apply(t,a))}}
 
 //@src persist/1046_wholeunits.js
 // ==== Goods in whole tonnes (Matt, 11 Dec 2026; the persistent test copy only)
@@ -63683,9 +63687,11 @@ function tkrNew(sid,role){for(const p of spPortsNear(sid)){if(indHops(p,sid)>TKR
     transfer('neutral',R.owner,spAiPrice(I.cls));const free=indFree;indFree=x=>x===R||free(x);try{indShop(I,R)}catch(e){console.error(e)}finally{indFree=free}
     I.port=port;return I}
   return null}
-function tkrTick(){if(!indOn())return;for(const j of pjList()){if(j.state!=='open'||(typeof paIs==='function'&&paIs(j.kind)&&PAK[j.kind].crew))continue;const R=S.stations[j.sid];if(!R||R.owner!=='player')continue;
-  if(S.T<j.claimAt){if(j.late&&indTake(j))j.claimAt=S.T;continue}
-  if(indTake(j)||tkrNew(R.sid,indRoleOfJob(j.kind)))continue;j.late=1}}
+// one pilot answers one job: two jobs due together each counted the same free pilot, and the second went to a pilot with no ship behind it
+function tkrTick(){if(!indOn())return;const held=[],hold=I=>{if(I){held.push(I);I.st='held'}return!!I};
+  try{for(const j of pjList()){if(j.state!=='open'||(paIs(j.kind)&&PAK[j.kind].crew))continue;const R=S.stations[j.sid];if(!R||R.owner!=='player')continue;
+    if(S.T<j.claimAt){if(j.late&&hold(indTake(j)))j.claimAt=S.T;continue}
+    if(hold(indTake(j)||tkrNew(R.sid,indRoleOfJob(j.kind))))continue;j.late=1;j.claimAt=S.T+120;paNone(j)}}finally{for(const I of held)I.st='dock'}}
 {const o=pjTick;pjTick=function(){try{if(!NET.cl&&S&&!S.unb)ccWith(()=>coRun(tkrTick))}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // ---- the screens
 function tkrSay(draw){const L=S&&!S.unb?pjList().filter(j=>j.late&&j.state==='open'):[],at=L.map(j=>j.claimAt);for(const j of L)j.claimAt=NaN;

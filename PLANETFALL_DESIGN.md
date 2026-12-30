@@ -11998,3 +11998,12 @@ With every world owned by somebody else (no appetite cuts) the full galaxy eats 
 **Assumed size (Matt gave none):** the two other worlds are the size of the farm world itself. So small farms cannot feed much bigger worlds; the galaxy total holds when farm worlds grow along with the rest.
 
 **Checked:** `tools/tests/persist_farmrule.py` (every size from 500 to 200k people, calm and at 95% unrest; galaxy totals; 48 hours of 15 worlds on five farms with no one hungry and Biomass exact). On a copy of Matt's save, 12 hours: Shoalmere made 1,571 Food (53 without the change), Cindermoss 97 (44), Vorhaal 34 (14). Faction balance not checked.
+
+### Each posted job shows its own progress (Matt, 30 Dec 2026)
+Matt: "confusing and conflicting text" ("Bring 1 Station Kit to Bilgewater Depot" with the status "prospecting Corona Major: 0 of 5 found").
+`src/persist/1043_pjlive.js`; test `tools/tests/persist_jobline.js`.
+- **Cause:** text only. Every job under way has the same placeholder due time, and the Jobs page swaps that time for the contractor's
+  progress line. With several under way, the first job's line went on all of them, in the list and on each page. The jobs, takers and fees
+  were right. While a page is drawn each job now has a time of its own.
+- Found with it: two jobs due at the same moment both counted the same free pilot, so the second went to a power's pilot with no ship behind
+  it (against "no one-off contractors", 29 Nov 2026). Each now gets a pilot of its own, or waits (`src/persist/2150_takers.js`).
