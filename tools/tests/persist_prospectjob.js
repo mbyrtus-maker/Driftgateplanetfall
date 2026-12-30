@@ -32,7 +32,7 @@ const until=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms){try{if(await
     // ---- the panel, through its own buttons
     await G(`(()=>{const el=document.getElementById('company');el.hidden=false;uxGo('holdings:D:${st.sid}:post');renderCompany();return 1})()`);
     const press=async s=>{const x=await g.evaluate(s=>{const b=document.querySelector('#company '+s);if(!b||b.disabled)return false;b.click();return true},s);await sleep(300);return x};
-    ok(await press('[data-arg="kgrp:Industry"]')&&await press('[data-arg="kind:prospect"]'),'Post a job has a Prospect button');
+    ok(await press('[data-arg^="kgrp:Scouting"]')&&await press('[data-arg="kind:prospect"]'),'Post a job has a Prospect button');
     const pan=()=>g.evaluate(()=>{const q=s=>[...document.querySelectorAll('#company '+s)];const b=q('[data-act="pjpost"],[data-co="pjpost"]')[0];return{w:q('[data-arg^="w:"]').map(b=>b.dataset.arg.slice(2)),n:q('[data-arg^="wn:"]').length,item:q('[data-arg^="item:"]').length,am:q('[data-arg^="n:"]').length,post:b&&b.dataset.arg,off:b&&b.disabled,txt:b&&b.textContent}});
     let p=await pan();ok(p.w.length>1&&p.n>=1&&!p.item&&!p.am&&p.post&&!p.off,'it offers worlds and a number to find, no goods',p);
     const solid=await G(`${JSON.stringify(p.w)}.find(s=>pfSolid(s)&&prsFree(s)>2)`);ok(await press(`[data-arg="w:${solid}"]`)&&await press('[data-arg="wn:2"]'),'picks a world and two deposits');
