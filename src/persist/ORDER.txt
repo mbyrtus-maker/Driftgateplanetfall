@@ -343,3 +343,5 @@
 2141_crewtab.js
 2144_sealorders.js
 2147_sealfab.js
+2150_takers.js
+2153_rigpick.js

@@ -11925,3 +11925,26 @@ test `ONLY=tabs tools/tests/persist_postall.js` (about 4 minutes).
   pick back to Supply and showed Trade again. Prospect was in that tab, so no colony could reach it.
 - **Now** a tab opens on the first job this panel offers (Build a rig at a colony), and Prospect is the first job under Scouting.
 - The earlier test opened each job by setting it, not by its tab, so it missed this. The new one clicks every tab from the others, and every job.
+
+### A posted job finds a taker when the freeports are bare (Matt, 30 Dec 2026)
+Matt: "now its having trouble getting a taker" (5 gas wells on Corona Major, posted by a colony). `src/persist/2150_takers.js`; test
+`tools/tests/persist_takers.js`.
+- **Cause (replayed on Matt's 13 Dec save):** no independent flew a Scout, and a new one's hull (6 Alloy Plate, 10 Conduit, 4 Coils) is
+  built from a freeport's own stock. All three freeports had run short of Conduit and Coils, so none could build it, and the wait
+  started again at 2:00 for ever. Courier, miner and specialist jobs could stick the same way.
+- **Now** the newcomer buys the ship at the nearest power's capital within 8 jumps (any that sells to independents) when no freeport can
+  build it. The hull comes out of that power's stores and the power is paid. The ledger is exact for all seven kinds of pilot.
+- A job still waiting takes the first pilot of its trade to dock, instead of looking only every 2 minutes. Its line reads "looking for a
+  free pilot", not a new countdown. If every yard is bare, it still waits.
+- On that save the same job is taken at 3:00 and all 5 wells are found about 16 minutes later.
+
+### Every find by band, and a rig extracts the gas you choose (Matt, 30 Dec 2026)
+Matt, on a gas picker first tried in Prospect: "No prospecting show should all the discoveries per band, and then the rigs choose which one
+to extract". `src/persist/2153_rigpick.js`; test `tools/tests/persist_takers.js`.
+- Prospect finds whatever is there. Its panel, and a prospecting job's own page, list every well found on that world under its band
+  (Upper, Middle, Deep) with the tonnes of each gas and any rig on it. A solid world lists its deposits. A world with nothing left to find
+  stays in the World row, so its finds can still be seen.
+- A rig of yours on a gas well has **Extract**: All (the default, as before) or one gas of its well. Set it in that list from anywhere, on the
+  rig's own dock, or when posting Build a rig, which now offers every well found and not only the first of each world.
+- The rate and the rig's fuel are the same: only what comes up changes, and the other gases stay in the well. When the chosen gas runs out,
+  the rig goes back to All and its owner is told. Ore deposits hold one ore, so there is nothing to choose. The powers' rigs never choose.
