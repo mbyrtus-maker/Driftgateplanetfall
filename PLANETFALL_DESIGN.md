@@ -11846,3 +11846,11 @@ Matt: "Maker's shelf needs filters". Trade → Makers' shelf at your own base wa
 - **Each button counts** what it would show with the other picks, and is off at 0. A row shows only when the shelf has two or more choices for it, so a small shelf stays plain.
 - **When the last match sells** the picks stay and the list says nothing matches.
 - **Display only**, on the pilot's own screen: nothing reaches the server, and the picks reset when the page is reloaded. No storyline step: Act IV already has buying off your shelf.
+
+### Founding a colony, gas giants included, from the build menu (Matt, 30 Dec 2026; persistent test copy only)
+Matt: "I can't seem to build a colony in a gas giant". `src/persist/2132_colfound.js`; test `tools/tests/persist_colfound.py menu` and `… key` (a guest on the galaxy server).
+- **Gas giants were always meant to take a colony** (`448_colonies.js`): floating platforms over the clouds, wells pumped from Town up, the Refinery role. The rules are any planet's: a declared faction, a Heavy Hauler with a Colony Kit, no colony there yet, no hostile power holding the system, under 3,000 m.
+- **Cause (a copy of his save):** he met every rule over Corona Major, and the mining key (E) founded it. Nothing said so: the interact key (F) said "Nothing to dock with nearby." The build menu's page was only for pilots who have not declared a faction (`ctrOnly`), and founding needs a declared one, so "Found a colony here" vanished the moment it could work. Chosen anyway, it did nothing on the server, silently. The same on every planet.
+- **Now:** a declared faction keeps the build page (colony, Lair, Depot, Station) on Comms (I), and on O when no friendly operation is on or a Colony Kit is aboard over a planet. "Found a colony here" goes to the server.
+- With a kit aboard over a planet, the HUD says which key founds it, or why it can't be founded here yet; F says it too.
+- The storyline's colony step (Act VI) now says gas giants count and gives the hull and height.
