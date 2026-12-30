@@ -1,4 +1,4 @@
-# The powers clear Brood creep from the worlds they hold (Matt, 30 Dec 2026; src/persist/2123_creepsweep.js). Through the real galaxy
+# The powers clear Brood creep from the worlds they hold (Matt, 30 Dec 2026; src/persist/2129_creepsweep.js). Through the real galaxy
 # server, with a guest in the system: a power's sweep comes down through the planet's gate as real ships, burns the nests, the creep
 # withers and the ships go home; out of sight a sweep does the same; no power's rig goes into creep; the company overseer posts no
 # supply job no market can fill.

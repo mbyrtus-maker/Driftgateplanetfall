@@ -1,4 +1,4 @@
-//@src persist/2123_creepsweep.js
+//@src persist/2129_creepsweep.js
 // ==== The powers clear Brood creep from the worlds they hold (Matt, 30 Dec 2026: "Yes fix the powers destroying creep"; persistent test
 // copy only)
 // Creep wrecks every gas rig it touches and withers only once all its nests are burned, and only pilots ever burned nests. In Matt's

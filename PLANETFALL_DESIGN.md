@@ -11822,7 +11822,7 @@ Matt, with a picture of his Station's DEFENCE PLATFORM sign crossed by dark slan
 - **The check** runs sight lines from 3, 6 and 10 m to every door sign against the room's real triangles: nothing within 1 m of a sign crosses it at any station, your own bases or a colony from Outpost to Metropolis. Furniture further out (a stall's canopy, a workbench) can still stand between you and a sign from the side.
 
 ### The powers clear Brood creep from their worlds (Matt, 30 Dec 2026; persistent test copy only)
-Matt: "Why are we short med supplies in the galaxy", then "Yes fix the powers destroying creep." `src/persist/2123_creepsweep.js`; test `tools/tests/persist_creepsweep.py` (a guest on the galaxy server).
+Matt: "Why are we short med supplies in the galaxy", then "Yes fix the powers destroying creep." `src/persist/2129_creepsweep.js`; test `tools/tests/persist_creepsweep.py` (a guest on the galaxy server).
 - **Cause (his save and 48 hourly backups):** Med Supplies are made from Solvene, and Solvene comes only from Deep wells on gas giants. Creep lay over nearly every Solvene well the powers held, creep wrecks any rig it covers, and it withers only once its nests are burned, which only pilots ever did. The powers built about 410 rigs in two days and had none standing. All three had 0 Solvene and 0 Med Supplies in every backup, and colonies fell from 255k people to 49k.
 - **Creep sweeps:** a power sends three warships from its nearest station to a world it holds that has creep: gas giants first, then worlds with its own colony. At most 2 sweeps out per power, one per world, 10 minutes between tries. The kit is paid from its stores, the ships fly the lanes, fight a hostile garrison first, burn the nests, stay until the creep has withered (an hour at most) and fly home. Cleared worlds make the news.
 - **In view** they are real ships: down through the planet's gate, shooting nests, and the nests spit at them and call the Brood as they do for a pilot. **Out of view** a full wing burns a nest a minute, with a 3% chance per nest of losing a ship.
@@ -11831,3 +11831,18 @@ Matt: "Why are we short med supplies in the galaxy", then "Yes fix the powers de
 - **Checked on a copy of his save, 12 game hours, out of view, one run each way:** before, creep stayed on all five giants, no rig stood, Solvene and Med Supplies stayed 0. After, the giants were clear in about 2 hours, 11 rigs stood, every power held Solvene and about 30 Med Supplies, and colonies were growing (49k to 353k people; 32k without the change).
 - **Faction balance not checked:** Matt asked for the PR without it (30 Dec 2026).
 - No storyline step: it changes what the powers do, not what a pilot does. Pilots can still burn nests.
+
+### Declaring a faction from the Company screen (Matt, 30 Dec 2026; persistent test copy only)
+Matt: "I can't declare as a faction because I'm supposed to choose a strength and weakness but no where to do so". `src/persist/2123_declpick.js`; test `tools/tests/persist_declpick.py` and `… dock` (a guest on the galaxy server).
+- **Cause:** the picker (`544_freehold.js`) was only ever on the dock's Allegiance tab. The Company screen's own Allegiance page and the Declare buttons on its Overview (Needs you, Next goal) had none, so the server refused every declare sent from there.
+- **Now** Company → Identity → Allegiance has the picker, and the Overview's Declare buttons open it. Declare lights up once both are picked; one stat can't be both. The dock's Allegiance tab has the same picker.
+- A faction declared before it had a trait can set it there too. What each choice does (+12%, −3%, for good) is unchanged.
+- No new storyline step: the story already has one for the trait, and it now says where to pick it.
+
+### Filters on the makers' shelf (Matt, 30 Dec 2026; persistent test copy only)
+Matt: "Maker's shelf needs filters". Trade → Makers' shelf at your own base was one long list; a Station's shelf takes every maker's every line. `src/persist/2126_shelffilt.js`; test `tools/tests/persist_shelffilt.py` (a guest on the galaxy server, 354 lines on the shelf).
+- **Part** (the Market's categories: Drive, Reactors, Shields, Weapons, Armor, Cargo, Mining, Utility), **Type** under Weapons (the Market's types), **Maker**, **Grade**, and **Fits my ship**: your hull takes it and your Contractor Rating allows its grade.
+- **They combine.** As on the Market and the Jobs board there is no All button: nothing picked shows everything, a second click turns a pick off. Clear filters drops them all and the count beside it says how many parts are shown.
+- **Each button counts** what it would show with the other picks, and is off at 0. A row shows only when the shelf has two or more choices for it, so a small shelf stays plain.
+- **When the last match sells** the picks stay and the list says nothing matches.
+- **Display only**, on the pilot's own screen: nothing reaches the server, and the picks reset when the page is reloaded. No storyline step: Act IV already has buying off your shelf.

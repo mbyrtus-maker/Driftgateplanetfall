@@ -117,7 +117,7 @@ Object.assign(A2_HOW,{
   v_bty:P=>[`Take a Bounty or Defend contract from a station's Jobs board and finish it. Counts on the pay-out.`,''],
   v_sta:P=>[`Grow one of your Depots into a Station. Counts as soon as you own a Station.`,''],
   v_choose:P=>[`Declare your own faction or join one (Allegiance), swear to a power or the Unbound, or press Stay a Compact contractor here. Counts on your choice.`,''],
-  v_decl:P=>[`Only if you declared your own faction: give its ships a brand trait, then answer a leader's proposal or demand when one comes. Counts when both are done.`,''],
+  v_decl:P=>[`Only if you declared your own faction: choose its ships' strength and weakness (Company → Identity → Allegiance), then answer a leader's proposal or demand when one comes. Counts when both are done.`,''],
   v_asg:P=>[`Take an assignment from a power's duty officer or liaison (on foot at its station), finish it, and go back to them to be paid face to face. Counts on that pay-out.`,''],
   v_sab:P=>[`Through a station's service door, reach the target, sabotage it and get back out. Counts when you are out.`,''],
   v_heist:P=>[`Through a station's service door, take a vault, a design or a prototype, and get it out. Counts when you are out with it.`,''],

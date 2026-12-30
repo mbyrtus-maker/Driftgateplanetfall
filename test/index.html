@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'094422c974',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'884af09126',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -45165,7 +45165,7 @@ Object.assign(A2_HOW,{
   v_bty:P=>[`Take a Bounty or Defend contract from a station's Jobs board and finish it. Counts on the pay-out.`,''],
   v_sta:P=>[`Grow one of your Depots into a Station. Counts as soon as you own a Station.`,''],
   v_choose:P=>[`Declare your own faction or join one (Allegiance), swear to a power or the Unbound, or press Stay a Compact contractor here. Counts on your choice.`,''],
-  v_decl:P=>[`Only if you declared your own faction: give its ships a brand trait, then answer a leader's proposal or demand when one comes. Counts when both are done.`,''],
+  v_decl:P=>[`Only if you declared your own faction: choose its ships' strength and weakness (Company → Identity → Allegiance), then answer a leader's proposal or demand when one comes. Counts when both are done.`,''],
   v_asg:P=>[`Take an assignment from a power's duty officer or liaison (on foot at its station), finish it, and go back to them to be paid face to face. Counts on that pay-out.`,''],
   v_sab:P=>[`Through a station's service door, reach the target, sabotage it and get back out. Counts when you are out.`,''],
   v_heist:P=>[`Through a station's service door, take a vault, a design or a prototype, and get it out. Counts when you are out with it.`,''],
@@ -62916,7 +62916,75 @@ JOBS_H.on(null,o=>function(){const out=o.apply(this,arguments);if(!JB_CAT||!Arra
   JC_ALL=out.slice();if(jobSub==='all'||jobFilter==='all')return out;return out.filter(j=>j.ty!==jobFilter||(j._sub||'other')===jobSub)},'2120_scavenge');
 {const o=jbBoard;jbBoard=function(){const h=o.apply(this,arguments);return jobFilter==='scav'&&!JB_BM?h.replace(/No jobs of this kind right now\.(?: Try All\.)?/,'No wrecks you know of right now. Wrecks show here where you have intel; find more on planets with a Scout.'):h}}
 
-//@src persist/2123_creepsweep.js
+//@src persist/2123_declpick.js
+// ============================================================ declaring a faction from the Company screen (Matt, 30 Dec 2026)
+// "I can't declare as a faction because I'm supposed to choose a strength and weakness but no where to do so". The picker
+// (544_freehold.js) was only ever added to the dock's Allegiance tab. The Company screen has its own Allegiance page (alHtml) and
+// two more Declare buttons on its Overview (Needs you, Next goal); none had a picker, so the server always refused them with
+// "Choose your faction's brand trait first". Persistent galaxy only; screens only, the declare order and its rules are unchanged.
+//  - Company -> Identity -> Allegiance has the picker, and Declare lights up once a strength and a weakness are picked.
+//  - The Overview's Declare buttons open that page.
+//  - A stat picked as the strength can't also be picked as the weakness, and the page says what is still to pick.
+//  - A faction declared before it had a trait can set it there too.
+function dpkOk(){return!!(fhPick.up&&fhPick.down&&fhPick.up!==fhPick.down)}
+function dpkArg(){return dpkOk()?fhPick.up+':'+fhPick.down:''}
+function dpkNeed(){return!fhPick.up&&!fhPick.down?'Pick a strength and a weakness.':!fhPick.up?'Pick a strength.':!fhPick.down?'Pick a weakness.':''}
+fhPicker=function(btnAct,lbl){
+  const row=(s,n,cur,oth)=>`<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0"><span style="width:90px;color:var(--dim)">${n}</span>${Object.keys(FH.TR).map(k=>`<button class="btn sm${cur===k?' pri':''}" type="button" data-co="fhpick" data-arg="${s}:${k}" aria-pressed="${cur===k}"${k===oth?' disabled':''}>${FH.TR[k]}</button>`).join('')}</div>`;
+  return`<div class="dpk" style="width:100%;margin:6px 0 8px"><div style="margin:0 0 4px">Choose one strength (+${Math.round(FH.k*100)}%) and one weakness (−${Math.round((FH.kd||FH.k)*100)}%) for your faction's ships. This is permanent.</div>${row('up','Strength',fhPick.up,fhPick.down)}${row('down','Weakness',fhPick.down,fhPick.up)}</div>`
+    +(btnAct?`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn${dpkOk()?' pri':''}" type="button" data-co="${btnAct}" data-arg="${dpkArg()}"${dpkOk()?'':' disabled'}>${lbl}</button><span style="color:var(--dim)">${dpkNeed()}</span></div>`:'')};
+{const o=alHtml;alHtml=function(P){let h=o.apply(this,arguments);try{if(!P||typeof h!=='string'||S.unb||S.training)return h;
+    const box=(t,b)=>`<div class="uxgoal" style="display:block;margin:0 0 12px"><div class="h3" style="margin:0 0 6px">${t}</div>${b}</div>`;
+    if(!P.decl&&declOK(P))h=h.replace(/<div class="coalert">(?:(?!<\/div>)[^])*?data-co="declare"[^]*?<\/div>/,()=>box('Declare a faction',`<div style="margin:0 0 8px">You own a Station: you can declare ${esc(coName(P))} a faction and contend for the galaxy.</div>`+fhPicker('declare','Declare a faction')));
+    else if(P.decl&&!fhTrait(P)){const b=box("Your faction's ships",fhPicker('fhtrait','Set strength and weakness')),i=h.indexOf('<div class="coviews');h=i>=0?h.slice(0,i)+b+h.slice(i):b+h}
+  }catch(e){console.error(e)}return h}}
+// a Declare button with nothing picked opens the picker instead of sending an order the server must refuse
+{const o=coClick;coClick=function(act,arg){if(act==='declare'&&!String(arg||'').includes(':')&&S&&S.player&&declOK(S.player)){coClick('uxgo','identity:allegiance');return}return o.apply(this,arguments)}}
+
+//@src persist/2126_shelffilt.js
+// ============================================================ filters on your base's makers' shelf (Matt, 30 Dec 2026; persistent galaxy only)
+// Matt: "Maker's shelf needs filters". A Station's shelf (1556_pbshelf.js) holds every maker's lines in one long list.
+//  - Rows of buttons above the list: Part (the Market's own categories: Drive, Reactors, Shields, Weapons…), Type under Weapons
+//    (as 1058_wpntype.js), Grade, Maker, and "Fits my ship" (your hull takes it and your Contractor Rating allows its grade).
+//  - They combine. As on the Market and the Jobs board there is no All button: nothing picked shows everything, a second click turns
+//    a pick off; Clear filters drops them all. Each button counts what it would show with the other picks, and is off at 0.
+//  - A row shows only when the shelf has two or more choices for it. When the last match sells, the picks stay and the list says so.
+// Display only, on the pilot's own screen: the picks never go to the server, and reset when the page is reloaded.
+const SHF={kind:null,type:null,grade:null,maker:null,fits:false};
+function shfAny(){return!!(SHF.kind||SHF.type||SHF.grade||SHF.maker||SHF.fits)}
+function shfClear(){SHF.kind=SHF.type=SHF.grade=SHF.maker=null;SHF.fits=false}
+function shfVal(f,k){const I=ITEMS[k];return f==='kind'?mkGroup(k):f==='type'?(mkGroup(k)==='p_wpn'?wptOf(k)||'other':null):f==='grade'?String(I.grade||1):I.maker||null}
+// your hull has a slot for it, and your Rating allows its grade
+function shfFits(P,k){try{const I=ITEMS[k];if(rlLocked(P,k))return false;if(I.sys)return!!ldbFits(P,'sys:'+I.sys)(k);
+  if(I.cvm)return[0,1,2,3].some(i=>ldbFits(P,'cv:'+i)(k));const F=fitOf(P),g=WPN[I.part]?'w':'u';return(F[g]||[]).some((_,i)=>ldbFits(P,g+':'+i)(k))}catch(e){console.error(e);return true}}
+// does part k pass the picks (all but the one named)
+function shfPass(P,k,but){for(const f of['kind','type','grade','maker'])if(f!==but&&!(but==='kind'&&f==='type')&&SHF[f]&&shfVal(f,k)!==SHF[f])return false;return but==='fits'||!SHF.fits||shfFits(P,k)}
+function shfBar(P,ks){const rows=[];
+  const row=(f,lab,opts,tail)=>{const has=opts.filter(([v])=>SHF[f]===v||ks.some(k=>shfVal(f,k)===v));if(has.length<2&&!SHF[f]&&!tail)return;
+    const L=has.length<2&&!SHF[f]?[]:has;
+    rows.push(`<div class="shfrow"><span class="lab">${L.length?lab:'Show'}</span><div class="obox-row obox-sys">${L.map(([v,n])=>{const on=SHF[f]===v,c=ks.filter(k=>shfVal(f,k)===v&&shfPass(P,k,f)).length;
+      return`<button class="obox${on?' on':''}" type="button" data-act="shf_${f}" data-arg="${v}" ${c||on?'':'disabled'} aria-pressed="${on}">${esc(n)} <span>${c}</span></button>`}).join('')}${tail||''}</div></div>`)};
+  row('kind','Part',[...MK_PARTS,'cvp'].map(g=>[g,MK_GN[g]||'Corvette modules']));
+  if(SHF.kind==='p_wpn')row('type','Type',[...WPT_TY,['other','Other']]);
+  row('maker','Maker',[...new Set(ks.map(k=>ITEMS[k].maker).concat(SHF.maker||[]).filter(m=>m&&MAKERS[m]))].map(m=>[m,MAKERS[m].short]).sort((a,b)=>a[1].localeCompare(b[1])));
+  const n=ks.filter(k=>shfPass(P,k,'fits')&&shfFits(P,k)).length;
+  row('grade','Grade',[1,2,3,4,5].map(g=>[String(g),'G'+g]),`<button class="obox shfit${SHF.fits?' on':''}" type="button" data-act="shf_fits" data-arg="1" ${n||SHF.fits?'':'disabled'} aria-pressed="${SHF.fits}" title="Your hull takes it and your Contractor Rating allows its grade">Fits my ship <span>${n}</span></button>`+
+    (shfAny()?`<button class="btn sm" type="button" data-act="shf_clear">Clear filters</button><span class="note" style="margin:0;align-self:center">${ks.filter(k=>shfPass(P,k)).length} of ${ks.length} parts</span>`:''));
+  return`<div id="shfBar">${rows.join('')}</div>`}
+// the list is drawn from the parts that pass; the shelf itself is put back in the same call
+{const o=pbsHtml;pbsHtml=function(P){const R=P&&S.stations&&S.stations[P.sector];if(!R||!R.mkc||!pbsMine(R,P))return o.apply(this,arguments);
+  const sh=R.mkc,ks=Object.keys(sh).filter(k=>sh[k]>0&&ITEMS[k]);if(ks.length<2&&!shfAny())return o.apply(this,arguments);
+  let bar='',cut=null;try{bar=shfBar(P,ks);if(shfAny()){cut={};for(const k of ks)if(shfPass(P,k))cut[k]=sh[k]}}catch(e){console.error(e);return o.apply(this,arguments)}
+  let h;if(cut)R.mkc=cut;try{h=o.apply(this,arguments)}finally{R.mkc=sh}
+  if(cut&&ks.length&&!Object.keys(cut).length)h=h.replace('Nothing on the shelf right now.','Nothing on the shelf matches these filters.');
+  const i=h.indexOf('</p>');return i<0?bar+h:h.slice(0,i+4)+bar+h.slice(i+4)}}
+DOCKCLICK_H.on(null,o=>function(act,arg){if(typeof act!=='string'||!act.startsWith('shf_'))return o.apply(this,arguments);const f=act.slice(4),v=String(arg);
+  if(f==='clear')shfClear();else if(f==='fits')SHF.fits=!SHF.fits;else if(f in SHF){SHF[f]=SHF[f]===v?null:v;if(f==='kind')SHF.type=null}
+  renderDock()},'2126_shelffilt');
+try{const st=document.createElement('style');st.textContent='#shfBar{margin:0 0 10px}#shfBar .shfrow{display:flex;gap:8px;margin:0 0 5px}#shfBar .shfrow>.lab{flex:0 0 42px;margin:0;padding-top:5px}'+
+  '#shfBar .obox-row{margin:0;gap:4px;flex-wrap:wrap;align-items:center}#shfBar .obox-sys .obox{padding:4px 8px 3px;gap:5px}#shfBar .obox.shfit{margin-left:12px}';document.head.appendChild(st)}catch(e){console.error(e)}
+
+//@src persist/2129_creepsweep.js
 // ==== The powers clear Brood creep from the worlds they hold (Matt, 30 Dec 2026: "Yes fix the powers destroying creep"; persistent test
 // copy only)
 // Creep wrecks every gas rig it touches and withers only once all its nests are burned, and only pilots ever burned nests. In Matt's
