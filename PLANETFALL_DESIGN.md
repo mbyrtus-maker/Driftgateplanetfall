@@ -11919,7 +11919,7 @@ Matt: "Pilots should be allowed to fabricate them on Freeport stations". Built i
 - **Test:** `tools/tests/persist_sealfab.py` (a guest through the galaxy server; ledger exact) and `persist_fablocks.py`.
 
 ### Food and Med Supplies travel, and your fighters clear your own creep (Matt, 30 Dec 2026; persistent test copy only)
-Matt: "My galaxy is short med supplies, food, and nitrel". `src/persist/2150_foodrun.js` and `2129_creepsweep.js`; test `tools/tests/persist_creepsweep.py` (a guest on the galaxy server).
+Matt: "My galaxy is short med supplies, food, and nitrel". `src/persist/2156_foodrun.js` and `2129_creepsweep.js`; test `tools/tests/persist_creepsweep.py` (a guest on the galaxy server).
 - **Cause (his save, 13 h after the powers' creep sweeps went live):** the sweeps worked (0 rigs to 11, colonies 48k people to 334k). What was left: AI merchants never carried Food, so Halcyon sat on 7,616 t while Varkesh, Ostrova and the freeports had none; each power stopped making Med Supplies at 30 t; creep stayed on Umbral Deep and Ashen Expanse because he now holds them and the powers only clear their own; and four gas fields on his side were nearly drained of Nitrel.
 - **Supply runs:** a power with over 460 t of Food (75 t of Med Supplies) sends a freighter to the freeport with least, and a power under 150 t (20 t) buys a lot at the nearest freeport that has some. Lots are 60 t and 15 t, one run a good, a power and a direction at a time. They are ordinary merchants: real loads on the lanes, paid through both treasuries.
 - **Med Supplies:** a power makes up to 120 t (was 30), a freeport up to 30 t (was 12), from the same gases and Conduit.
@@ -11927,6 +11927,14 @@ Matt: "My galaxy is short med supplies, food, and nitrel". `src/persist/2150_foo
 - **Nitrel** needed no change: it comes from the same gas wells, and comes back as they are worked.
 - **Checked on a copy of his save, 6 game hours, one run each way:** without this, food stayed at 0 for the other powers and his creep stayed. With it, all creep was gone within an hour, Varkesh and Ostrova held about 200 and 290 t of Food, each freeport 190 t or more, and each power 120 t of Med Supplies. Faction balance was not checked.
 - No storyline step: no new thing for a pilot to do.
+
+### "Ship here" on the Storage tab (Matt, 30 Dec 2026; persistent test copy only)
+Matt, with the Overview's "Your goods" card and its "Ship here" buttons: "This option should also be in storage". Storage had it once,
+in the old "Stored elsewhere" list; the "Across the galaxy" list that replaced it (12 Dec 2026) left the button out. Now each place
+in that list you can ship from has the button, with the same order, fee and rules as the Overview's: nothing for the store you are
+at, none where you can't dock, greyed out when you can't pay. The Overview lists only the nearest three places; Storage lists all.
+A freighter still brings at most one full load an order. Code: `src/persist/1160_hgcargo.js` (`hcShip`). Test:
+`tools/tests/persist_ownyard.py` (clicks the Storage button as a guest on the galaxy server, and the goods arrive).
 
 ### Post a job: Prospect is under Scouting, and Industry opens at a colony (Matt, 30 Dec 2026)
 Matt: "Scouting doesn't have prospecting which was the WHOLE point of this. industry you can't click on." `src/persist/2135_postall.js`;
@@ -11937,7 +11945,7 @@ test `ONLY=tabs tools/tests/persist_postall.js` (about 4 minutes).
 - The earlier test opened each job by setting it, not by its tab, so it missed this. The new one clicks every tab from the others, and every job.
 
 ### A planetary gate holds six fighters (Matt, 30 Dec 2026)
-Matt: "A planetary gate should be able to hold 6 fighters as well which should be responsible for gate skippers, scanning/smuggling, and protection", then "These fighters are free they come with the colony and are freely replenished" and "Give them a slight delay so you aren't spammed with them constantly". `src/persist/2153_gatewing.js`, persistent copy only.
+Matt: "A planetary gate should be able to hold 6 fighters as well which should be responsible for gate skippers, scanning/smuggling, and protection", then "These fighters are free they come with the colony and are freely replenished" and "Give them a slight delay so you aren't spammed with them constantly". `src/persist/2159_gatewing.js`, persistent copy only.
 - **What was wrong before:** on the galaxy server a gate never launched a fighter at a pilot. Its scan ran only on the pilot's own screen, where `pfGateLaunch` stops. A pilot's own gate had no fighters at all.
 - **The wing:** every held gate over a world with a colony has six (`GWG.cap`), Light and Medium Fighters at its holder's tier. **Economy exception:** they are made from nothing and carry no goods, so a destroyed one leaves no salvage and the ledger never counts them. A lost one is replaced after 3 minutes (`GWG.refill`), one at a time. A gate that goes dark, changes hands or falls to the Brood loses its wing and refills the same way. Gates with no colony below have none (a power's used to be meant to launch three).
 - **Pickets:** with a pilot in the system two fly in front of the ring, the rest wait in the gate station's bays. A power's pickets also make its ordinary customs scans.
@@ -11946,3 +11954,26 @@ Matt: "A planetary gate should be able to hold 6 fighters as well which should b
 - **Protection:** the wing goes for anything hostile near the ring or the colony (Brood, Unbound, outlaws, enemies of the holder). Out of sight each fighter slows a siege of the gate by 5%, three or more count as guards against the Brood's raids, and each gives a 6% chance to catch an Unbound contraband freighter bound for a hidden market there (its goods go to the colony's store).
 - The colony's card and the map say how many there are and when the next replacement comes. Faction balance was not checked.
 - Check: `tools/tests/persist_gatewing.py`.
+
+### A posted job finds a taker when the freeports are bare (Matt, 30 Dec 2026)
+Matt: "now its having trouble getting a taker" (5 gas wells on Corona Major, posted by a colony). `src/persist/2150_takers.js`; test
+`tools/tests/persist_takers.js`.
+- **Cause (replayed on Matt's 13 Dec save):** no independent flew a Scout, and a new one's hull (6 Alloy Plate, 10 Conduit, 4 Coils) is
+  built from a freeport's own stock. All three freeports had run short of Conduit and Coils, so none could build it, and the wait
+  started again at 2:00 for ever. Courier, miner and specialist jobs could stick the same way.
+- **Now** the newcomer buys the ship at the nearest power's capital within 8 jumps (any that sells to independents) when no freeport can
+  build it. The hull comes out of that power's stores and the power is paid. The ledger is exact for all seven kinds of pilot.
+- A job still waiting takes the first pilot of its trade to dock, instead of looking only every 2 minutes. Its line reads "looking for a
+  free pilot", not a new countdown. If every yard is bare, it still waits.
+- On that save the same job is taken at 3:00 and all 5 wells are found about 16 minutes later.
+
+### Every find by band, and a rig extracts the gas you choose (Matt, 30 Dec 2026)
+Matt, on a gas picker first tried in Prospect: "No prospecting show should all the discoveries per band, and then the rigs choose which one
+to extract". `src/persist/2153_rigpick.js`; test `tools/tests/persist_takers.js`.
+- Prospect finds whatever is there. Its panel, and a prospecting job's own page, list every well found on that world under its band
+  (Upper, Middle, Deep) with the tonnes of each gas and any rig on it. A solid world lists its deposits. A world with nothing left to find
+  stays in the World row, so its finds can still be seen.
+- A rig of yours on a gas well has **Extract**: All (the default, as before) or one gas of its well. Set it in that list from anywhere, on the
+  rig's own dock, or when posting Build a rig, which now offers every well found and not only the first of each world.
+- The rate and the rig's fuel are the same: only what comes up changes, and the other gases stay in the well. When the chosen gas runs out,
+  the rig goes back to All and its owner is told. Ore deposits hold one ore, so there is nothing to choose. The powers' rigs never choose.

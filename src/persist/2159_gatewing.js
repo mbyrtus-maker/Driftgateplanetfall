@@ -1,4 +1,4 @@
-//@src persist/2153_gatewing.js
+//@src persist/2159_gatewing.js
 // ==== A planetary gate holds six fighters of its own (Matt, 30 Dec 2026: "A planetary gate should be able to hold 6 fighters as well
 // which should be responsible for gate skippers, scanning/smuggling, and protection"; persistent test copy only)
 // Before: a power's gate made three fighters from nothing for a pilot it refused, and on the galaxy server never even that: the gate's
@@ -38,7 +38,7 @@ function gwgTick(){if(!gwgOn())return;for(const sid in PLANETS){if(!DEF[sid]||!S
     const G=gwgOf(sid);G.out=gwgOut(sid).length;if(G.k&&G.k!==H.k){G.n=0;G.nx=null}G.k=H.k;
     if(w&&w.war&&w.war.ph==='siege'&&!WORLDS[sid]&&G.n&&Math.random()<GWG.siegeLoss*10)G.n--;
     gwgFill(G)}}
-{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{gwgTick()}catch(e){gwgErr(e)}return r},'2153_gatewing');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{gwgTick()}catch(e){gwgErr(e)}return r},'2159_gatewing');}
 // ---- out of sight
 {const o=ccGuardK;ccGuardK=function(c){const k=o.apply(this,arguments);try{if(c&&gwgOn())return k*(1-GWG.siege*Math.min(GWG.cap,gwgHas(c.sid)))}catch(e){gwgErr(e)}return k}}
 {const o=loyGuards;loyGuards=function(c){return o.apply(this,arguments)||!!(c&&gwgOn()&&gwgHas(c.sid)>=GWG.raidMin&&gwgSame(c,gwgHolder(c.sid)||{}))}}
@@ -134,7 +134,7 @@ function gwgThink(e,dt){const ai=e.ai,g=pfGeo(W.sid),n=g.n;ai.t-=dt;e.life+=dt;e
   // the picket: two wide circles in front of the ring
   const a=W.t*.07+e.gwSlot*Math.PI,R=e.gwSlot<2?620:900,x=g.ring.x-n.x*900+ux*Math.cos(a)*R,y=g.ring.y-n.y*900+Math.sin(a)*R*.45,z=g.ring.z-n.z*900+uz*Math.cos(a)*R;steer(e,x,y,z,dt,true,.55);const v=hyp(e.vx,e.vy,e.vz);if(v>5)faceDir(e,e.vx,e.vy,e.vz,dt);if(pfIn(e))ndfPull(e,dt)}
 {const o=npcThink;npcThink=function(e,dt){try{if(e&&e.gwg&&!NET.cl&&W&&e.gwg===W.sid){gwgThink(e,dt);return}}catch(x){gwgErr(x)}return o.apply(this,arguments)}}
-{WORLD_H.on(null,o=>function(dt){try{if(W&&PLANETS[W.sid]&&gwgOn()){W.gwT=(W.gwT||0)-dt;if(W.gwT<=0){W.gwT=.25;gwgLive()}}}catch(e){gwgErr(e)}return o.apply(this,arguments)},'2153_gatewing');}
+{WORLD_H.on(null,o=>function(dt){try{if(W&&PLANETS[W.sid]&&gwgOn()){W.gwT=(W.gwT||0)-dt;if(W.gwT<=0){W.gwT=.25;gwgLive()}}}catch(e){gwgErr(e)}return o.apply(this,arguments)},'2159_gatewing');}
 // ---- the old scan and its three fighters give way: on a pilot's screen only the ring's speed warning is left of it
 function gwgSpeed(){const p=W&&W.player,g=pfGeo(W.sid),n=g.n;if(!p||S.player.docked||W.dead)return;const al=(p.x-g.ring.x)*n.x+(p.y-g.ring.y)*n.y+(p.z-g.ring.z)*n.z;if(!(al<0&&al>-PF_SCN.ahead&&d3(p,g.ring)<PF_SCN.r)){W.gwOk=null;return}
   const ok=pfBandOk(hyp(p.vx,p.vy,p.vz),p);if(W.gwOk!==ok){W.gwOk=ok;if(!ok)flash(`${PLANETS[W.sid].name} gate control: slow down. Cut the afterburner: the ring only passes ships below top speed.`,true)}}

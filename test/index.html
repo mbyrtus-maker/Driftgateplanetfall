@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'6cc3a52d94',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'8360b15ee3',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -46336,6 +46336,8 @@ try{const A4=ACTS.find(a=>a.n===4);if(A4&&!A4.steps.some(x=>x[0]==='iv_share'))A
 //  - Ship > Storage (dockTab 'storage', which 526 had folded into Hangar): this station's hold/hangar table (Store/Load, as
 //    before), then "Across the galaxy": your hold, every hangar and outpost store you have goods in (jumps, tonnes, value,
 //    contents) and the ships berthed elsewhere.
+//    Each place you can ship from has the Overview's "Ship here" button (Matt, 30 Dec 2026: "This option should also be in storage");
+//    it had gone with the old "Stored elsewhere" list. Same order ('shipv'), same fee.
 //  - Every part offered for a slot (the slot's "Fit instead" list and "Your parts") says what changes against the part in that
 //    slot now: its maker's traits and the grade it would lose (a swapped part goes in at grade 1), green for better, red for worse.
 const HC={on:true};
@@ -46349,10 +46351,12 @@ function hcHtml(P){const used=invMass(P.cargo||{});
   try{const g=P.pg,n=g?((g.me||[]).length+(g.dr||[]).length):0;if(n)h+=`<div class="note" style="margin:6px 0 0">Bag: ${n} personal item${n===1?'':'s'} (no weight).</div>`}catch(e){}
   return h+`</div>`}
 function hcList(o,n){const ks=Object.keys(o||{}).filter(k=>o[k]>0&&ITEMS[k]).sort((a,b)=>mass(b)*o[b]-mass(a)*o[a]);return ks.slice(0,n||8).map(k=>`${fmt(o[k])} ${esc(ITEMS[k].name)}`).join(', ')+(ks.length>(n||8)?`, and ${ks.length-(n||8)} more`:'')}
-function hcGalaxy(P){let h=`<div class="h3" style="margin-top:18px">Across the galaxy</div><div class="tblw"><table class="t" id="hcAll"><thead><tr><th>Where</th><th class="r">Tonnes</th><th class="r">Value</th><th>What</th></tr></thead><tbody>`;
-  const used=invMass(P.cargo||{});h+=`<tr><td><b>Your hold</b><span class="mass">the ship you fly · ${fmt(Math.round(hcCap(P)-used))} t free</span></td><td class="r num">${hcT(used)}</td><td class="r num">${fmt(Math.round(invValue(P.cargo||{})))}</td><td>${hcList(P.cargo)||'<span class="note">empty</span>'}</td></tr>`;
+function hcShip(P,v){if(v.here)return'';let q=null;try{q=shipQuote(P,v.k)}catch(e){console.error(e)}if(!q||q.why)return'';const can=P.credits>=q.fee;
+  return`<div class="act" style="justify-content:flex-end"><button class="btn sm" type="button" style="white-space:nowrap" data-act="shipv" data-arg="${esc(v.k)}" ${can?'':'disabled'} title="${can?`A freighter brings ${fmt(q.m)} t here (${q.j} jump${q.j===1?'':'s'}); it can be raided on the way`:'Not enough credits'}">Ship here · ${fmt(q.fee)} cr</button></div>`}
+function hcGalaxy(P){let h=`<div class="h3" style="margin-top:18px">Across the galaxy</div><div class="tblw"><table class="t" id="hcAll"><thead><tr><th>Where</th><th class="r">Tonnes</th><th class="r">Value</th><th>What</th><th></th></tr></thead><tbody>`;
+  const used=invMass(P.cargo||{});h+=`<tr><td><b>Your hold</b><span class="mass">the ship you fly · ${fmt(Math.round(hcCap(P)-used))} t free</span></td><td class="r num">${hcT(used)}</td><td class="r num">${fmt(Math.round(invValue(P.cargo||{})))}</td><td>${hcList(P.cargo)||'<span class="note">empty</span>'}</td><td></td></tr>`;
   let V=[];try{V=vaultList(P)}catch(e){}
-  for(const v of V)h+=`<tr><td><b>${esc(vaultName(v.k))}</b><span class="mass">${v.here?'here':v.hops!=null?`${v.hops} jump${v.hops===1?'':'s'}`:'far'}${v.open===false?' · closed to you':''}${v.k.startsWith('o:')?' · outpost store':' · hangar'}</span></td><td class="r num">${hcT(v.m)}</td><td class="r num">${fmt(Math.round(v.val||0))}</td><td>${hcList(v.inv)||'<span class="note">empty</span>'}</td></tr>`;
+  for(const v of V)h+=`<tr><td><b>${esc(vaultName(v.k))}</b><span class="mass">${v.here?'here':v.hops!=null?`${v.hops} jump${v.hops===1?'':'s'}`:'far'}${v.open===false?' · closed to you':''}${v.k.startsWith('o:')?' · outpost store':' · hangar'}</span></td><td class="r num">${hcT(v.m)}</td><td class="r num">${fmt(Math.round(v.val||0))}</td><td>${hcList(v.inv)||'<span class="note">empty</span>'}</td><td class="r">${hcShip(P,v)}</td></tr>`;
   h+=`</tbody></table></div>`;
   const far=(P.ships||[]).filter(x=>x.at);if(far.length)h+=`<div class="note" style="margin:8px 0 0">Ships berthed: ${far.map(x=>`${esc(((FAC(P.faction)||{hulls:{}}).hulls||{})[x.cls]||CLASSES[x.cls].name)} at ${esc(vaultName(x.at))}`).join(' · ')}.</div>`;
   return h}
@@ -63149,14 +63153,14 @@ addEventListener('keydown',e=>{try{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||
 //  - What it finds is found for good, exactly as if you had scouted it: marked on that world, and ready for a Rig Kit.
 //    It is not your own survey data: that would let you sell it on, and count for the story's survey step without flying it.
 //  - The fee follows what the powers pay for the same work and scales with what was found. No goods move.
-const PRS={near:6,show:8,max:6,dep:550,well:900,more:.65,hop:120,t0:240,t1:90,agl:600,over:900,low:260,probe:3,stuck:420,extra:2,idle:3600};
+const PRS={near:6,show:12,max:6,dep:550,well:900,more:.65,hop:120,t0:240,t1:90,agl:600,over:900,low:260,probe:3,stuck:420,extra:2,idle:3600};
 PJB.kinds.prospect='Prospect';PJR.cls.prospect='scout';IND.line.scout=['scout','scout2'];IND.sys.scout=['engine','shield','armor'];
 PJF_SAY.prospect='A Scout flies to the world you pick and finds deposits or gas wells there, ready for a Rig Kit.';
 // what is still to find on a world, less what other posted jobs are already after
 function prsLeft(sid){return prSites(sid).filter(s=>!s.rev&&!s.smp)}
 function prsFree(sid){let n=prsLeft(sid).length;for(const j of pjList())if(j.kind==='prospect'&&j.item===sid&&j.state!=='done')n-=Math.max(0,j.n-(j.fnd||0));return Math.max(0,n)}
 function prsHops(R,sid){return R&&R.sid===sid?0:R&&HOP[R.sid]&&HOP[R.sid][sid]!=null?HOP[R.sid][sid]:99}
-function prsWorlds(R){return Object.keys(PLANETS).map(sid=>({sid,h:prsHops(R,sid),n:prsFree(sid)})).filter(o=>o.n>0&&o.h<=PRS.near&&!broodHeld(o.sid)).sort((a,b)=>a.h-b.h||b.n-a.n).slice(0,PRS.show)}
+function prsWorlds(R){return Object.keys(PLANETS).map(sid=>({sid,h:prsHops(R,sid),n:prsFree(sid)})).filter(o=>(o.n>0||rgpFound(o.sid).length)&&o.h<=PRS.near&&!broodHeld(o.sid)).sort((a,b)=>a.h-b.h||b.n-a.n).slice(0,PRS.show)}
 function prsWord(sid,n){return(pfGas(sid)?'gas well':'deposit')+(n===1?'':'s')}
 // the base a panel posts for: a Depot, a Station, or a colony under its key
 function prsBase(sid){return ccWith(()=>S.stations[sid])}
@@ -63212,18 +63216,18 @@ function prsTick(){for(const r of pjRuns().slice()){if(r.kind!=='prospect'||r.st
 {const o=pjRunLine;pjRunLine=function(j){const r=j&&j.kind==='prospect'?pjRunOf(j.run):null;return r&&r.state==='work'?`prospecting ${PLANETS[j.item].name}: ${r.got.length} of ${j.n} found`:o.apply(this,arguments)}}
 // ---- the panels (attr: 'act' at a dock, 'co' on the Company screen)
 // the world and number picked, made good for this base
-function prsPick(R){const F=pjForm,L=prsWorlds(R);let o=L.find(x=>x.sid===F.w);if(!o){o=L[0]||null;F.w=o?o.sid:''}F.wn=o?Math.max(1,Math.min(o.n,PRS.max,Math.floor(+F.wn)||1)):1;return{L,o}}
+function prsPick(R){const F=pjForm,L=prsWorlds(R);let o=L.find(x=>x.sid===F.w);if(!o){o=L.find(x=>x.n>0)||L[0]||null;F.w=o?o.sid:''}F.wn=o?Math.max(1,Math.min(o.n,PRS.max,Math.floor(+F.wn)||1)):1;return{L,o}}
 function prsPickHtml(R,attr){const{L,o}=prsPick(R),F=pjForm;if(!L.length)return`<div class="note" style="margin:0 0 6px;color:var(--amber)">Nothing left to find within ${PRS.near} jumps.</div>`;
   const b=(on,arg,h)=>`<button class="${attr==='act'?'btn sm':''}${on?(attr==='act'?' pri':'on'):''}" type="button" data-${attr}="pjf" data-arg="${arg}">${h}</button>`,row=h=>`<div class="${attr==='co'?'coopts':''}" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:6px">${h}</div>`;
   return row(`<span class="note" style="margin:0 6px 0 0">World</span>`+L.map(x=>b(x===o,'w:'+x.sid,`${esc(PLANETS[x.sid].name)} <span class="mono" style="opacity:.7">${esc(PF_TYPE[PLANETS[x.sid].type])} · ${x.h?`${x.h} jump${x.h>1?'s':''}`:'here'}</span>`)).join(''))
-    +row(`<span class="note" style="margin:0 6px 0 0">Find</span>`+Array.from({length:Math.min(o.n,PRS.max)},(_,i)=>b(F.wn===i+1,'wn:'+(i+1),i+1)).join('')+`<span class="note" style="margin:0 0 0 6px">of ${o.n} ${prsWord(o.sid,o.n)} not found yet</span>`)}
+    +(o.n?row(`<span class="note" style="margin:0 6px 0 0">Find</span>`+Array.from({length:Math.min(o.n,PRS.max)},(_,i)=>b(F.wn===i+1,'wn:'+(i+1),i+1)).join('')+`<span class="note" style="margin:0 0 0 6px">of ${o.n} ${prsWord(o.sid,o.n)} not found yet</span>`):'')+rgpFoundHtml(o.sid)}
 // a panel drawn by the shared code: the picker goes where its amount was, and its Post button posts this job
 function prsDraw(R,attr,draw){const F=pjForm,keep=[F.item,F.n],{o}=prsPick(R),m0=pjMean,t0=pjTitle;
   pjMean=function(k,Q,it,n){return k==='prospect'?m0.call(this,k,R,F.w,F.wn):m0.apply(this,arguments)};pjTitle=function(j){return j&&j.kind==='prospect'&&!j.id?t0.call(this,{kind:'prospect',sid:R.sid,item:F.w,n:F.wn}):t0.apply(this,arguments)};
   let h;try{h=draw()}finally{pjMean=m0;pjTitle=t0;F.item=keep[0];F.n=keep[1]}
   if(typeof h!=='string')return h;const pickH=prsPickHtml(R,attr);
   h=h.replace(/<div[^>]*><span class="note"[^>]*>Amount:?<\/span>[\s\S]*?<\/div>/,()=>pickH);
-  return h.replace(/(<button[^>]*data-(?:act|co)="pjpost" data-arg=")[^"]*("[^>]*>)/,(x,a,b)=>`${a}${R.sid}:prospect:${F.w}:${F.wn}:${F.bid}${o?b:b.replace(/( disabled)?>$/,' disabled>')}`)}
+  return h.replace(/(<button[^>]*data-(?:act|co)="pjpost" data-arg=")[^"]*("[^>]*>)/,(x,a,b)=>`${a}${R.sid}:prospect:${F.w}:${F.wn}:${F.bid}${o&&o.n?b:b.replace(/( disabled)?>$/,' disabled>')}`)}
 {const o=djHtml;djHtml=function(c,P,R){const a=arguments,t=this;if(!R||pjForm.kind!=='prospect'||(uxCols(P).some(x=>ccKey(x)===pjForm.at)))return o.apply(t,a);return prsDraw(R,'act',()=>o.apply(t,a))}}
 {const o=jbDetail;jbDetail=function(P,D){const a=arguments,t=this,F=pjForm;if(coPk.crews!=='post'||F.kind!=='prospect'||!D||!D.length||uxCols(P).some(c=>ccKey(c)===F.sid))return o.apply(t,a);
   if(!D.some(R=>R.sid===F.sid))F.sid=D[0].sid;return prsDraw(S.stations[F.sid],'co',()=>o.apply(t,a))}}
@@ -63234,7 +63238,7 @@ function prsDraw(R,attr,draw){const F=pjForm,keep=[F.item,F.n],{o}=prsPick(R),m0
   const{o:w}=prsPick(R),mean=pjMean('prospect',R,F.w,F.wn),bid=Math.round(mean*(PJB.bids[F.bid]||1));
   h=add(h.replace(/class="on"( type="button" data-co="pjf" data-arg="kind:guard")/,'class=""$1'),true).replace(esc(PJF_SAY.guard),()=>esc(PJF_SAY.prospect));
   h=h.replace(/<div class="lab">2 · Pay · mean [^<]*<\/div><div class="cobids">[\s\S]*?<\/div>/,()=>`${prsPickHtml(R,'co')}<div class="lab">2 · Pay · mean ${fmt(mean)} cr</div><div class="cobids">${Object.keys(PJB.bids).map(b=>{const v=Math.round(mean*PJB.bids[b]);return`<button class="${F.bid===b?'on':''}" type="button" data-co="pjf" data-arg="bid:${b}"><b>${b[0].toUpperCase()+b.slice(1)}</b><span class="mono">${fmt(v)} cr</span><span>wait ~${fmtT(PJB.wait*Math.pow(mean/v,2))}</span></button>`}).join('')}</div>`);
-  return h.replace(/<button[^>]*data-co="pjpost"[^>]*>[\s\S]*?<\/button>/,()=>`<button class="btn pri" type="button" data-co="pjpost" data-arg="${R.sid===ccKey(c)?R.sid:ccKey(c)}:prospect:${F.w}:${F.wn}:${F.bid}" ${w&&djTreas(P)>=bid?'':'disabled'}>Post · ${fmt(bid)} cr</button>`)}}
+  return h.replace(/<button[^>]*data-co="pjpost"[^>]*>[\s\S]*?<\/button>/,()=>`<button class="btn pri" type="button" data-co="pjpost" data-arg="${R.sid===ccKey(c)?R.sid:ccKey(c)}:prospect:${F.w}:${F.wn}:${F.bid}" ${w&&w.n&&djTreas(P)>=bid?'':'disabled'}>Post · ${fmt(bid)} cr</button>`)}}
 
 // ==== Post a job: every other kind of work (Matt, 30 Dec 2026: "What other jobs can I not post, should probably go over all of
 // them" / "Nope just add them all as options"; persistent test copy only). PLANETFALL_DESIGN.md, "Every kind of job can be posted".
@@ -63301,7 +63305,7 @@ const PAA={
     if(got)return{next:1};if(r.mv)return{end:1,why:`${r.mv} t brought in, the silo is empty`,k:r.mv/j.n};r.w8=(r.w8||0)+1;return r.w8>20?{end:0,why:'the silo stayed empty'}:{wait:120}},
   gdrop({r,j,e}){const B=paBase(j.sid);if(!B)return{end:0,why:'the base is gone'};const h=paHold(r,e),m=Math.round(invMass(h));inv.addAll(B.st,h);for(const k in h)delete h[k];r.mv=(r.mv||0)+m;j.fnd=r.mv;return r.mv<j.n-2?{to:paTrip(j)}:{end:1,why:`${r.mv} t brought in`}},
   rig({r,j,e,P}){const[sid,i]=j.item.split('~'),s=prSites(sid)[+i],h=paHold(r,e);if(!s||s.rig||!rgdFound(s))return paHome(r,j,false,'that deposit has a rig already');if(!inv.take(h,'rigkit',1))return{end:0,why:'the Rig Kit was lost'};
-    const R=prMakeRig('player',sid,s);R.pid=j.pid;inv.addAll(R.silo,h);for(const k in h)delete h[k];return{end:1,why:`the rig stands on ${PLANETS[sid].name}`}},
+    const R=prMakeRig('player',sid,s);R.pid=j.pid;if(j.xg)rgpSet(R,j.xg);inv.addAll(R.silo,h);for(const k in h)delete h[k];return{end:1,why:`the rig stands on ${PLANETS[sid].name}`}},
   cut({r,j,e}){const w=paWreck(j);const s=S.sectors[r.sector],h=paHold(r,e),cap=paCap(r);if(!w)return Object.keys(h).some(k=>h[k]>0)?{next:1}:r.mv?{end:1,why:`${r.mv} t of salvage brought in`}:{end:0,why:'the wreck is gone'};
     w.until=Math.max(w.until,S.T+SVG.keep);w.svA=S.T;r.acc=(r.acc||0)+SVG.ship.rate*10;for(let g=0;g<200;g++){const p=w.pts.find(q=>oreTotal(q)>0);if(!p)break;const k=mainOre(p),m=mass(k);if(invMass(h)+m>cap)return{next:1};if(m>r.acc)break;r.acc-=m;inv.take(p.ore,k,1);inv.add(h,k,1);p.last=oreTotal(p)}
     w.pts=w.pts.filter(q=>oreTotal(q)>0);if(!w.pts.length){wreckGone(s,w,'empty');return{next:1}}return{wait:10}},
@@ -63364,7 +63368,7 @@ const PAK={
     mean:(R,o,n)=>paHaul(n,paH(R.sid,o.sid)),title:(j,B)=>`Bring ${j.n} t from ${j.lab} to ${B}`,trip:(j,b)=>[{s:j.at,a:'gload'},{s:b,a:'gdrop'}]},
   bmrun:{name:'Smuggle',role:'hauler',say:'A hauler sells goods from this store on the quiet at a power\'s station, 25% over the market, even one that won\'t deal with you. Customs may take them, and you get the heat.',none:'No power\'s station is within reach.',opts:(R,P)=>FAC_IDS.map(f=>Object.values(S.stations).filter(D=>D&&D.owner===f&&!D.ccKey&&paH(R.sid,D.sid)<=8).sort((a,b)=>paH(R.sid,a.sid)-paH(R.sid,b.sid))[0]).filter(Boolean).map(D=>({t:D.sid,lab:D.name,sub:`${paSide(D.owner)} · ${paJ(R,D.sid)}`,sid:D.sid})),goods:R=>paStock(R).filter(k=>!['colkit','rigkit','kit_depot','kit_station'].includes(k)),n:[1,10],cap:(R,o,g)=>Math.min(PAX.mass,Math.floor(R.stock[g]||0)),
     mean:(R,o,n,g)=>Math.round(paHaul(mass(g)*n,paH(R.sid,o.sid))*1.5+baseValue(g)*n*.1),title:j=>`Smuggle ${j.n} ${ITEMS[j.g].name} into ${j.lab}`,trip:(j,b)=>[{s:b,a:'load'},{s:j.at,a:'sell'}]},
-  rig:{name:'Build a rig',role:'heavy',say:'A Heavy Hauler takes a Rig Kit from this store and sets it up on a deposit already found.',none:'No found deposit without a rig within 6 jumps: post a Prospect job first.',opts:(R,P)=>{const L=[];for(const sid in PLANETS){const h=paH(R.sid,sid);if(h>PAX.near||broodHeld(sid))continue;const s=prSites(sid).filter(s=>rgdFound(s)&&!s.rig&&(s.kn&&s.kn.player||s.rev))[0];if(s)L.push({t:`${sid}~${s.i}`,lab:`${prWhat(s)} on ${PLANETS[sid].name}`,sub:paJ(R,sid),sid,h})}return L.sort((a,b)=>a.h-b.h)},need:R=>(R.stock.rigkit||0)>=1?'':'This store has no Rig Kit.',good:()=>'rigkit',
+  rig:{name:'Build a rig',role:'heavy',say:'A Heavy Hauler takes a Rig Kit from this store and sets it up on a deposit already found.',none:'No found deposit without a rig within 6 jumps: post a Prospect job first.',opts:(R,P)=>{const L=[];for(const sid in PLANETS){const h=paH(R.sid,sid);if(h>PAX.near||broodHeld(sid))continue;for(const s of prSites(sid).filter(s=>rgdFound(s)&&!s.rig))L.push({t:`${sid}~${s.i}`,lab:`${prWhat(s)} on ${PLANETS[sid].name}`,sub:paJ(R,sid),sid,h})}return L.sort((a,b)=>a.h-b.h)},need:R=>(R.stock.rigkit||0)>=1?'':'This store has no Rig Kit.',good:()=>'rigkit',xg:o=>{const[sid,i]=o.t.split('~');return rgpGases(prSites(sid)[+i])},
     mean:(R,o)=>800+150*paH(R.sid,o.sid),title:j=>`Build a rig on the ${j.lab}`,trip:(j,b)=>[{s:b,a:'load'},{s:j.at,a:'rig'}]},
   salvage:{name:'Salvage',role:'salvor',say:'A Salvage ship strips a wreck and brings it all to this store.',none:'No wreck within 5 jumps.',opts:R=>{const L=[];for(const sid in S.sectors){const h=paH(R.sid,sid);if(h>5)continue;for(const w of S.sectors[sid].wrecks||[]){if(w.train||w.outl)continue;let m=0;for(const p of w.pts)m+=invMass(p.ore);if(m>=SVR.min&&w.until-S.T>300)L.push({t:`${sid}~${w.id}`,lab:w.name,sub:`${Math.round(m)} t · ${paSys(sid)}, ${paJ(R,sid)}`,sid,m,h})}}return L.sort((a,b)=>a.h-b.h||b.m-a.m)},
     mean:(R,o)=>Math.round(300+150*paH(R.sid,o.sid)+Math.min(1500,o.m)*1.2),title:(j,B)=>`Salvage ${j.lab} for ${B}`,trip:(j,b)=>[{s:j.at,a:'cut'},{s:b,a:'sdrop'}]},
@@ -63408,13 +63412,13 @@ const paIs=k=>Object.prototype.hasOwnProperty.call(PAK,k);
 {const o=pjHops;pjHops=function(R,item,kind){return paIs(kind)?1:o.apply(this,arguments)}}
 {const o=pjMean;pjMean=function(kind,R,item,n){return paIs(kind)?500:o.apply(this,arguments)}}
 {const o=indRoleOfJob;indRoleOfJob=function(kind){return paIs(kind)&&PAK[kind].role?PAK[kind].role:o.apply(this,arguments)}}
-function paPost(P,arg){const[sid,kind,t,nS,bidS,g0]=String(arg).split(':'),K=PAK[kind],R=S.stations[sid],k=pkeyOf(P);if(!R||R.owner!=='player'||(R.pid||'me')!==k)return'Not your base.';if(K.colOnly&&!R.ccKey)return'Only a colony can post that.';
+function paPost(P,arg){const[sid,kind,t,nS,bidS,g0,x0]=String(arg).split(':'),K=PAK[kind],R=S.stations[sid],k=pkeyOf(P);if(!R||R.owner!=='player'||(R.pid||'me')!==k)return'Not your base.';if(K.colOnly&&!R.ccKey)return'Only a colony can post that.';
   if(pjList().filter(j=>j.pid===k&&j.state!=='done').length>=PJB.max_open)return`You have ${PJB.max_open} jobs posted already.`;const L=K.opts(R,P),o=L.find(x=>x.t===t);if(!o)return L.length?'That can\'t be done any more: pick again.':K.none||'Nothing to pick.';
   const why=K.need?K.need(R,o,P):'';if(why)return why;let g=K.good?K.good(o):null;if(K.goods){g=g0;if(!K.goods(R,P,o).includes(g))return`This store has no ${ITEMS[g]?ITEMS[g].name:'such goods'} for it.`}
   let n=1;if(K.n){const cap=K.cap(R,o,g);if(cap<K.n[0])return'There is nothing to do there.';n=clamp(Math.floor(+nS)||K.n[0],K.n[0],cap)}
   if(K.crew&&pjList().some(j=>j.pid===k&&j.kind===kind&&j.state!=='done'))return`One ${K.name.toLowerCase()} at a time.`;
   const mean=Math.round(K.mean(R,o,n,g)),bid=Math.round(mean*(PJB.bids[bidS]||1));if(P.credits<bid)return`The fee is ${fmt(bid)} cr: you have ${fmt(P.credits)} cr.`;const fee=feeOf(R),wait=PJB.wait*Math.pow(mean/bid,2)*(fee&&fee.dock>0?1+fee.dock/100:1);
-  const j={id:S.nextId++,pid:k,sid,kind,item:t,n,mean,bid,posted:S.T,claimAt:S.T+wait,state:'open',fnd:0,lab:o.lab,at:o.sid};if(g)j.g=g;pjList().push(j);return`✓ Posted: ${pjTitle(j)} for ${fmt(bid)} cr. ${K.crew?'A crew':'A taker'} should sign on in about ${fmtT(wait)}.`}
+  const j={id:S.nextId++,pid:k,sid,kind,item:t,n,mean,bid,posted:S.T,claimAt:S.T+wait,state:'open',fnd:0,lab:o.lab,at:o.sid};if(g)j.g=g;if(K.xg&&K.xg(o).includes(x0))j.xg=x0;pjList().push(j);return`✓ Posted: ${pjTitle(j)} for ${fmt(bid)} cr. ${K.crew?'A crew':'A taker'} should sign on in about ${fmtT(wait)}.`}
 {const o=pjPost;pjPost=function(P,arg){return paIs(String(arg).split(':')[1])?ccWith(()=>coRun(()=>paPost(P,arg))):o.apply(this,arguments)}}
 // ---- takers: specialists come over the usual number of independents, and hand their hull back after an hour with nothing to do
 {const o=indNew;indNew=function(sid,role){if(!PA_SPEC.includes(role))return o.apply(this,arguments);const m=IND.max;IND.max=m+PAX.extra;try{return o.apply(this,arguments)}finally{IND.max=m}}}
@@ -63515,13 +63519,15 @@ function paKgrp(a){const[g,k]=a.split(':'),G=PA_GRP.find(x=>x[0]===g);if(G&&!G[1
 function paPick(R,P){const F=pjForm,K=PAK[F.kind],L=(K.opts(R,P)||[]).slice(0,PAX.max),o=L.find(x=>x.t===F.pt)||L[0]||null;let g=null,G=null,n=1,cap=1,why='';F.pt=o?o.t:'';
   if(!o)why=K.none||'Nothing to pick.';else{if(K.need)why=K.need(R,o,P);if(K.good)g=K.good(o);if(K.goods){G=K.goods(R,P,o);g=G.includes(F.pg)?F.pg:G[0]||null;F.pg=g||'';if(!g)why='This store holds nothing for it.'}
     if(K.n&&(g||!K.goods)){cap=K.cap(R,o,g);if(cap<K.n[0]){why=why||'There is nothing to do there.';n=K.n[0]}else n=clamp(Math.floor(+F.pn)||Math.max(K.n[0],Math.min(cap,K.n[1])),K.n[0],cap);F.pn=n}}
-  const ok=!!o&&!why;return{K,L,o,g,G,n,cap,why,ok,mean:ok?Math.round(K.mean(R,o,n,g)):500}}
+  let xg='',XG=null;if(o&&K.xg){XG=K.xg(o);if(!XG.includes(F.px))F.px='';xg=F.px}
+  const ok=!!o&&!why;return{xg,XG,K,L,o,g,G,n,cap,why,ok,mean:ok?Math.round(K.mean(R,o,n,g)):500}}
 function paHtml(R,X,attr){const b=(on,arg,h,off)=>`<button class="${attr==='act'?'btn sm':''}${on?(attr==='act'?' pri':'on'):''}" type="button" data-${attr}="pjf" data-arg="${esc(arg)}"${off?' disabled':''}>${h}</button>`,row=(h,s)=>`<div class="${attr==='co'?'coopts':''}" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:6px${s||''}">${h}</div>`,sm=t=>t?` <span class="mono" style="opacity:.7">${esc(t)}</span>`:'';
   let h=X.L.length?row(X.L.map(o=>b(o===X.o,'pt:'+o.t,esc(o.lab[0].toUpperCase()+o.lab.slice(1))+sm(o.sub))).join(''),X.L.length>14?';max-height:168px;overflow-y:auto':''):'';
   if(X.G&&X.G.length)h+=row(X.G.map(k=>b(k===X.g,'pg:'+k,esc(ITEMS[k].name)+sm(String(Math.floor(R.stock[k]||0))))).join(''));
+  if(X.XG&&X.XG.length)h+=row(`<span class="note" style="margin:0 6px 0 0">Extract</span>`+['',...X.XG].map(k=>b(k===X.xg,'px:'+k,k?gIcon(k,14)+esc(ITEMS[k].name):'All')).join(''));
   if(X.K.n&&X.o&&X.cap>=X.K.n[0]){const[lo,st]=X.K.n,d=st===1?[-1,1]:lo>1?[-lo,lo]:[-10,-1,1,10],B=x=>b(false,'pn:'+clamp(X.n+x,lo,X.cap),(x>0?'+':'')+x,x>0?X.n>=X.cap:X.n<=lo);h+=row(`<span class="note" style="margin:0 6px 0 0">${X.K.unit||'Amount'}</span>${d.filter(x=>x<0).map(B).join('')}<b class="mono" style="min-width:32px;text-align:center">${X.n}</b>${d.filter(x=>x>0).map(B).join('')}<span class="note" style="margin:0 0 0 6px">of ${X.cap}</span>`)}
   return h+(X.why?`<div class="note" style="margin:0 0 6px;color:var(--amber)">${esc(X.why)}</div>`:'')}
-const paArg=(sid,X)=>`${sid}:${pjForm.kind}:${X.o?X.o.t:''}:${X.n}:${pjForm.bid}${X.g?':'+X.g:''}`;
+const paArg=(sid,X)=>`${sid}:${pjForm.kind}:${X.o?X.o.t:''}:${X.n}:${pjForm.bid}${X.g?':'+X.g:''}${X.xg?':'+X.xg:''}`;
 function paDraft(R,X){return{sid:paKeyOf(R),kind:pjForm.kind,item:X.o?X.o.t:'',lab:X.o?X.o.lab:null,n:X.n,g:X.g}}
 // a base's panel, drawn by the shared code with this job's pay, title and picker in place of its own
 function paDraw(R,P,attr,draw){const F=pjForm,keep=[F.item,F.n],X=ccWith(()=>paPick(S.stations[R.sid]||R,P)),m0=pjMean,t0=pjTitle;pjMean=function(k){return paIs(k)?X.mean:m0.apply(this,arguments)};pjTitle=function(j){return j&&paIs(j.kind)&&!j.id?t0.call(this,paDraft(R,X)):t0.apply(this,arguments)};
@@ -63658,7 +63664,69 @@ DOCK_ACT.on(['make'],o=>function(act,arg){const k=String(arg).split(':')[0];
   return o.apply(this,arguments)},'2147_sealfab');
 {const e=document.createElement('style');e.textContent='.fblk .req{white-space:normal}';document.head.appendChild(e)}
 
-//@src persist/2150_foodrun.js
+//@src persist/2150_takers.js
+// ==== a posted job finds its taker when the freeports have run out of ship parts (Matt, 30 Dec 2026: "now its having trouble getting a
+// taker"; persistent test copy only). PLANETFALL_DESIGN.md, "A posted job finds a taker when the freeports are bare".
+// A job no free independent can take brings a new one out of a freeport's yard (604_shipsparts.js), which builds the hull from its own
+// stock. In an old galaxy the freeports hold no Conduit or Coils, so no yard could build a Scout (or a Courier): the wait started again
+// at 2:00 for ever.
+//  - When no freeport near enough can build the ship, the newcomer buys it at the nearest power's capital that sells to independents
+//    (indYardOK, as an independent's upgrade does): the hull comes out of that power's stores and it is paid the price. It signs on
+//    there, and its home port is the nearest freeport.
+//  - A job that is still waiting takes the first pilot of its trade to dock, not only one docked at the 2-minute look.
+//  - Its line reads "looking for a free pilot", not a countdown that starts again.
+const TKR={reach:8};
+function tkrYards(sid){return Object.values(S.stations).filter(R=>R&&R.kind==='core'&&FAC_IDS.includes(R.owner)&&indYardOK(R)&&indHops(sid,R.sid)<=TKR.reach).sort((a,b)=>indHops(sid,a.sid)-indHops(sid,b.sid))}
+function tkrNew(sid,role){for(const p of spPortsNear(sid)){if(indHops(p,sid)>TKR.reach)break;const I=indNew(p,role);if(I)return I}
+  const port=spPortsNear(sid)[0];if(!port)return null;
+  for(const R of tkrYards(sid)){const I=indNew(R.sid,role);if(!I)continue;
+    transfer('neutral',R.owner,spAiPrice(I.cls));const free=indFree;indFree=x=>x===R||free(x);try{indShop(I,R)}catch(e){console.error(e)}finally{indFree=free}
+    I.port=port;return I}
+  return null}
+function tkrTick(){if(!indOn())return;for(const j of pjList()){if(j.state!=='open'||(typeof paIs==='function'&&paIs(j.kind)&&PAK[j.kind].crew))continue;const R=S.stations[j.sid];if(!R||R.owner!=='player')continue;
+  if(S.T<j.claimAt){if(j.late&&indTake(j))j.claimAt=S.T;continue}
+  if(indTake(j)||tkrNew(R.sid,indRoleOfJob(j.kind)))continue;j.late=1}}
+{const o=pjTick;pjTick=function(){try{if(!NET.cl&&S&&!S.unb)ccWith(()=>coRun(tkrTick))}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// ---- the screens
+function tkrSay(draw){const L=S&&!S.unb?pjList().filter(j=>j.late&&j.state==='open'):[],at=L.map(j=>j.claimAt);for(const j of L)j.claimAt=NaN;
+  let h;try{h=draw()}finally{L.forEach((j,i)=>j.claimAt=at[i])}
+  if(!L.length||typeof h!=='string')return h;const t=fmtT(NaN);return h.split(`a taker in about ${t}`).join('looking for a free pilot').split(`waiting for a taker (${t})`).join('looking for a free pilot')}
+{const o=jbHtml;jbHtml=function(){const a=arguments,t=this;return tkrSay(()=>o.apply(t,a))}}
+{const o=djHtml;djHtml=function(){const a=arguments,t=this;return tkrSay(()=>o.apply(t,a))}}
+
+//@src persist/2153_rigpick.js
+// ==== what was found on a world, band by band, and a rig extracts the gas you choose (Matt, 30 Dec 2026: "No prospecting show should all
+// the discoveries per band, and then the rigs choose which one to" extract; persistent test copy only). PLANETFALL_DESIGN.md, "Every
+// find by band, and a rig extracts the gas you choose".
+//  - Post a job → Prospect and a prospecting job's own page list every well found on that world under its band, with its gases and any rig
+//    on it. A solid world lists its deposits.
+//  - A rig of yours on a gas well has Extract: All (as every rig did), or one gas of its well. It shows in that list and on the rig's own
+//    dock, and Post a job → Build a rig asks for it too. The rate is the same: only what comes up changes.
+//  - R.xg is the gas chosen. When the well has none of it left, the rig goes back to All and tells its owner. The powers' rigs never choose.
+const rgpGases=s=>s&&s.m?GASES.filter(g=>s.m[g]>0):[];
+const rgpFound=sid=>prSites(sid).filter(rgdFound);
+const rgpMine=(R,P)=>!!R&&R.owner==='player'&&(R.pid||'me')===pkeyOf(P);
+function rgpSet(R,g){const L=rgpGases(prSiteOf(R));if(g&&!L.includes(g))return`This well has no ${ITEMS[g]?ITEMS[g].name:'such gas'}.`;R.xg=g||null;return''}
+// the shared code pumps every gas of the well in proportion; what came up of the others goes straight back for as much of the chosen one
+{const o=prRigWork;prRigWork=function(R){const s=R&&R.xg?prSiteOf(R):null;if(!s||!s.m)return o.apply(this,arguments);const g0={...(R.silo||{})},r=o.apply(this,arguments),g=R.xg,si=R.silo;
+  for(const k of GASES){if(k===g)continue;const n=Math.min((si[k]||0)-(g0[k]||0),Math.floor(s.m[g]||0));if(n>0){inv.take(si,k,n);s.m[k]=(s.m[k]||0)+n;s.m[g]-=n;inv.add(si,g,n)}}
+  if((s.m[g]||0)<1){R.xg=null;if(prAmt(s)>=1)keyFeed(R.pid||'me',`Your rig on ${PLANETS[R.sid].name} has extracted all the ${ITEMS[g].name} in its well: it is back on every gas there.`,'info')}
+  return r}}
+// ---- the order: 'rigx' '<rig>:<gas>' from anywhere, for the rig's owner and the company's Officers
+{DOCK_ACT.on(['rigx'],o=>function(act,arg){if(act!=='rigx')return o.apply(this,arguments);const[id,g]=String(arg).split(':'),R=(S.rigs||[]).find(x=>String(x.id)===id);
+  if(!rgpMine(R,S.player)){dockErr='That rig isn\'t yours.';return}const e=rgpSet(R,g);dockErr=e||`✓ The rig extracts ${g?ITEMS[g].name:'every gas in its well'}.`},'2153_rigpick');}
+CO_REMOTE.add('rigx');CMO_ACTS.add('rigx');CMO_WORD.rigx='told a rig what to extract';
+{const o=coClick;coClick=function(act,arg){if(act!=='rigx')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});coErr='Working…'}else{dockErr='';dockAction(act,arg);coErr=dockErr}renderCompany()}}
+// ---- the screens
+function rgpPick(R){const L=rgpGases(prSiteOf(R)),x=R.xg||'';if(L.length<2&&!x)return'';return`<div class="coopts" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:4px 0 0"><span class="note" style="margin:0 6px 0 0">Extract</span>${['',...L].map(g=>`<button class="btn sm${g===x?' pri on':''}" type="button" data-act="rigx" data-co="rigx" data-arg="${R.id}:${g}">${g?gIcon(g,14)+esc(ITEMS[g].name):'All'}</button>`).join('')}</div>`}
+function rgpRow(s){const R=s.rig&&s.rig!=='creep'?prRig(s.rig):null,mine=rgpMine(R,S.player),what=s.m?rgpGases(s).map(g=>`<span style="white-space:nowrap">${gIcon(g,14)}${esc(ITEMS[g].name)} <span class="mono" style="opacity:.7">${fmt(Math.round(s.m[g]))} t</span></span>`).join(' · '):`${gIcon(s.k,14)}${esc(ITEMS[s.k].name)} <span class="mono" style="opacity:.7">${fmt(Math.round(s.amt))} t</span>`;
+  return`<div class="rgpw" style="padding:5px 0;border-top:1px solid rgba(140,150,175,.18)"><div style="display:flex;gap:10px;align-items:baseline"><span style="flex:1">${what||'worked out'}</span>${R?`<span class="note" style="margin:0;white-space:nowrap">${mine?'Your rig':esc(prRigName(R)==='Your rig'?'Another pilot\'s rig':prRigName(R))}</span>`:''}</div>${mine&&s.m?rgpPick(R):''}</div>`}
+function rgpFoundHtml(sid){const L=rgpFound(sid);if(!L.length)return'';const G=pfGas(sid)?[0,1,2].map(b=>[`${PR.bandN[b]} band`,L.filter(s=>s.b===b)]):[['Deposits',L]];
+  return`<div class="rgpf" style="margin:10px 0 4px"><div class="lab">Found on ${esc(PLANETS[sid].name)}</div>${G.filter(g=>g[1].length).map(([n,W2])=>`<div class="note" style="margin:6px 0 2px">${n}</div>${W2.map(rgpRow).join('')}`).join('')}</div>`}
+{const o=jbDetail;jbDetail=function(){const h=o.apply(this,arguments);try{const k=String(coPk.crews||'');if(typeof h==='string'&&k.startsWith('p:')){const j=pjList().find(q=>'p:'+q.id===k);if(j&&j.kind==='prospect'&&PLANETS[j.item])return h+rgpFoundHtml(j.item)}}catch(e){console.error(e)}return h}}
+{const o=prRigHtml;prRigHtml=function(c,P){const h=o.apply(this,arguments);const R=c&&c.rig,x=rgpMine(R,P)?rgpPick(R):'';return x?h.replace('<div class="act">',()=>x+'<div class="act" style="margin-top:8px">'):h}}
+
+//@src persist/2156_foodrun.js
 // ==== Spare Food and Med Supplies travel, and the shelves hold more (Matt, 30 Dec 2026: "My galaxy is short med supplies, food, and
 // nitrel"; persistent test copy only)
 // Halcyon held 7,616 t of Food while Varkesh, Ostrova and every freeport had none: AI merchants only ever carried ores and metal goods
@@ -63687,7 +63755,7 @@ function fdrRun(f){const home=S.stations[FAC_HOME(f)],st=S.econ.stock[f];if(!hom
 {const o=factionIndustry;factionIndustry=function(f){const r=o.apply(this,arguments);try{if(fdrOn()&&FAC_IDS.includes(f))craftAbstract(S.econ.stock[f],'med',1,FDR.med)}catch(e){console.error(e)}return r}}
 {const o=neutralIndustry;neutralIndustry=function(){const r=o.apply(this,arguments);try{if(fdrOn())for(const st of fpStores())craftAbstract(st,'med',1,FDR.fpMed)}catch(e){console.error(e)}return r}}
 
-//@src persist/2153_gatewing.js
+//@src persist/2159_gatewing.js
 // ==== A planetary gate holds six fighters of its own (Matt, 30 Dec 2026: "A planetary gate should be able to hold 6 fighters as well
 // which should be responsible for gate skippers, scanning/smuggling, and protection"; persistent test copy only)
 // Before: a power's gate made three fighters from nothing for a pilot it refused, and on the galaxy server never even that: the gate's
@@ -63727,7 +63795,7 @@ function gwgTick(){if(!gwgOn())return;for(const sid in PLANETS){if(!DEF[sid]||!S
     const G=gwgOf(sid);G.out=gwgOut(sid).length;if(G.k&&G.k!==H.k){G.n=0;G.nx=null}G.k=H.k;
     if(w&&w.war&&w.war.ph==='siege'&&!WORLDS[sid]&&G.n&&Math.random()<GWG.siegeLoss*10)G.n--;
     gwgFill(G)}}
-{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{gwgTick()}catch(e){gwgErr(e)}return r},'2153_gatewing');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{gwgTick()}catch(e){gwgErr(e)}return r},'2159_gatewing');}
 // ---- out of sight
 {const o=ccGuardK;ccGuardK=function(c){const k=o.apply(this,arguments);try{if(c&&gwgOn())return k*(1-GWG.siege*Math.min(GWG.cap,gwgHas(c.sid)))}catch(e){gwgErr(e)}return k}}
 {const o=loyGuards;loyGuards=function(c){return o.apply(this,arguments)||!!(c&&gwgOn()&&gwgHas(c.sid)>=GWG.raidMin&&gwgSame(c,gwgHolder(c.sid)||{}))}}
@@ -63823,7 +63891,7 @@ function gwgThink(e,dt){const ai=e.ai,g=pfGeo(W.sid),n=g.n;ai.t-=dt;e.life+=dt;e
   // the picket: two wide circles in front of the ring
   const a=W.t*.07+e.gwSlot*Math.PI,R=e.gwSlot<2?620:900,x=g.ring.x-n.x*900+ux*Math.cos(a)*R,y=g.ring.y-n.y*900+Math.sin(a)*R*.45,z=g.ring.z-n.z*900+uz*Math.cos(a)*R;steer(e,x,y,z,dt,true,.55);const v=hyp(e.vx,e.vy,e.vz);if(v>5)faceDir(e,e.vx,e.vy,e.vz,dt);if(pfIn(e))ndfPull(e,dt)}
 {const o=npcThink;npcThink=function(e,dt){try{if(e&&e.gwg&&!NET.cl&&W&&e.gwg===W.sid){gwgThink(e,dt);return}}catch(x){gwgErr(x)}return o.apply(this,arguments)}}
-{WORLD_H.on(null,o=>function(dt){try{if(W&&PLANETS[W.sid]&&gwgOn()){W.gwT=(W.gwT||0)-dt;if(W.gwT<=0){W.gwT=.25;gwgLive()}}}catch(e){gwgErr(e)}return o.apply(this,arguments)},'2153_gatewing');}
+{WORLD_H.on(null,o=>function(dt){try{if(W&&PLANETS[W.sid]&&gwgOn()){W.gwT=(W.gwT||0)-dt;if(W.gwT<=0){W.gwT=.25;gwgLive()}}}catch(e){gwgErr(e)}return o.apply(this,arguments)},'2159_gatewing');}
 // ---- the old scan and its three fighters give way: on a pilot's screen only the ring's speed warning is left of it
 function gwgSpeed(){const p=W&&W.player,g=pfGeo(W.sid),n=g.n;if(!p||S.player.docked||W.dead)return;const al=(p.x-g.ring.x)*n.x+(p.y-g.ring.y)*n.y+(p.z-g.ring.z)*n.z;if(!(al<0&&al>-PF_SCN.ahead&&d3(p,g.ring)<PF_SCN.r)){W.gwOk=null;return}
   const ok=pfBandOk(hyp(p.vx,p.vy,p.vz),p);if(W.gwOk!==ok){W.gwOk=ok;if(!ok)flash(`${PLANETS[W.sid].name} gate control: slow down. Cut the afterburner: the ring only passes ships below top speed.`,true)}}

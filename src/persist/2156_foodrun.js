@@ -1,4 +1,4 @@
-//@src persist/2150_foodrun.js
+//@src persist/2156_foodrun.js
 // ==== Spare Food and Med Supplies travel, and the shelves hold more (Matt, 30 Dec 2026: "My galaxy is short med supplies, food, and
 // nitrel"; persistent test copy only)
 // Halcyon held 7,616 t of Food while Varkesh, Ostrova and every freeport had none: AI merchants only ever carried ores and metal goods

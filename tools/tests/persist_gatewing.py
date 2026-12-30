@@ -1,4 +1,4 @@
-# A planetary gate holds six fighters: skippers, scans, protection (Matt, 30 Dec 2026; src/persist/2153_gatewing.js). Through the real
+# A planetary gate holds six fighters: skippers, scans, protection (Matt, 30 Dec 2026; src/persist/2159_gatewing.js). Through the real
 # galaxy server with a guest: the gate has six fighters, free, and replaces lost ones slowly; it flies two pickets, stops a guest carrying contraband, sends the
 # wing after them through the ring when they skip it, fights the Unbound at the ring and takes its fighters back in; then the same
 # gate as the guest's own.

@@ -343,5 +343,7 @@
 2141_crewtab.js
 2144_sealorders.js
 2147_sealfab.js
-2150_foodrun.js
-2153_gatewing.js
+2150_takers.js
+2153_rigpick.js
+2156_foodrun.js
+2159_gatewing.js
