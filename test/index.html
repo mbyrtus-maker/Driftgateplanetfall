@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'46fe786255',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'7884877480',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -45165,7 +45165,7 @@ Object.assign(A2_HOW,{
   v_bty:P=>[`Take a Bounty or Defend contract from a station's Jobs board and finish it. Counts on the pay-out.`,''],
   v_sta:P=>[`Grow one of your Depots into a Station. Counts as soon as you own a Station.`,''],
   v_choose:P=>[`Declare your own faction or join one (Allegiance), swear to a power or the Unbound, or press Stay a Compact contractor here. Counts on your choice.`,''],
-  v_decl:P=>[`Only if you declared your own faction: give its ships a brand trait, then answer a leader's proposal or demand when one comes. Counts when both are done.`,''],
+  v_decl:P=>[`Only if you declared your own faction: choose its ships' strength and weakness (Company → Identity → Allegiance), then answer a leader's proposal or demand when one comes. Counts when both are done.`,''],
   v_asg:P=>[`Take an assignment from a power's duty officer or liaison (on foot at its station), finish it, and go back to them to be paid face to face. Counts on that pay-out.`,''],
   v_sab:P=>[`Through a station's service door, reach the target, sabotage it and get back out. Counts when you are out.`,''],
   v_heist:P=>[`Through a station's service door, take a vault, a design or a prototype, and get it out. Counts when you are out with it.`,''],
@@ -62915,6 +62915,31 @@ JOBS_H.on(null,o=>function(){const out=o.apply(this,arguments);if(!JB_CAT||!Arra
   for(const j of out){const m=j.pin||j._ty0?null:jcMove(j);if(m){j._ty0=j.ty;j.ty=m}j._sub=j.pin?null:jobSubOf(j)}
   JC_ALL=out.slice();if(jobSub==='all'||jobFilter==='all')return out;return out.filter(j=>j.ty!==jobFilter||(j._sub||'other')===jobSub)},'2120_scavenge');
 {const o=jbBoard;jbBoard=function(){const h=o.apply(this,arguments);return jobFilter==='scav'&&!JB_BM?h.replace(/No jobs of this kind right now\.(?: Try All\.)?/,'No wrecks you know of right now. Wrecks show here where you have intel; find more on planets with a Scout.'):h}}
+
+//@src persist/2123_declpick.js
+// ============================================================ declaring a faction from the Company screen (Matt, 30 Dec 2026)
+// "I can't declare as a faction because I'm supposed to choose a strength and weakness but no where to do so". The picker
+// (544_freehold.js) was only ever added to the dock's Allegiance tab. The Company screen has its own Allegiance page (alHtml) and
+// two more Declare buttons on its Overview (Needs you, Next goal); none had a picker, so the server always refused them with
+// "Choose your faction's brand trait first". Persistent galaxy only; screens only, the declare order and its rules are unchanged.
+//  - Company -> Identity -> Allegiance has the picker, and Declare lights up once a strength and a weakness are picked.
+//  - The Overview's Declare buttons open that page.
+//  - A stat picked as the strength can't also be picked as the weakness, and the page says what is still to pick.
+//  - A faction declared before it had a trait can set it there too.
+function dpkOk(){return!!(fhPick.up&&fhPick.down&&fhPick.up!==fhPick.down)}
+function dpkArg(){return dpkOk()?fhPick.up+':'+fhPick.down:''}
+function dpkNeed(){return!fhPick.up&&!fhPick.down?'Pick a strength and a weakness.':!fhPick.up?'Pick a strength.':!fhPick.down?'Pick a weakness.':''}
+fhPicker=function(btnAct,lbl){
+  const row=(s,n,cur,oth)=>`<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0"><span style="width:90px;color:var(--dim)">${n}</span>${Object.keys(FH.TR).map(k=>`<button class="btn sm${cur===k?' pri':''}" type="button" data-co="fhpick" data-arg="${s}:${k}" aria-pressed="${cur===k}"${k===oth?' disabled':''}>${FH.TR[k]}</button>`).join('')}</div>`;
+  return`<div class="dpk" style="width:100%;margin:6px 0 8px"><div style="margin:0 0 4px">Choose one strength (+${Math.round(FH.k*100)}%) and one weakness (−${Math.round((FH.kd||FH.k)*100)}%) for your faction's ships. This is permanent.</div>${row('up','Strength',fhPick.up,fhPick.down)}${row('down','Weakness',fhPick.down,fhPick.up)}</div>`
+    +(btnAct?`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn${dpkOk()?' pri':''}" type="button" data-co="${btnAct}" data-arg="${dpkArg()}"${dpkOk()?'':' disabled'}>${lbl}</button><span style="color:var(--dim)">${dpkNeed()}</span></div>`:'')};
+{const o=alHtml;alHtml=function(P){let h=o.apply(this,arguments);try{if(!P||typeof h!=='string'||S.unb||S.training)return h;
+    const box=(t,b)=>`<div class="uxgoal" style="display:block;margin:0 0 12px"><div class="h3" style="margin:0 0 6px">${t}</div>${b}</div>`;
+    if(!P.decl&&declOK(P))h=h.replace(/<div class="coalert">(?:(?!<\/div>)[^])*?data-co="declare"[^]*?<\/div>/,()=>box('Declare a faction',`<div style="margin:0 0 8px">You own a Station: you can declare ${esc(coName(P))} a faction and contend for the galaxy.</div>`+fhPicker('declare','Declare a faction')));
+    else if(P.decl&&!fhTrait(P)){const b=box("Your faction's ships",fhPicker('fhtrait','Set strength and weakness')),i=h.indexOf('<div class="coviews');h=i>=0?h.slice(0,i)+b+h.slice(i):b+h}
+  }catch(e){console.error(e)}return h}}
+// a Declare button with nothing picked opens the picker instead of sending an order the server must refuse
+{const o=coClick;coClick=function(act,arg){if(act==='declare'&&!String(arg||'').includes(':')&&S&&S.player&&declOK(S.player)){coClick('uxgo','identity:allegiance');return}return o.apply(this,arguments)}}
 
 //@src 17_main.js
 // ============================================================ main loop
