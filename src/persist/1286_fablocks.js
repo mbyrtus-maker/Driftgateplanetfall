@@ -8,6 +8,7 @@
 //    The Make action itself still worked; only the row was gone. hgmOwnBase now also accepts the store standing in as the vault.
 //  - Compact Seals and Calibration Matrices are made only by the Freeport Compact's works (05_freeports_campaigns.js FP_MAKE)
 //    and sold only at Freeports (01_core.js FP_ONLY). They were never in the Fabricator's list, so they simply weren't there.
+//    (Superseded for Seals, 30 Dec 2026: pilots make them at a Freeport's Fabricator, 2147_sealfab.js.)
 //  - Seeker Missiles are made only at your own Depot or Station (1097_hgmissile.js), from 1 Conduit and 1 Iridium; Matt's Station
 //    store had Iridium but no Conduit, which the row never pointed out.
 // Now, under Components:
@@ -29,7 +30,7 @@ function fblShort(k,srcs){const r=ITEMS[k]&&ITEMS[k].recipe;if(!r)return'';const
   for(const i in r){const lack=r[i]-countIn(i,srcs);if(lack<=0)continue;const I=ITEMS[i];if(!I)continue;
     if(CRAFTABLE.includes(i)&&!MUNITIONS.has(i)&&I.recipe){const sub=Object.keys(I.recipe).map(j=>`${I.recipe[j]} ${esc(ITEMS[j].name)} (you have ${countIn(j,srcs)})`).join(' + ');
       out.push(`Short ${lack} ${esc(I.name)}: make it first under Components, each from ${sub}.`)}
-    else if(FP_ONLY.has(i))out.push(`Short ${lack} ${esc(I.name)}: buy it at a Freeport.`)}
+    else if(FP_ONLY.has(i))out.push(`Short ${lack} ${esc(I.name)}: ${i==='seal'?'make or buy':'buy'} it at a Freeport.`)}
   return out.length?`<div class="mass fblh" style="margin:4px 0 0;white-space:normal">${out.join(' ')}</div>`:''}
 function fblPatch(){if(dockTab!=='fab'||S.unb||S.training)return;const B=$('dBody'),c=dockCtx(),P=S.player;if(!B||!c||!P)return;
   const srcs=[P.cargo,c.storage].filter(Boolean),tb=B.querySelector('table.t tbody');if(!tb)return;
@@ -39,6 +40,6 @@ function fblPatch(){if(dockTab!=='fab'||S.unb||S.training)return;const B=$('dBod
   // 1 and 2: the locked components
   if(fabKind!=='comp'||tb.querySelector('tr.fblk'))return;
   const shown=new Set([...tb.querySelectorAll('button[data-act="make"]')].map(b=>String(b.dataset.arg||'').split(':')[0]));
-  const add=[...FP_ONLY].filter(k=>ITEMS[k]);if(!shown.has('missile'))add.push('missile');
+  const add=[...FP_ONLY].filter(k=>ITEMS[k]&&!shown.has(k));if(!shown.has('missile'))add.push('missile');
   tb.insertAdjacentHTML('beforeend',add.sort(byName).map(k=>fblRow(k,c,srcs,fblWhy(k,c))).join(''))}
 RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{fblPatch()}catch(e){console.error(e)}return r},'1286_fablocks');
