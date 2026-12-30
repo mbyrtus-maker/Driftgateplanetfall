@@ -11846,3 +11846,10 @@ Matt: "Maker's shelf needs filters". Trade → Makers' shelf at your own base wa
 - **Each button counts** what it would show with the other picks, and is off at 0. A row shows only when the shelf has two or more choices for it, so a small shelf stays plain.
 - **When the last match sells** the picks stay and the list says nothing matches.
 - **Display only**, on the pilot's own screen: nothing reaches the server, and the picks reset when the page is reloaded. No storyline step: Act IV already has buying off your shelf.
+
+### The blank Jobs screen, and Crews in a tab of its own (Matt, 30 Dec 2026; persistent test copy only)
+Matt: "Right now the jobs screen is blank", then "Probably leave crew on a separate tab now". `src/persist/2138_crewtab.js`; test `tools/tests/persist_crewtab.py` (a guest on the galaxy server; with `PK_SAVE` and `CT_AS`, a real save's own jobs).
+- **Cause:** his posted jobs still listed some for Cindermoss Hold, a colony he no longer holds. `pjTitle` (`190_posted.js`) could name a base only by its station, or a colony you still own, so it threw; the Company screen's Jobs view failed whole and the old plain list of crews under it showed instead. Reproduced on a copy of his save; not caused by that night's PRs.
+- **Now** a posted job names its base whoever holds it ("a lost colony" when it is gone altogether).
+- **Company → Jobs** has three tabs: **Jobs** (the jobs you posted, with + Post a job; opens first), **Crews** (your pilots, with + Hire a pilot) and **Black market**. The All / Your pilots / Posted out buttons are gone.
+- The dock's job board was not affected. Display only; no storyline step.
