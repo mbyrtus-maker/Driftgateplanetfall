@@ -11,8 +11,10 @@
 //     board while the goods fly and goes back up if they are lost. The queue says what is on its way.
 //  3. A capital waiting for room under the faction's limit (3 Escorts, 2 Destroyers, 1 Carrier) buys no Seals until there is room:
 //     the overseer queues an Escort at every base, and they would take every Seal and sit on it. The queue says so.
+//  4. Each freeport keeps its last 3 Seals for pilots (SLO.keep; enough for any one capital): the powers' merchants, who bought nearly
+//     every Seal as it was made, buy only what is above that. Pilots and their queued projects can take them all.
 // Goods and credits only move, so the ledger stays exact.
-const SLO={key:'pqs:'};
+const SLO={key:'pqs:',keep:3};
 function sloWay(x,k){let n=0;for(const t of S.traders||[])if(t.kind==='haul'&&t.pqs===x.id&&t.item===k)n+=t.n||0;return n}
 function sloFrom(k,to){let B=null,bh=1e9;for(const F of FREEPORTS){const R=S.stations[F.sid];if(!isFreeF(R)||Math.floor(dStore(R)[k]||0)<1||(F.sid!==to&&!phPath(F.sid,to)))continue;
   const h=(HOP[F.sid]||{})[to]||0;if(h<bh){bh=h;B=R}}return B}
@@ -42,3 +44,7 @@ function sloNote(h,P){for(const x of(P&&P.pq)||[]){if(!x.way&&!x.full)continue;
   h=h.replace(`data-arg="${x.id}">Cancel</button>`,m=>`${m}<div class="note">${esc(s)}</div>`)}return h}
 {const o=worksHtml;worksHtml=function(c,P){const h=o.apply(this,arguments);try{return sloNote(h,P)}catch(e){console.error(e);return h}}}
 {const o=coDetail;coDetail=function(P){const h=o.apply(this,arguments);try{return sloNote(h,P)}catch(e){console.error(e);return h}}}
+// the powers' Seal runs and ordinary merchants see the shelf without the pilots' share
+{const o=tradersTick;tradersTick=function(){if(NET.cl||!S)return o.apply(this,arguments);const H=[];
+  for(const st of fpStores()){const n=Math.min(SLO.keep,st.seal||0);if(n>0){st.seal-=n;H.push([st,n])}}
+  try{return o.apply(this,arguments)}finally{for(const[st,n]of H)st.seal=(st.seal||0)+n}}}

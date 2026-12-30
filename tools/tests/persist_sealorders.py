@@ -38,6 +38,9 @@ async def body(K):
   # the new one flies to the base out of sight, jump by jump
   await K.Hh("(()=>{for(let i=0;i<80&&S.traders.some(t=>t.pqs===_x);i++){for(const t of S.traders)if(t.pqs===_x)t.next=Math.min(t.next,S.T);tradersTick()}return 1})()")
   await tick(1);e=await HJ(ST);K.check('the Seal reaches the base and goes into the project',e['fund']==1 and not [t for t in e['tr'] if t[1]],e)
+  # the powers' buyers leave each freeport its last 3 (a stand-in buyer takes all it can see, as sealRun may)
+  g=await HJ("(()=>{const L=fpStores(),o=sealRun,seen=[];L.forEach((st,i)=>st.seal=i?2:4);const T=S.traders;S.traders=[];const r=Math.random;Math.random=()=>0;try{sealRun=()=>seen.push(L.map(st=>st.seal||0));tradersTick()}finally{Math.random=r;sealRun=o;S.traders=T}const a=L.map(st=>st.seal);L.forEach(st=>st.seal=0);S.ledger0=ledger();return JSON.stringify({seen:seen[0],a})})()")
+  K.check('the powers see only what is above 3 Seals, and the shelf is whole after',g['seen']==[1,0,0] and g['a']==[4,2,2],g)
   # a Depot Frame from ore: its 6 Conduit and the 6 in its 3 Flux Coils take 36 Cuprite, all of it from the store
   f=await HJ("(()=>{const st={fe:60,cu:36,ir:12},v=invVec(st),n=ovfMake(st,'frame',1),w=invVec(st);const s2={plate:10,cu:19,ir:12},m=ovfMake(s2,'frame',1);return JSON.stringify({n,cu:[v.cu,w.cu],fe:[v.fe,w.fe],ir:[v.ir,w.ir],m,cu2:invVec(s2).cu})})()")
   K.check('a Depot Frame made from ore uses real ore for every part',f['n']==1 and f['cu'][0]==f['cu'][1] and f['fe'][0]==f['fe'][1] and f['ir'][0]==f['ir'][1] and f['m']==0 and f['cu2']==19,f)
