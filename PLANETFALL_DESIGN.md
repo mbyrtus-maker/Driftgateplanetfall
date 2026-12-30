@@ -11821,8 +11821,23 @@ Matt, with a picture of his Station's DEFENCE PLATFORM sign crossed by dark slan
 - **Now a doorway's sign counts as part of the doorway.** Ducts, trays and galleries already left out a wall whose doorway reached up to them; they now see the doorway up to the top of its sign (so the Exchange has no gallery on the wall of its tall door). Any other short piece that would cross a sign is left out, and a lamppost or flag slides past the sign's end.
 - **The check** runs sight lines from 3, 6 and 10 m to every door sign against the room's real triangles: nothing within 1 m of a sign crosses it at any station, your own bases or a colony from Outpost to Metropolis. Furniture further out (a stall's canopy, a workbench) can still stand between you and a sign from the side.
 
+### Declaring a faction from the Company screen (Matt, 30 Dec 2026; persistent test copy only)
+Matt: "I can't declare as a faction because I'm supposed to choose a strength and weakness but no where to do so". `src/persist/2123_declpick.js`; test `tools/tests/persist_declpick.py` and `… dock` (a guest on the galaxy server).
+- **Cause:** the picker (`544_freehold.js`) was only ever on the dock's Allegiance tab. The Company screen's own Allegiance page and the Declare buttons on its Overview (Needs you, Next goal) had none, so the server refused every declare sent from there.
+- **Now** Company → Identity → Allegiance has the picker, and the Overview's Declare buttons open it. Declare lights up once both are picked; one stat can't be both. The dock's Allegiance tab has the same picker.
+- A faction declared before it had a trait can set it there too. What each choice does (+12%, −3%, for good) is unchanged.
+- No new storyline step: the story already has one for the trait, and it now says where to pick it.
+
+### Filters on the makers' shelf (Matt, 30 Dec 2026; persistent test copy only)
+Matt: "Maker's shelf needs filters". Trade → Makers' shelf at your own base was one long list; a Station's shelf takes every maker's every line. `src/persist/2126_shelffilt.js`; test `tools/tests/persist_shelffilt.py` (a guest on the galaxy server, 354 lines on the shelf).
+- **Part** (the Market's categories: Drive, Reactors, Shields, Weapons, Armor, Cargo, Mining, Utility), **Type** under Weapons (the Market's types), **Maker**, **Grade**, and **Fits my ship**: your hull takes it and your Contractor Rating allows its grade.
+- **They combine.** As on the Market and the Jobs board there is no All button: nothing picked shows everything, a second click turns a pick off. Clear filters drops them all and the count beside it says how many parts are shown.
+- **Each button counts** what it would show with the other picks, and is off at 0. A row shows only when the shelf has two or more choices for it, so a small shelf stays plain.
+- **When the last match sells** the picks stay and the list says nothing matches.
+- **Display only**, on the pilot's own screen: nothing reaches the server, and the picks reset when the page is reloaded. No storyline step: Act IV already has buying off your shelf.
+
 ### Post a job: Prospect (Matt, 30 Dec 2026; persistent test copy only)
-Matt: "I can't contract jobs for prospecting in posting a job". `src/persist/2123_prospectjob.js`; test `tools/tests/persist_prospectjob.js` (a guest on the galaxy server).
+Matt: "I can't contract jobs for prospecting in posting a job". `src/persist/2129_prospectjob.js`; test `tools/tests/persist_prospectjob.js` (a guest on the galaxy server).
 - **Cause:** nothing was broken. A company could post only Supply, Haul & sell, Mine and Guard; Prospect was never one of them.
 - **Now** every Post a job panel (Company → Jobs, and a base's or a colony's Holdings) has Prospect: pick a world within 6 jumps with deposits or gas wells not found yet, and how many to find.
 - **The taker** is an independent in a real Scout, built by a freeport's yard from its own materials (none in stock: the job waits). It flies the lanes, goes down through the planet's gate and passes low over each deposit; over a gas well it launches a probe. In an open system you can see it do so, and it can be shot down (no fee). An idle scout retires after an hour and its hull goes back to the yard.
