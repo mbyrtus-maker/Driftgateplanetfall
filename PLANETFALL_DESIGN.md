@@ -11855,11 +11855,40 @@ Matt: "I can't seem to build a colony in a gas giant". `src/persist/2132_colfoun
 - With a kit aboard over a planet, the HUD says which key founds it, or why it can't be founded here yet; F says it too.
 - The storyline's colony step (Act VI) now says gas giants count and gives the hull and height.
 
+### Post a job: Prospect (Matt, 30 Dec 2026; persistent test copy only)
+Matt: "I can't contract jobs for prospecting in posting a job". `src/persist/2133_prospectjob.js`; test `tools/tests/persist_prospectjob.js` (a guest on the galaxy server).
+- **Cause:** nothing was broken. A company could post only Supply, Haul & sell, Mine and Guard; Prospect was never one of them.
+- **Now** every Post a job panel (Company → Jobs, and a base's or a colony's Holdings) has Prospect: pick a world within 6 jumps with deposits or gas wells not found yet, and how many to find.
+- **The taker** is an independent in a real Scout, built by a freeport's yard from its own materials (none in stock: the job waits). It flies the lanes, goes down through the planet's gate and passes low over each deposit; over a gas well it launches a probe. In an open system you can see it do so, and it can be shot down (no fee). An idle scout retires after an hour and its hull goes back to the yard.
+- **What it finds** is marked on that world and ready for a Rig Kit. It is not the pilot's own survey data, so it can't be sold on and doesn't count for the story's survey step.
+- **Fee:** 550 cr for a deposit or 900 for a well, 65% of that for each one more, plus 120 cr a jump, times the bid. It scales with what was found.
+- No storyline step of its own: Act IV already has "Post a job from the Depot". The ledger is untouched.
+
+### Every kind of job can be posted (Matt, 30 Dec 2026)
+Matt: "What other jobs can I not post, should probably go over all of them" / "Nope just add them all as options". Code: `src/persist/2135_postall.js`
+(Prospect is `2133_prospectjob.js`); test: `tools/tests/persist_postall.js`. Persistent galaxy only.
+- **The kinds**, in five tabs on every Post a job panel (dock, Company screen, colony): Trade (Supply, Haul & sell, Freight, Gas run, Smuggle),
+  Industry (Mine, Prospect, Build a rig, Salvage), Combat (Guard, Escort, Picket, Clear a system, Corvette strike, Bounty, Raid a convoy, Strike a Depot),
+  Scouting (Recon, Flip a beacon, Plant a limpet, Claim a system), Colonies (Relief, Move people, Air support). A bounty can name an outlaw: that is a warrant.
+- **Who does it:** a real independent in a real hull. Heavy Haulers, Salvage ships and Corvettes are built by a freeport's yard from its own materials;
+  with none, the job waits and the pilot is told once (Prospect too). Raids and strikes are flown by an Unbound crew from the Unbound's stores. The work happens at each stop, in view and out of view;
+  goods are loaded, carried and unloaded, so the ledger stays exact and there is no new economy exception.
+- **It can fail:** a hunter or carrier can be shot down (unpaid, its cargo is salvage), customs can take smuggled goods (15%, 25% where you are unwelcome).
+  Half done is paid for the half. In 22 trial bounties the lone hunter was shot down 10 times; no Corvette was lost in the 5 strikes that met an enemy.
+- **Standing:** paying for work against a power costs standing with it (a ship hunted -2, air support -3, a convoy raid -4, a Depot strike -6).
+- **Bounties are open to pilots:** any other pilot who shoots one down is paid a share of the fee per ship.
+- **Claim a system** is a Depot Kit from the store built into a Depot of yours in an open system, under the same limits as unpacking one by hand
+  (6 systems until declared, deeds, home space). The old outpost claims have nothing left to claim: the galaxy's only outpost is Scrapheart Haven's.
+- **Escorts and pickets** count in the defence when raiders strike where they are; a picket or a Scout lets you see that system.
+- **Found with it:** a ship of class `constructor` stopped the gunboat step on the server (`GB_CLS` was a plain object); fixed in `1973_gunboats.js`.
+- No war check: nothing here runs unless a pilot posts a job.
+- **Not fixed, and not from this:** goods sometimes vanish from the ledger while a galaxy runs with a pilot's base in Mirrorwater (for example 57 Ferrite, 117 Cuprite, 27 Iridium, once). It happens on `main` without this change and with no job posted (2 of 2 runs of 4,000 s). It shows under "Fleets in muster", as an open system steps on the server. Cause not traced.
+
 ### A deeds office on every Freeport world (Matt, 30 Dec 2026; persistent test copy only)
 Matt: "Need a deeds place on Freeport worlds." He was landed at Cindermoss Hold, a world that had gone over to the Freeport Compact. Every colony you can buy was meant to have a Deed broker on foot ("A Deed broker at every colony you can buy"), but at an Outpost-size colony neither the market nor the street has room for his booth, so he was silently left out; every Freeport world in Matt's galaxy is an Outpost. `src/persist/2138_deedoffice.js`:
 - **An office of his own.** Where no booth fits, the broker gets a room through a door signed "Deed broker" (`dlShop`, as in big places). At an Outpost it is off the spaceport hall, in sight of where you start. The powers' Outposts get it too.
 - **One rule for a Compact world, wherever it is offered** (its own office, the colony's screen, Company → Holdings, the freeports): the rule of "The Freeport Compact's deeds" (`cdColWhy`). Until now the world's own broker always asked for the system's base, and so refused worlds the freeports would sell.
 - **Its system's Compact Depot** is on sale at the office as well, as at that Depot's own broker. All other Compact deeds stay with the freeports' brokers.
 - Credits go from buyer to the Compact as before; the ledger stays exact.
-- The Outfitter is missing from Outposts for the same reason (no room for his booth); not changed here.
+- **The Outfitter** was missing from Outposts for the same reason; he gets a shop of his own there too (Matt: "Fix both").
 - Test: `tools/tests/persist_deedoffice.py` (a guest on the galaxy server: the broker within reach at every size and owner of colony, both sales, the refusals). Also bought Cindermoss Hold from its office on a copy of Matt's save. `persist_deeds.js` can't run since the test page refuses solo games (`1820_nosolo.js`), with or without this change.

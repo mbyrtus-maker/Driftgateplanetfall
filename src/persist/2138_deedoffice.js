@@ -9,8 +9,10 @@
 //   Holdings): under your base, under the Compact's own Depot, or with no base there to a declared faction.
 // - The office on a Compact world also sells the deed to its system's Compact Depot, as that Depot's own broker does.
 // Credits move from buyer to the Compact as before; nothing is made.
-{const o=vdStalls;vdStalls=function(H,P){const r=o.apply(this,arguments);try{const pl=vdPlace(H),v=cdAt(pl)&&vdVendors(pl).find(x=>x.i===DL.vi);
-    if(v&&!(P.st||[]).some(s=>s.vdi===DL.vi)){const pref=['street','square','hall','plaza','exch','cantina'].filter(k=>P.rooms[k]);dlShop(P,v,pref)}}catch(e){lrErr(e)}return r}}
+// - (Matt, 30 Dec 2026: "Fix both") the Outfitter, left out of Outposts the same way, gets a shop of his own too.
+{const o=vdStalls;vdStalls=function(H,P){const r=o.apply(this,arguments);try{const pl=vdPlace(H);if(!pl||String(pl.k).indexOf('col:')!==0)return r;
+    const V=vdVendors(pl),miss=k=>V.find(v=>v.kind===k&&!(P.st||[]).some(s=>s.vdi===v.i)),pref=['street','square','hall','plaza','exch','cantina'].filter(k=>P.rooms[k]);
+    const d=cdAt(pl)&&miss('deed');if(d)dlShop(P,d,pref);const k=miss('kit');if(k)vdShopRoom(P,k,pref)}catch(e){lrErr(e)}return r}}
 // ---- one rule for a Compact world, whoever shows it
 {const o=cqBuyWhy;cqBuyWhy=function(P,c){if(!dlOn()||!c||c.owner!=='neutral')return o.apply(this,arguments);const why=cdColWhy(P,c);if(why)return why;const w=dlPayer(P),pr=cqPrice(c);
   return wallet(w).get()<pr?`It costs ${fmt(pr)} cr: your ${w==='player'?'credits':'company treasury'} holds ${fmt(Math.floor(wallet(w).get()))}.`:''}}
