@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'74d1df60c3',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'08f34e4cf1',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -63130,7 +63130,11 @@ PJB.kinds.prospect='Prospect';PJR.cls.prospect='scout';IND.line.scout=['scout','
 PJF_SAY.prospect='A Scout flies to the world you pick and finds deposits or gas wells there, ready for a Rig Kit.';
 // what is still to find on a world, less what other posted jobs are already after
 function prsLeft(sid){return prSites(sid).filter(s=>!s.rev&&!s.smp)}
-function prsFree(sid){let n=prsLeft(sid).length;for(const j of pjList())if(j.kind==='prospect'&&j.item===sid&&j.state!=='done')n-=Math.max(0,j.n-(j.fnd||0));return Math.max(0,n)}
+function prsFree(sid,g){let n=prsLeft(sid).length,m=g?prsLeft(sid).filter(s=>prsHas(s,g)).length:n;for(const j of pjList())if(j.kind==='prospect'&&j.item===sid&&j.state!=='done'){const d=Math.max(0,j.n-(j.fnd||0));n-=d;if(g&&j.g===g)m-=d}return Math.max(0,Math.min(n,m))}
+// the gas (or ore) to look for (Matt, 30 Dec 2026: "at some point we should be able to select which gas correct?"): a well holds two or
+// three gases, a deposit one ore; j.g is the one asked for, none for whatever is there
+function prsHas(s,g){return!g||(s.m?s.m[g]>0:s.k===g)}
+function prsGoods(sid){const o=new Set();for(const s of prsLeft(sid))for(const g of s.m?Object.keys(s.m):[s.k])if(prsHas(s,g)&&ITEMS[g])o.add(g);return[...o].filter(g=>prsFree(sid,g)>0).sort((a,b)=>RAWS.indexOf(a)-RAWS.indexOf(b))}
 function prsHops(R,sid){return R&&R.sid===sid?0:R&&HOP[R.sid]&&HOP[R.sid][sid]!=null?HOP[R.sid][sid]:99}
 function prsWorlds(R){return Object.keys(PLANETS).map(sid=>({sid,h:prsHops(R,sid),n:prsFree(sid)})).filter(o=>o.n>0&&o.h<=PRS.near&&!broodHeld(o.sid)).sort((a,b)=>a.h-b.h||b.n-a.n).slice(0,PRS.show)}
 function prsWord(sid,n){return(pfGas(sid)?'gas well':'deposit')+(n===1?'':'s')}
@@ -63139,15 +63143,15 @@ function prsBase(sid){return ccWith(()=>S.stations[sid])}
 // ---- the job
 function prsMean(R,sid,n){const one=pfGas(sid)?PRS.well:PRS.dep;return Math.round(one*(1+PRS.more*(Math.max(1,n)-1))+PRS.hop*Math.min(12,prsHops(R,sid)))}
 {const o=pjMean;pjMean=function(kind,R,item,n){return kind==='prospect'?(PLANETS[item]?prsMean(R,item,n):PRS.dep):o.apply(this,arguments)}}
-{const o=pjTitle;pjTitle=function(j){if(!j||j.kind!=='prospect')return o.apply(this,arguments);const R=prsBase(j.sid);return PLANETS[j.item]?`Find ${j.n} ${prsWord(j.item,j.n)} on ${PLANETS[j.item].name} for ${R?R.name:DEF[j.sid]?DEF[j.sid].name:'your base'}`:'Prospect a world'}}
+{const o=pjTitle;pjTitle=function(j){if(!j||j.kind!=='prospect')return o.apply(this,arguments);const R=prsBase(j.sid);return PLANETS[j.item]?`Find ${j.n} ${j.g&&ITEMS[j.g]?ITEMS[j.g].name+(pfGas(j.item)?' well':' deposit')+(j.n===1?'':'s'):prsWord(j.item,j.n)} on ${PLANETS[j.item].name} for ${R?R.name:DEF[j.sid]?DEF[j.sid].name:'your base'}`:'Prospect a world'}}
 {const o=pjHops;pjHops=function(R,item,kind){return kind==='prospect'?prsHops(R,item):o.apply(this,arguments)}}
 {const o=indRoleOfJob;indRoleOfJob=function(kind){return kind==='prospect'?'scout':o.apply(this,arguments)}}
-function prsPost(P,arg){const[sid,,w,nS,bidS]=String(arg).split(':'),R=S.stations[sid],k=pkeyOf(P);if(!R||R.owner!=='player'||(R.pid||'me')!==k)return'Not your depot.';
+function prsPost(P,arg){const[sid,,w,nS,bidS,g0]=String(arg).split(':'),R=S.stations[sid],k=pkeyOf(P);if(!R||R.owner!=='player'||(R.pid||'me')!==k)return'Not your depot.';
   if(!PLANETS[w])return'Pick a world to prospect.';if(prsHops(R,w)>PRS.near)return`${PLANETS[w].name} is too far: ${PRS.near} jumps at most.`;if(broodHeld(w))return`The Brood hold ${PLANETS[w].name}: no scout will go there.`;
   if(pjList().filter(j=>j.pid===k&&j.state!=='done').length>=PJB.max_open)return`You have ${PJB.max_open} jobs posted already.`;
-  const free=prsFree(w);if(!free)return`Nothing is left to find on ${PLANETS[w].name}.`;const n=Math.max(1,Math.min(free,PRS.max,Math.floor(+nS)||1));
+  const g=g0&&ITEMS[g0]?g0:'',free=prsFree(w,g);if(!free)return`${g?'No '+ITEMS[g].name:'Nothing'} is left to find on ${PLANETS[w].name}.`;const n=Math.max(1,Math.min(free,PRS.max,Math.floor(+nS)||1));
   const mean=pjMean('prospect',R,w,n),bid=Math.round(mean*(PJB.bids[bidS]||1));if(P.credits<bid)return`The fee is ${fmt(bid)} cr: you have ${fmt(P.credits)} cr.`;
-  const fee=feeOf(R),wait=PJB.wait*Math.pow(mean/bid,2)*(fee&&fee.dock>0?1+fee.dock/100:1),j={id:S.nextId++,pid:k,sid,kind:'prospect',item:w,n,mean,bid,posted:S.T,claimAt:S.T+wait,state:'open',fnd:0};pjList().push(j);
+  const fee=feeOf(R),wait=PJB.wait*Math.pow(mean/bid,2)*(fee&&fee.dock>0?1+fee.dock/100:1),j={id:S.nextId++,pid:k,sid,kind:'prospect',item:w,n,mean,bid,posted:S.T,claimAt:S.T+wait,state:'open',fnd:0};if(g)j.g=g;pjList().push(j);
   return`✓ Posted: ${pjTitle(j)} for ${fmt(bid)} cr. A taker should sign on in about ${fmtT(wait)}.`}
 {const o=pjPost;pjPost=function(P,arg){return String(arg).split(':')[1]==='prospect'?coRun(()=>prsPost(P,arg)):o.apply(this,arguments)}}
 // ---- who takes it: a scout of its own trade, over the usual number of independents if need be
@@ -63162,7 +63166,7 @@ function prsHire(){if(!indOn()||S.unb)return;for(const j of pjList()){if(j.kind!
   if(r){const I=r.ind!=null?indById(r.ind):null;r.to=r.dst=j.item;r.path=(I?indPath(I,r.sector,j.item):trPath(r.sector,j.item))||[r.sector];r.leg=0;r.got=[];r.skip=[]}}return x}}
 // a run is only ever in the system it is in (the shared code puts a run at work back at the base that posted the job)
 {const o=pjSpawn;pjSpawn=function(r){if(r&&r.kind==='prospect'&&(!W||W.sid!==r.sector))return null;return o.apply(this,arguments)}}
-function prsNext(r,j,e){const busy=new Set(pjRuns().filter(q=>q!==r&&q.kind==='prospect'&&q.sector===r.sector&&q.cur!=null).map(q=>q.cur)),L=prsLeft(j.item).filter(s=>!busy.has(s.i)&&!r.skip.includes(s.i));
+function prsNext(r,j,e){const busy=new Set(pjRuns().filter(q=>q!==r&&q.kind==='prospect'&&q.sector===r.sector&&q.cur!=null).map(q=>q.cur)),L=prsLeft(j.item).filter(s=>prsHas(s,j.g)&&!busy.has(s.i)&&!r.skip.includes(s.i));
   if(!L.length)return null;return e&&pfIn(e)?L.sort((a,b)=>hyp(a.x-e.x,a.z-e.z)-hyp(b.x-e.x,b.z-e.z))[0]:pick(L)}
 function prsFound(r,j,s){s.rev=1;s.kn=s.kn||{};s.kn.player=1;if(s.m)s.smp=1;r.got.push(s.i);j.fnd=r.got.length;r.cur=null}
 function prsEnd(r,j){const w=PLANETS[j.item].name,n=r.got.length;r.cur=null;
@@ -63188,18 +63192,19 @@ function prsTick(){for(const r of pjRuns().slice()){if(r.kind!=='prospect'||r.st
 {const o=pjRunLine;pjRunLine=function(j){const r=j&&j.kind==='prospect'?pjRunOf(j.run):null;return r&&r.state==='work'?`prospecting ${PLANETS[j.item].name}: ${r.got.length} of ${j.n} found`:o.apply(this,arguments)}}
 // ---- the panels (attr: 'act' at a dock, 'co' on the Company screen)
 // the world and number picked, made good for this base
-function prsPick(R){const F=pjForm,L=prsWorlds(R);let o=L.find(x=>x.sid===F.w);if(!o){o=L[0]||null;F.w=o?o.sid:''}F.wn=o?Math.max(1,Math.min(o.n,PRS.max,Math.floor(+F.wn)||1)):1;return{L,o}}
-function prsPickHtml(R,attr){const{L,o}=prsPick(R),F=pjForm;if(!L.length)return`<div class="note" style="margin:0 0 6px;color:var(--amber)">Nothing left to find within ${PRS.near} jumps.</div>`;
+function prsPick(R){const F=pjForm,L=prsWorlds(R);let o=L.find(x=>x.sid===F.w);if(!o){o=L[0]||null;F.w=o?o.sid:''}if(!o||!prsGoods(o.sid).includes(F.wg))F.wg='';const n=o?prsFree(o.sid,F.wg):0;F.wn=o?Math.max(1,Math.min(n,PRS.max,Math.floor(+F.wn)||1)):1;return{L,o,n}}
+function prsPickHtml(R,attr){const{L,o,n}=prsPick(R),F=pjForm;if(!L.length)return`<div class="note" style="margin:0 0 6px;color:var(--amber)">Nothing left to find within ${PRS.near} jumps.</div>`;
   const b=(on,arg,h)=>`<button class="${attr==='act'?'btn sm':''}${on?(attr==='act'?' pri':'on'):''}" type="button" data-${attr}="pjf" data-arg="${arg}">${h}</button>`,row=h=>`<div class="${attr==='co'?'coopts':''}" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:6px">${h}</div>`;
   return row(`<span class="note" style="margin:0 6px 0 0">World</span>`+L.map(x=>b(x===o,'w:'+x.sid,`${esc(PLANETS[x.sid].name)} <span class="mono" style="opacity:.7">${esc(PF_TYPE[PLANETS[x.sid].type])} · ${x.h?`${x.h} jump${x.h>1?'s':''}`:'here'}</span>`)).join(''))
-    +row(`<span class="note" style="margin:0 6px 0 0">Find</span>`+Array.from({length:Math.min(o.n,PRS.max)},(_,i)=>b(F.wn===i+1,'wn:'+(i+1),i+1)).join('')+`<span class="note" style="margin:0 0 0 6px">of ${o.n} ${prsWord(o.sid,o.n)} not found yet</span>`)}
+    +row(`<span class="note" style="margin:0 6px 0 0">${pfGas(o.sid)?'Gas':'Ore'}</span>`+['',...prsGoods(o.sid)].map(g=>b(F.wg===g,'wg:'+g,g?gIcon(g,14)+esc(ITEMS[g].name):'Any')).join(''))
+    +row(`<span class="note" style="margin:0 6px 0 0">Find</span>`+Array.from({length:Math.min(n,PRS.max)},(_,i)=>b(F.wn===i+1,'wn:'+(i+1),i+1)).join('')+`<span class="note" style="margin:0 0 0 6px">of ${n} ${prsWord(o.sid,n)} not found yet</span>`)}
 // a panel drawn by the shared code: the picker goes where its amount was, and its Post button posts this job
 function prsDraw(R,attr,draw){const F=pjForm,keep=[F.item,F.n],{o}=prsPick(R),m0=pjMean,t0=pjTitle;
-  pjMean=function(k,Q,it,n){return k==='prospect'?m0.call(this,k,R,F.w,F.wn):m0.apply(this,arguments)};pjTitle=function(j){return j&&j.kind==='prospect'&&!j.id?t0.call(this,{kind:'prospect',sid:R.sid,item:F.w,n:F.wn}):t0.apply(this,arguments)};
+  pjMean=function(k,Q,it,n){return k==='prospect'?m0.call(this,k,R,F.w,F.wn):m0.apply(this,arguments)};pjTitle=function(j){return j&&j.kind==='prospect'&&!j.id?t0.call(this,{kind:'prospect',sid:R.sid,item:F.w,n:F.wn,g:F.wg}):t0.apply(this,arguments)};
   let h;try{h=draw()}finally{pjMean=m0;pjTitle=t0;F.item=keep[0];F.n=keep[1]}
   if(typeof h!=='string')return h;const pickH=prsPickHtml(R,attr);
   h=h.replace(/<div[^>]*><span class="note"[^>]*>Amount:?<\/span>[\s\S]*?<\/div>/,()=>pickH);
-  return h.replace(/(<button[^>]*data-(?:act|co)="pjpost" data-arg=")[^"]*("[^>]*>)/,(x,a,b)=>`${a}${R.sid}:prospect:${F.w}:${F.wn}:${F.bid}${o?b:b.replace(/( disabled)?>$/,' disabled>')}`)}
+  return h.replace(/(<button[^>]*data-(?:act|co)="pjpost" data-arg=")[^"]*("[^>]*>)/,(x,a,b)=>`${a}${R.sid}:prospect:${F.w}:${F.wn}:${F.bid}${F.wg?':'+F.wg:''}${o?b:b.replace(/( disabled)?>$/,' disabled>')}`)}
 {const o=djHtml;djHtml=function(c,P,R){const a=arguments,t=this;if(!R||pjForm.kind!=='prospect'||(uxCols(P).some(x=>ccKey(x)===pjForm.at)))return o.apply(t,a);return prsDraw(R,'act',()=>o.apply(t,a))}}
 {const o=jbDetail;jbDetail=function(P,D){const a=arguments,t=this,F=pjForm;if(coPk.crews!=='post'||F.kind!=='prospect'||!D||!D.length||uxCols(P).some(c=>ccKey(c)===F.sid))return o.apply(t,a);
   if(!D.some(R=>R.sid===F.sid))F.sid=D[0].sid;return prsDraw(S.stations[F.sid],'co',()=>o.apply(t,a))}}
@@ -63210,7 +63215,7 @@ function prsDraw(R,attr,draw){const F=pjForm,keep=[F.item,F.n],{o}=prsPick(R),m0
   const{o:w}=prsPick(R),mean=pjMean('prospect',R,F.w,F.wn),bid=Math.round(mean*(PJB.bids[F.bid]||1));
   h=add(h.replace(/class="on"( type="button" data-co="pjf" data-arg="kind:guard")/,'class=""$1'),true).replace(esc(PJF_SAY.guard),()=>esc(PJF_SAY.prospect));
   h=h.replace(/<div class="lab">2 · Pay · mean [^<]*<\/div><div class="cobids">[\s\S]*?<\/div>/,()=>`${prsPickHtml(R,'co')}<div class="lab">2 · Pay · mean ${fmt(mean)} cr</div><div class="cobids">${Object.keys(PJB.bids).map(b=>{const v=Math.round(mean*PJB.bids[b]);return`<button class="${F.bid===b?'on':''}" type="button" data-co="pjf" data-arg="bid:${b}"><b>${b[0].toUpperCase()+b.slice(1)}</b><span class="mono">${fmt(v)} cr</span><span>wait ~${fmtT(PJB.wait*Math.pow(mean/v,2))}</span></button>`}).join('')}</div>`);
-  return h.replace(/<button[^>]*data-co="pjpost"[^>]*>[\s\S]*?<\/button>/,()=>`<button class="btn pri" type="button" data-co="pjpost" data-arg="${R.sid===ccKey(c)?R.sid:ccKey(c)}:prospect:${F.w}:${F.wn}:${F.bid}" ${w&&djTreas(P)>=bid?'':'disabled'}>Post · ${fmt(bid)} cr</button>`)}}
+  return h.replace(/<button[^>]*data-co="pjpost"[^>]*>[\s\S]*?<\/button>/,()=>`<button class="btn pri" type="button" data-co="pjpost" data-arg="${R.sid===ccKey(c)?R.sid:ccKey(c)}:prospect:${F.w}:${F.wn}:${F.bid}${F.wg?':'+F.wg:''}" ${w&&djTreas(P)>=bid?'':'disabled'}>Post · ${fmt(bid)} cr</button>`)}}
 
 // ==== Post a job: every other kind of work (Matt, 30 Dec 2026: "What other jobs can I not post, should probably go over all of
 // them" / "Nope just add them all as options"; persistent test copy only). PLANETFALL_DESIGN.md, "Every kind of job can be posted".
@@ -63633,6 +63638,36 @@ DOCK_ACT.on(['make'],o=>function(act,arg){const k=String(arg).split(':')[0];
   if(act==='make'&&S&&!S.unb&&FP_ONLY.has(k)&&!(k==='seal'&&slfAt())){dockErr=fblWhy(k,dockCtx());return}
   return o.apply(this,arguments)},'2147_sealfab');
 {const e=document.createElement('style');e.textContent='.fblk .req{white-space:normal}';document.head.appendChild(e)}
+
+//@src persist/2150_takers.js
+// ==== a posted job finds its taker when the freeports have run out of ship parts (Matt, 30 Dec 2026: "now its having trouble getting a
+// taker"; persistent test copy only). PLANETFALL_DESIGN.md, "A posted job finds a taker when the freeports are bare".
+// A job no free independent can take brings a new one out of a freeport's yard (604_shipsparts.js), which builds the hull from its own
+// stock. In an old galaxy the freeports hold no Conduit or Coils, so no yard could build a Scout (or a Courier): the wait started again
+// at 2:00 for ever.
+//  - When no freeport near enough can build the ship, the newcomer buys it at the nearest power's capital that sells to independents
+//    (indYardOK, as an independent's upgrade does): the hull comes out of that power's stores and it is paid the price. It signs on
+//    there, and its home port is the nearest freeport.
+//  - A job that is still waiting takes the first pilot of its trade to dock, not only one docked at the 2-minute look.
+//  - Its line reads "looking for a free pilot", not a countdown that starts again.
+const TKR={reach:8};
+function tkrYards(sid){return Object.values(S.stations).filter(R=>R&&R.kind==='core'&&FAC_IDS.includes(R.owner)&&indYardOK(R)&&indHops(sid,R.sid)<=TKR.reach).sort((a,b)=>indHops(sid,a.sid)-indHops(sid,b.sid))}
+function tkrNew(sid,role){for(const p of spPortsNear(sid)){if(indHops(p,sid)>TKR.reach)break;const I=indNew(p,role);if(I)return I}
+  const port=spPortsNear(sid)[0];if(!port)return null;
+  for(const R of tkrYards(sid)){const I=indNew(R.sid,role);if(!I)continue;
+    transfer('neutral',R.owner,spAiPrice(I.cls));const free=indFree;indFree=x=>x===R||free(x);try{indShop(I,R)}catch(e){console.error(e)}finally{indFree=free}
+    I.port=port;return I}
+  return null}
+function tkrTick(){if(!indOn())return;for(const j of pjList()){if(j.state!=='open'||(typeof paIs==='function'&&paIs(j.kind)&&PAK[j.kind].crew))continue;const R=S.stations[j.sid];if(!R||R.owner!=='player')continue;
+  if(S.T<j.claimAt){if(j.late&&indTake(j))j.claimAt=S.T;continue}
+  if(indTake(j)||tkrNew(R.sid,indRoleOfJob(j.kind)))continue;j.late=1}}
+{const o=pjTick;pjTick=function(){try{if(!NET.cl&&S&&!S.unb)ccWith(()=>coRun(tkrTick))}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// ---- the screens
+function tkrSay(draw){const L=S&&!S.unb?pjList().filter(j=>j.late&&j.state==='open'):[],at=L.map(j=>j.claimAt);for(const j of L)j.claimAt=NaN;
+  let h;try{h=draw()}finally{L.forEach((j,i)=>j.claimAt=at[i])}
+  if(!L.length||typeof h!=='string')return h;const t=fmtT(NaN);return h.split(`a taker in about ${t}`).join('looking for a free pilot').split(`waiting for a taker (${t})`).join('looking for a free pilot')}
+{const o=jbHtml;jbHtml=function(){const a=arguments,t=this;return tkrSay(()=>o.apply(t,a))}}
+{const o=djHtml;djHtml=function(){const a=arguments,t=this;return tkrSay(()=>o.apply(t,a))}}
 
 //@src 17_main.js
 // ============================================================ main loop

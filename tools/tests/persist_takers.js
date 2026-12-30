@@ -1,0 +1,58 @@
+// A posted job finds a taker when the freeports are bare, and Prospect can look for one gas, for a guest on the real galaxy server
+// (src/persist/2150_takers.js, 2133_prospectjob.js; Matt, 30 Dec 2026).
+//   NODE_PATH=<playwright's node_modules> node tools/tests/persist_takers.js     (build first: python3 tools/build.py --persist; SHOTS=dir saves pictures)
+const {spawn}=require('child_process'),fs=require('fs'),path=require('path'),http=require('http');
+const {chromium}=require('playwright');
+const ROOT=path.resolve(__dirname,'..','..'),SIG=9457,CODE='pftkr'+Date.now().toString(36),DATA=fs.mkdtempSync('/tmp/pftkr-');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m,i)=>{console.log((c?'PASS ':'FAIL ')+m+(c||i===undefined?'':' · '+JSON.stringify(i)));if(!c)fails++};
+const until=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms){try{if(await f())return true}catch(e){}await sleep(400)}return false};
+(async()=>{
+  const sig=spawn(process.execPath,[path.join(__dirname,'sigserver.js'),String(SIG)]);
+  const web=http.createServer((q,r)=>{const f=path.join(ROOT,path.normalize(decodeURIComponent(new URL(q.url,'http://x').pathname)));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
+    r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});fs.createReadStream(f).pipe(r)});await new Promise(r=>web.listen(0,'127.0.0.1',r));
+  let out='',n=0;const wait={};
+  const srv=spawn(process.execPath,['server.js','--galaxy',CODE,'--game','test-local','--data',DATA,'--sig',`ws://127.0.0.1:${SIG}/`,'--mqtt','ws://127.0.0.1:9/','--ice','none'],{cwd:path.join(ROOT,'server'),env:Object.assign({},process.env,{DG_ADMIN_STDIN:'1',DG_TEST_EVAL:'1'})});
+  let buf='';srv.stdout.on('data',d=>{buf+=d;let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i);buf=buf.slice(i+1);if(l.startsWith('__evr ')){const[,k,b]=l.split(' ');if(wait[k])wait[k](JSON.parse(Buffer.from(b,'base64').toString('utf8')))}else out+=l+'\n'}});srv.stderr.on('data',d=>out+=d);
+  const H=c=>new Promise((res,rej)=>{const k=String(++n);wait[k]=o=>o.e?rej(new Error('server: '+o.e)):res(o.r);srv.stdin.write(`__ev ${k} ${Buffer.from(c).toString('base64')}\n`)});
+  let b;
+  try{
+    b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+    if(!await until(()=>/Hosting “/.test(out),180000))throw new Error('no server:\n'+out.slice(-800));
+    const g=await b.newPage();const errs=[];g.on('pageerror',e=>errs.push(String(e.stack).slice(0,300)));
+    await g.goto(`http://127.0.0.1:${web.address().port}/test/index.html?galaxy=${CODE}&name=Owner&pid=owner001&sig=ws://127.0.0.1:${SIG}/&mqtt=ws://127.0.0.1:9/&ice=none`,{waitUntil:'domcontentloaded',timeout:180000});
+    await g.waitForFunction('window.__dg&&__dg.ev("MDL.ready")',null,{timeout:120000});
+    const G=c=>g.evaluate(c=>__dg.ev(c),c);await G("selFac='halcyon';document.getElementById('bLaunch').click();1");
+    ok(await until(()=>G("!!(NET.cl&&S&&S.player&&S.player.docked==='station')"),90000),'a pilot joins the server, docked');
+    const P="S.pilots.owner001",J=async(f,c)=>JSON.parse(await f(c));
+    // the pilot's company (treasury open) owns the base it is docked at, and a colony
+    const st=await J(H,`(()=>{const P=${P},R=S.stations[P.sector];coDefault(P);devLedger(()=>{P.credits+=200000;P.co.fund=1;S.econ.treasury[P.co.w]=100000});R.kind='depot';R.owner='player';R.pid='owner001';R.name='Test Base';
+      const c=(S.cols||[]).find(c=>c.sid!==P.sector&&!broodHeld(c.sid));if(c){c.owner='player';c.pid='owner001'}S.ledger0=ledger();
+      return JSON.stringify({sid:R.sid,col:c&&ccKey(c),cid:c&&c.id,funded:coFunded(P)})})()`);
+    ok(await until(()=>G(`S.stations['${st.sid}'].owner==='player'&&uxCols(S.player).length>0`),40000),'the pilot has a base and a colony',st);
+    const press=async s=>{const x=await g.evaluate(s=>{const b=document.querySelector('#company '+s);if(!b||b.disabled)return false;b.click();return true},s);await sleep(300);return x};
+    const txt=()=>g.evaluate(()=>document.getElementById('company').textContent),shot=async n=>{if(process.env.SHOTS){fs.mkdirSync(process.env.SHOTS,{recursive:true});await g.screenshot({path:process.env.SHOTS+'/'+n+'.png'})}};
+    // no yard anywhere has Conduit: no hull can be built
+    await H(`(()=>{window._pw={};for(const F of FREEPORTS)delete dStore(S.stations[F.sid]).wire;for(const f of FAC_IDS){_pw[f]=S.econ.stock[f].wire;delete S.econ.stock[f].wire}for(const I of indAll())if(I.role==='scout')I.role='fighter';S.ledger0=ledger();return 1})()`);
+    // ---- which gas, by the buttons
+    await G(`(()=>{const el=document.getElementById('company');el.hidden=false;uxGo('holdings:C:${st.cid}:post');renderCompany();return 1})()`);
+    ok(await press('[data-arg^="kgrp:Scouting"]')&&await press('[data-arg="kind:prospect"]'),'Post a job → Scouting → Prospect at a colony');
+    const w=await G(`prsWorlds(prsBase('${st.col}')).map(o=>o.sid).find(s=>pfGas(s)&&prsGoods(s).length>1)`);ok(w&&await press(`[data-arg="w:${w}"]`),'a gas giant is picked');
+    const gas=JSON.parse(await G(`JSON.stringify(prsGoods('${w}').map(k=>[k,prsFree('${w}',k),ITEMS[k].name]))`)),pk=gas.slice().sort((a,b)=>a[1]-b[1])[0];
+    ok(await press(`[data-arg="wg:${pk[0]}"]`)&&await press('[data-arg="wn:1"]'),'and a gas',gas);
+    ok(await g.evaluate(n=>document.querySelectorAll('#company [data-arg^="wn:"]').length===n,Math.min(6,pk[1])),'it offers as many as the wells with that gas',pk);await shot('gas_pick');
+    ok(await press('[data-co="pjpost"]'),'posted');const J1=`pjList().find(j=>j.kind==='prospect'&&j.g==='${pk[0]}'&&j.sid==='${st.col}')`;
+    ok(await until(()=>H(`!!${J1}`),20000),'the server has the job, with its gas');const id=await H(J1+'.id'),job=`pjList().find(j=>j.id===${id})`;
+    // ---- nobody can take it: it says so, and does not count down again
+    await H(`(()=>{const j=${job};j.claimAt=S.T;pjTick();return 1})()`);ok(await H(`${job}.state==='open'&&${job}.late===1`),'no yard can build a Scout: it waits');
+    await G(`(()=>{uxGo('jobs:posted');renderCompany();return 1})()`);
+    ok(await until(async()=>/looking for a free pilot/.test(await txt()),20000),'its line says it is looking for a pilot',(await txt()).slice(0,600));ok(new RegExp(`Find 1 ${pk[2]} well on`).test(await txt()),'and names the gas');ok(!/NaN/.test(await txt()),'no broken time');await shot('late');
+    // ---- a power's stores have the parts again: the newcomer buys the ship there
+    const r=await J(H,`(()=>{const f=FAC_IDS.find(f=>tkrYards(${job}&&coById(${st.cid}).sid).some(R=>R.owner===f));S.econ.stock[f].wire=_pw[f]||40;const a=ledger(),t0=S.econ.treasury[f];${job}.claimAt=S.T;pjTick();const j=${job},I=indById(j.indPick),b=ledger(),d={};for(const k in b.tot)if(Math.abs(b.tot[k]-a.tot[k])>1e-6)d[k]=b.tot[k]-a.tot[k];
+      return JSON.stringify({f,j,cls:I&&I.cls,port:I&&isFreeF(S.stations[I.port]),mat:I&&I.hullMat,wire:S.econ.stock[f].wire,paid:S.econ.treasury[f]-t0,d,cr:b.credits-a.credits})})()`);
+    ok(r.j.state==='taken'&&r.cls==='scout'&&r.port&&r.mat.wire>0&&r.paid>0,'a new pilot buys a Scout from the power and takes the job',r);ok(!Object.keys(r.d).length&&Math.abs(r.cr)<.01,'the ledger is exact',r);
+    // ---- out of sight, to the end
+    const e=await J(H,`(()=>{const L0=prsLeft('${w}').map(s=>s.i);for(let i=0;i<1200&&${job}.state!=='done';i++){for(const k in WORLDS)if((pjRunOf(${job}.run)||{}).sector===k)WORLDS[k].ents.length;S.T+=10.02;strategicTick()}const got=prSites('${w}').filter(s=>L0.includes(s.i)&&s.rev);return JSON.stringify({j:${job},n:got.length,has:got.every(s=>s.m['${pk[0]}']>0)})})()`);
+    ok(e.j.state==='done'&&e.n===1&&e.has&&e.j.paid===e.j.bid,'the well it finds holds that gas, and it is paid',e);
+    ok(!errs.length,'no page errors',errs.slice(0,2));
+  }catch(e){console.log('FAIL',e.stack,out.slice(-800));fails++}
+  try{b&&await b.close()}catch(e){}srv.kill();sig.kill();web.close();fs.rmSync(DATA,{recursive:true,force:true});console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0)})();

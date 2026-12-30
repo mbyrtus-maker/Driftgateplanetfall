@@ -11925,3 +11925,22 @@ test `ONLY=tabs tools/tests/persist_postall.js` (about 4 minutes).
   pick back to Supply and showed Trade again. Prospect was in that tab, so no colony could reach it.
 - **Now** a tab opens on the first job this panel offers (Build a rig at a colony), and Prospect is the first job under Scouting.
 - The earlier test opened each job by setting it, not by its tab, so it missed this. The new one clicks every tab from the others, and every job.
+
+### A posted job finds a taker when the freeports are bare (Matt, 30 Dec 2026)
+Matt: "now its having trouble getting a taker" (5 gas wells on Corona Major, posted by a colony). `src/persist/2150_takers.js`; test
+`tools/tests/persist_takers.js`.
+- **Cause (replayed on Matt's 13 Dec save):** no independent flew a Scout, and a new one's hull (6 Alloy Plate, 10 Conduit, 4 Coils) is
+  built from a freeport's own stock. All three freeports had run short of Conduit and Coils, so none could build it, and the wait
+  started again at 2:00 for ever. Courier, miner and specialist jobs could stick the same way.
+- **Now** the newcomer buys the ship at the nearest power's capital within 8 jumps (any that sells to independents) when no freeport can
+  build it. The hull comes out of that power's stores and the power is paid. The ledger is exact for all seven kinds of pilot.
+- A job still waiting takes the first pilot of its trade to dock, instead of looking only every 2 minutes. Its line reads "looking for a
+  free pilot", not a new countdown. If every yard is bare, it still waits.
+- On that save the same job is taken at 3:00 and all 5 wells are found about 16 minutes later.
+
+### Prospect: pick the gas or ore to look for (Matt, 30 Dec 2026)
+Matt: "And at some point we should be able to select which gas correct?" `src/persist/2133_prospectjob.js`.
+- Prospect has a Gas row (Ore on a solid world): Any, or one the world still has to find. The Scout then looks only for wells that hold it,
+  and the job's title names it. The fee is the same.
+- A gas well holds two or three gases and a rig pumps all of them, as before.
+
