@@ -11827,3 +11827,11 @@ Matt: "I can't declare as a faction because I'm supposed to choose a strength an
 - **Now** Company → Identity → Allegiance has the picker, and the Overview's Declare buttons open it. Declare lights up once both are picked; one stat can't be both. The dock's Allegiance tab has the same picker.
 - A faction declared before it had a trait can set it there too. What each choice does (+12%, −3%, for good) is unchanged.
 - No new storyline step: the story already has one for the trait, and it now says where to pick it.
+
+### Filters on the makers' shelf (Matt, 30 Dec 2026; persistent test copy only)
+Matt: "Maker's shelf needs filters". Trade → Makers' shelf at your own base was one long list; a Station's shelf takes every maker's every line. `src/persist/2126_shelffilt.js`; test `tools/tests/persist_shelffilt.py` (a guest on the galaxy server, 354 lines on the shelf).
+- **Part** (the Market's categories: Drive, Reactors, Shields, Weapons, Armor, Cargo, Mining, Utility), **Type** under Weapons (the Market's types), **Maker**, **Grade**, and **Fits my ship**: your hull takes it and your Contractor Rating allows its grade.
+- **They combine.** As on the Market and the Jobs board there is no All button: nothing picked shows everything, a second click turns a pick off. Clear filters drops them all and the count beside it says how many parts are shown.
+- **Each button counts** what it would show with the other picks, and is off at 0. A row shows only when the shelf has two or more choices for it, so a small shelf stays plain.
+- **When the last match sells** the picks stay and the list says nothing matches.
+- **Display only**, on the pilot's own screen: nothing reaches the server, and the picks reset when the page is reloaded. No storyline step: Act IV already has buying off your shelf.
