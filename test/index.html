@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'d539499b04',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'d9af99525d',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -63678,8 +63678,21 @@ DOCK_ACT.on(['make'],o=>function(act,arg){const k=String(arg).split(':')[0];
 //    (indYardOK, as an independent's upgrade does): the hull comes out of that power's stores and it is paid the price. It signs on
 //    there, and its home port is the nearest freeport.
 //  - A job that is still waiting takes the first pilot of its trade to dock, not only one docked at the 2-minute look.
+//  - (30 Dec 2026, "seems we're having troubel finding pilots who will build rigs") A Heavy Hauler job also takes a hauling independent who
+//    flies a Heavy Hauler. A waiting job looks again every tick, so it gets a yard's parts the moment they come in. And with the galaxy
+//    at its 18 independents, 12 of them fighters with nothing to do, no miner or hauler could join: a fighter idle for an hour now
+//    changes trade for the job, handing its ship back to the yard for the new one (the last 4 of a trade stay).
 //  - Its line reads "looking for a free pilot", not a countdown that starts again.
-const TKR={reach:8};
+const TKR={reach:8,idle:3600,keep:4};
+{const o=indTake;indTake=function(j){const I=o.apply(this,arguments);if(I||!j||indRoleOfJob(j.kind)!=='heavy')return I;const R=S.stations[j.sid],need=IND.line.heavy[0];let best=null,bh=TKR.reach+1;if(!R)return null;
+  for(const X of indAll()){if(X.st!=='dock'||X.role!=='hauler'||X.cls!==need)continue;const h=indHops(X.sector,R.sid);if(h<bh){bh=h;best=X}}return best}}
+// an idle pilot of another trade takes up this one: its parts are sold and its ship broken up at the yard that builds the new one
+function tkrSwap(sid,role){const cls=(IND.line[role]||[])[0];if(!START_HULLS.includes(cls)||indAll().filter(indAlive).length<IND.max)return null;const n={};for(const I of indAll())if(indAlive(I))n[I.role]=(n[I.role]||0)+1;
+  const L=indAll().filter(I=>I.st==='dock'&&!I.hire&&I.role!==role&&n[I.role]>TKR.keep&&START_HULLS.includes(I.cls)&&S.T-(I.idleT||0)>TKR.idle&&indFree(S.stations[I.sector])&&indHops(I.sector,sid)<=TKR.reach).sort((a,b)=>indHops(a.sector,sid)-indHops(b.sector,sid));
+  for(const I of L){const R=S.stations[I.sector],st=spYard(R),m=spMat(cls),h=I.hullMat||{};if(!Object.keys(m).every(k=>(st[k]||0)+(h[k]||0)>=m[k]))continue;
+    for(const id of Object.keys(I.kit||{}))while(I.kit[id]>0&&mkSellOne(R,id,indW(I),I.cls,I.kit));inv.addAll(st,I.kit||{});inv.addAll(st,indSysInv(I));I.kit={};I.tiers=null;
+    spScrap(I,R);spBuild(I,R,cls);I.role=role;I.cls=cls;I.paid=null;I.lost=null;I.pt=ptRoll(role);I.idleT=S.T;try{indShop(I,R)}catch(e){console.error(e)}return I}
+  return null}
 function tkrYards(sid){return Object.values(S.stations).filter(R=>R&&R.kind==='core'&&FAC_IDS.includes(R.owner)&&indYardOK(R)&&indHops(sid,R.sid)<=TKR.reach).sort((a,b)=>indHops(sid,a.sid)-indHops(sid,b.sid))}
 function tkrNew(sid,role){for(const p of spPortsNear(sid)){if(indHops(p,sid)>TKR.reach)break;const I=indNew(p,role);if(I)return I}
   const port=spPortsNear(sid)[0];if(!port)return null;
@@ -63690,8 +63703,8 @@ function tkrNew(sid,role){for(const p of spPortsNear(sid)){if(indHops(p,sid)>TKR
 // one pilot answers one job: two jobs due together each counted the same free pilot, and the second went to a pilot with no ship behind it
 function tkrTick(){if(!indOn())return;const held=[],hold=I=>{if(I){held.push(I);I.st='held'}return!!I};
   try{for(const j of pjList()){if(j.state!=='open'||(paIs(j.kind)&&PAK[j.kind].crew))continue;const R=S.stations[j.sid];if(!R||R.owner!=='player')continue;
-    if(S.T<j.claimAt){if(j.late&&hold(indTake(j)))j.claimAt=S.T;continue}
-    if(hold(indTake(j)||tkrNew(R.sid,indRoleOfJob(j.kind))))continue;j.late=1;j.claimAt=S.T+120;paNone(j)}}finally{for(const I of held)I.st='dock'}}
+    if(S.T<j.claimAt&&!j.late)continue;const role=indRoleOfJob(j.kind);
+    if(hold(indTake(j)||tkrSwap(R.sid,role)||tkrNew(R.sid,role))){j.claimAt=Math.min(j.claimAt,S.T);continue}j.late=1;j.claimAt=S.T+120;paNone(j)}}finally{for(const I of held)I.st='dock'}}
 {const o=pjTick;pjTick=function(){try{if(!NET.cl&&S&&!S.unb)ccWith(()=>coRun(tkrTick))}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // ---- the screens
 function tkrSay(draw){const L=S&&!S.unb?pjList().filter(j=>j.late&&j.state==='open'):[],at=L.map(j=>j.claimAt);for(const j of L)j.claimAt=NaN;
@@ -63946,6 +63959,23 @@ function frmLand(){const D=S.drift=S.drift||{};if(!(D.bm>=1))return;const L=[];
 // ---- said on the role and the colony's card
 ROLE_D.farm='feeds itself and two other worlds its size, at any size; your colonies here and next door eat 25% (50%) less';
 {const o=coHtml;coHtml=function(c){let h=o.apply(this,arguments);try{const B=c&&S.bio&&S.bio[c.sid];if(c&&S.glen==='persist'&&frmIs(c)&&B){const t=`<div class="note" style="margin:4px 0">Farms: up to <b class="amber">${fmt(Math.round(frmRate(c)*10)/10)} Food/h</b>, and its people eat ${fmt(Math.round(coRate(c,'food')*10)/10)}. The rest feeds two other worlds its size. ${B.amt<3?'No Biomass left to farm: it regrows as food is eaten.':`Biomass: ${fmt(Math.floor(B.amt))} of ${fmt(B.cap)} t.`}</div>`;h=h.replace(/(<\/div>\s*)$/,t+'$1')}}catch(e){console.error(e)}return h}}
+
+//@src persist/2165_jobtwice.js
+// ==== one job for one deposit (Matt, 30 Dec 2026; persistent test copy only). PLANETFALL_DESIGN.md, "Rig jobs find a pilot, and one job for
+// one deposit". Two Build a rig jobs could be posted for the same well: the second pilot flew out to find a rig standing there. Now a
+// target one of your posted jobs already has is not offered or accepted again, and an open job whose target is gone or already has a job
+// under way is withdrawn, with no fee.
+const JTW={kinds:['rig','claim','beacon','limpet'],wreck:900};
+const jtwBusy=(k,t,pid,not)=>pjList().some(j=>j!==not&&j.kind===k&&j.item===t&&j.state!=='done'&&j.pid===pid);
+for(const k of JTW.kinds){const K=PAK[k],o=K.opts;K.opts=function(R,P){const L=o.apply(this,arguments),pid=P?pkeyOf(P):null;return L.filter(x=>!jtwBusy(k,x.t,pid,null))}}
+// a wreck about to go is no job: the pilot signs on after 3 minutes or so and has to fly there
+{const o=PAK.salvage.opts;PAK.salvage.opts=function(){return o.apply(this,arguments).filter(x=>{const[sid,id]=x.t.split('~'),w=(S.sectors[sid].wrecks||[]).find(w=>String(w.id)===id);return w&&w.until-S.T>JTW.wreck})}}
+PAK.salvage.none='No wreck within 5 jumps will last long enough.';
+PAK.rig.none='No found deposit within 6 jumps is free: each has a rig or a job of yours. Post a Prospect job to find more.';
+function jtwGone(j){if(j.kind==='rig'){const[sid,i]=j.item.split('~'),s=PLANETS[sid]&&prSites(sid)[+i];if(!s||s.rig)return'that deposit has a rig already'}
+  const L=pjList(),n=L.indexOf(j);return L.some((x,i)=>x!==j&&x.kind===j.kind&&x.item===j.item&&x.pid===j.pid&&(x.state==='taken'||x.state==='open'&&i<n))?'another of your jobs is for the same place':''}
+{const o=pjTick;pjTick=function(){try{if(!NET.cl&&S&&!S.unb)for(const j of pjList()){if(j.state!=='open'||!JTW.kinds.includes(j.kind))continue;const why=jtwGone(j);if(!why)continue;
+    j.state='done';j.msg='withdrawn: '+why;keyFeed(j.pid,`📋 ${pjTitle(j)}: withdrawn, ${why}. No fee.`,'info')}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 
 //@src 17_main.js
 // ============================================================ main loop
