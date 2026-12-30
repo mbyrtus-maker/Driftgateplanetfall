@@ -1,4 +1,4 @@
-# Freeports fill a queued project's order for Compact Seals (Matt, 30 Dec 2026; src/persist/2141_sealorders.js), through the real
+# Freeports fill a queued project's order for Compact Seals (Matt, 30 Dec 2026; src/persist/2144_sealorders.js), through the real
 # galaxy server with a guest who owns a Station: the Seal is bought from the nearest freeport with the guest's credits, a Compact
 # freighter carries it to the base, the order leaves the board meanwhile and comes back if the freighter is lost, a capital with no
 # room under the limit buys none, and the guest's queue says so. Also the Depot Frame fabricated from ore (1262_ovfab.js) uses real
