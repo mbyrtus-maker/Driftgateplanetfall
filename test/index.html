@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'d9af99525d',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'b75229e2fd',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -41351,9 +41351,12 @@ const OVR={from:6,k:.25,far:1,fresh:1.5,freshT:7200,heg:1.25,pay:150,cap:7,colPe
   rebMin:7200,courtCr:2000,courtFav:10,joinFav:70,joinGl:40,brFrom:12,brSteep:.2,every:60};
 // heg 1.25, was 1.5 (Matt, 10 Dec 2026, "Set overreach to x1.25"): in an 8-day check three of four Hegemons collapsed to 1 to 6 systems within 48 h of ascending.
 const ovrPower=f=>FAC_IDS.includes(f);
-function ovrStrain(f,sid,n){n=n||controlCounts();const over=(n[f]||0)-OVR.from;if(over<=0||DEF[sid].home)return 0;
-  const cap=FAC_HOME(f),h=cap&&HOP[cap]?Math.min(6,HOP[cap][sid]||0):0,R=S.stations[sid];
-  let s=OVR.k*over*(1+OVR.far*h/6);if(R&&R.built&&S.T-R.built<OVR.freshT)s*=OVR.fresh;if(S.hegemon===f)s*=OVR.heg;return s}
+// Capital ships beyond the limits (1547_caplimits.js) strain a power as CAPX.w more systems each, its home systems and core too
+function ovrHome(sid){const R=S.stations[sid];return!!(DEF[sid].home||R&&R.kind==='core')}
+function ovrStrain(f,sid,n){n=n||controlCounts();const over=(ovrHome(sid)?0:Math.max(0,(n[f]||0)-OVR.from))+capxSys(f);return over>0?over*ovrPer(f,sid):0}
+// the strain one system over puts on this one
+function ovrPer(f,sid){const cap=FAC_HOME(f),h=cap&&HOP[cap]?Math.min(6,HOP[cap][sid]||0):0,R=S.stations[sid];
+  let s=OVR.k*(1+OVR.far*h/6);if(R&&R.built&&S.T-R.built<OVR.freshT)s*=OVR.fresh;if(S.hegemon===f)s*=OVR.heg;return s}
 function ovrRebel(R,why){const from=R.owner;R.owner='neutral';R.rebel={from,T:S.T,fav:{}};try{sectorOwnerReset()}catch(e){}
   S.rebN=(S.rebN||0)+1;(S.rebLog=S.rebLog||[]).push([Math.round(S.T),R.sid,from,why]);if(S.rebLog.length>60)S.rebLog.shift();
   if(!STRAT_SIM())allFeed(`⚑ Rebellion: the garrison of ${R.name} (${DEF[R.sid].name}) has declared for the Freeport Compact${why==='colonies'?': its colonies are rioting':''}. ${sideName(from)} has overreached.`,'warn')}
@@ -41366,19 +41369,21 @@ function ovrHour(h){const n=controlCounts(),T=S.econ.treasury;S.ovr={};
       for(const f of FAC_IDS){if(f===S.hegemon||f===R.rebel.from||!NEIGH[sid].some(x=>sectorOwner(x)===f))continue;const due=Math.floor(OVR.courtCr*h),paid=transfer(f,'neutral',due);if(due<=0||paid<due)continue;
         R.rebel.fav[f]=(R.rebel.fav[f]||0)+OVR.courtFav*h}
       let best=null;for(const f in R.rebel.fav)if(R.rebel.fav[f]>=OVR.joinFav&&(!best||R.rebel.fav[f]>R.rebel.fav[best]))best=f;if(best)ovrJoin(R,best);continue}
-    const f=R.owner;if(!ovrPower(f)||DEF[sid].home||R.kind==='core')continue;
-    const st=ovrStrain(f,sid,n);(S.ovr[f]=S.ovr[f]||{sys:0,strain:0,pay:0}).sys++;S.ovr[f].strain+=st;
+    const f=R.owner;if(!ovrPower(f))continue;const hm=ovrHome(sid);
+    const st=ovrStrain(f,sid,n);S.ovr[f]=S.ovr[f]||{sys:0,strain:0,pay:0};if(!hm)S.ovr[f].sys++;S.ovr[f].strain+=st;
     if(st>0)S.ovr[f].pay+=transfer(f,'neutral',OVR.pay*st*h);
+    if(hm)continue;
     const cols=(S.cols||[]).filter(c=>c.sid===sid&&c.owner===f),riot=cols.filter(c=>loyState(c)>=3).length;
     if(cols.length&&riot*2>cols.length)ovrRebel(R,'colonies')}}
 TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!S.training&&S.glen==='persist'&&!NET.cl){S.ovrT=S.ovrT==null?S.T:S.ovrT;const dt=S.T-S.ovrT;if(dt>=OVR.every){S.ovrT=S.T;ovrHour(dt/3600)}}}catch(e){console.error(e)}return r},'912_overreach');
 // colonies in strained systems lose loyalty (capped so that good government holds)
-{const o=coTick;coTick=function(c){const r=o.apply(this,arguments);try{if(S.glen==='persist'&&ovrPower(c.owner)){const st=ovrStrain(c.owner,c.sid);if(st>0)loyAdd(c,-Math.min(st,OVR.cap)*coH())}}catch(e){console.error(e)}return r}}
+{const o=coTick;coTick=function(c){const r=o.apply(this,arguments);try{if(S.glen==='persist'&&ovrPower(c.owner)){const st=ovrStrain(c.owner,c.sid),sh=capxSys(c.owner)*ovrPer(c.owner,c.sid);if(st>0)loyAdd(c,-Math.min(st-sh*(1-CAPX.loy),OVR.cap)*coH())}}catch(e){console.error(e)}return r}}
 // more colonies: a bigger power keeps more, and tries more often
 {const o=coAiFound;coAiFound=function(f){if(!S||S.glen!=='persist')return o.apply(this,arguments);const m0=CO.aiMax;
   try{CO.aiMax=Math.max(m0,Math.floor((controlCounts()[f]||0)/OVR.colPer));for(let i=0;i<OVR.colTries;i++)o.apply(this,arguments)}finally{CO.aiMax=m0}}}
-// the Brood's upkeep steepens past a size
-{const o=bioUpkeep;bioUpkeep=function(){const r=o.apply(this,arguments);try{if(S&&S.glen==='persist'){const sys=controlCounts().brood||0,over=sys-OVR.brFrom;if(over>0)return r+sys*BIO.sys*OVR.brSteep*over}}catch(e){}return r}}
+// the Brood's upkeep steepens past a size; capitals beyond its limits cost it the upkeep of as many more systems (it has no
+// treasury or colonies to strain)
+{const o=bioUpkeep;bioUpkeep=function(){const r=o.apply(this,arguments);try{if(S&&S.glen==='persist'){const x=capxSys('brood'),sys=(controlCounts().brood||0)+x,over=Math.max(0,sys-OVR.brFrom);return r+x*BIO.sys+sys*BIO.sys*OVR.brSteep*over}}catch(e){}return r}}
 
 //@src persist/915_grades.js
 // Persistent galaxy step 6: grades in a persistent galaxy (PLANETFALL_DESIGN.md, "Proposal: grades in a persistent galaxy"). The
@@ -51138,8 +51143,35 @@ function crMigrate(){if(!S||NET.cl||!S.cols)return;if((S.crV||0)>=1)return;for(c
 // limit. The limits now count only your own capitals (cuqMine, 1529), and a ship in your slip counts toward its class's limit
 // (before, a ship in the slip was not counted, so a limit could be passed by one). Captures (568_cvconsole.js) count the same way.
 // Nothing moves: the ledger is untouched.
+// Beyond the limit (Matt, 30 Dec 2026: "add the ability for an empire to build capital ships beyond its limit but it adds a lot to
+// strain per category, escorts being the least and carriers being the most"). At a limit, Build beyond the limit lays down (or
+// queues) one more all the same. While it is afloat it strains the faction as CAPX.w more systems would (1557_pflead.js: garrison
+// pay at every base and loyalty at every colony, the capital's too). It is always a deliberate press (arg 'sid:kind:over'; a
+// queued project carries x.over): an ordinary Queue, the overseer and projects queued before this still wait for room, and so
+// do captures. Any faction may do it (Matt, the same day: "I meant any faction"): the powers and the Brood in 2168_capbeyond.js.
+// "Easy on the loyalty… I wanted it to be strain": colonies feel only CAPX.loy of a ship's strain, inside the usual cap (OVR.cap).
 const CL_K=[['esc','Escort','Escorts','escbuild'],['dst','Destroyer','Destroyers','dstbuild'],['car','Carrier','Carrier','frigbuild']];
 let CL_INTAB=false;
+// how many systems' worth of strain each ship beyond its class's limit adds
+const CAPX={w:{esc:2,dst:4,car:8},loy:.25};
+let CAPX_ON=false;
+// the faction whose bases pay for P's ships beyond the limits: the one P founded or flies for
+function capxFac(P){const F=P&&facFounder(P);return F?'pf:'+pkeyOf(F):null}
+// faction k's ships afloat beyond each limit (k is 'pf:<founder>', a power or the Brood). A limit is each pilot's own, so a player
+// faction's are summed over its founder and members
+function capxOver(k){if(FACTIONS[k])return{esc:Math.max(0,facEsc(k).length-(ESC_CAP[k]||0)),dst:Math.max(0,facDst(k).length-DST.cap),car:Math.max(0,facCar(k).length-1)};
+  const o={esc:0,dst:0,car:0},by={};
+  for(const t of S.frigates||[]){if(!t||t.alive===false||t.cmd||!(t.owner||t.side==='player'))continue;const c=['esc','dst','car'].find(x=>clIs(x,t));if(!c)continue;
+    const n=by[t.owner||'me']=by[t.owner||'me']||{esc:0,dst:0,car:0};n[c]++}
+  for(const pid in by){const Q=(S.pilots||{})[pid]||(S.player&&pkeyOf(S.player)===pid?S.player:null);if(!Q||capxFac(Q)!==k)continue;for(const c in o)o[c]+=Math.max(0,by[pid][c]-clCap(c))}
+  return o}
+function capxSys(k){const o=capxOver(k);return CAPX.w.esc*o.esc+CAPX.w.dst*o.dst+CAPX.w.car*o.car}
+// what n systems' worth of ship strain costs pilot P's faction: garrison pay an hour, and the most loyalty a colony of it loses an hour
+function capxCost(P,n){const k=capxFac(P),r={cr:0,loy:0};if(!k)return r;const cap=pflCap(k);
+  for(const sid in S.stations){const R=S.stations[sid];if(!R||R.owner!=='player'||R.rebel||ascpPfOf(R.pid)!==k)continue;const s=n*pflPer(k,sid,cap);r.cr+=OVR.pay*s;
+    if((S.cols||[]).some(c=>c.sid===sid&&c.owner==='player'&&ascpPfOf(c.pid)===k))r.loy=Math.max(r.loy,s*CAPX.loy)}return r}
+function capxTxt(P,kind){const n=CAPX.w[kind],c=capxCost(P,n);return`the strain of ${n} more systems: about −${fmt(Math.round(c.cr))} cr/h in garrison pay${c.loy>=.05?` (and up to −${c.loy.toFixed(1)} loyalty an hour at your colonies)`:''}`}
+function capxBtn(sid,k){return`<button class="btn sm" type="button" data-co="capbld" data-act="capbld" data-arg="${sid}:${k}:over">Build beyond the limit</button>`}
 function clCap(k){return k==='esc'?(ESC_CAP.player||3):k==='dst'?(DST.cap||2):1}
 function clLvl(k){return k==='esc'?3:k==='dst'?DST.lvl:5}
 function clIs(k,t){return k==='esc'?isEsc(t):k==='dst'?isDst(t):isCar(t)}
@@ -51157,23 +51189,34 @@ function clWhy(P,k,R){const L=clOf(P,k);if(typeof capRight==='function'&&!capRig
   if(R&&!hasB(R,'yard'))return'This station has no Orbital Shipyard';
   if(R&&staLvl(R)<L.lvl)return`Needs a level ${L.lvl} station (this one is level ${staLvl(R)})`;return''}
 function clPanel(P,R){const right=typeof capRight!=='function'||capRight(P);
-  let h=`<div class="h3 clh" style="margin-top:0">Capital limits · your faction</div><p class="note" style="margin:0 0 8px">A declared faction may keep ${clCap('esc')} Escorts, ${clCap('dst')} Destroyers and ${clCap('car')} Carrier at once. A ship in your slip counts toward its limit, and each class is laid down one at a time across all your yards. Captured capitals count too; a ship lost frees its place. Queued ships wait for room.</p>`;
+  let h=`<div class="h3 clh" style="margin-top:0">Capital limits · your faction</div><p class="note" style="margin:0 0 8px">A declared faction may keep ${clCap('esc')} Escorts, ${clCap('dst')} Destroyers and ${clCap('car')} Carrier at once. A ship in your slip counts toward its limit, and each class is laid down one at a time across all your yards. Captured capitals count too; a ship lost frees its place. Queued ships wait for room, unless you build beyond the limit: each Escort over it strains your faction as ${CAPX.w.esc} more systems would, a Destroyer as ${CAPX.w.dst} and a Carrier as ${CAPX.w.car}, for as long as the ship is afloat. That strain is garrison pay at every base, your capital included; colonies barely feel it. To be rid of one, decommission it at one of your Stations with an Orbital Shipyard.</p>`;
   if(!right)h+=`<p class="note" style="margin:0 0 8px"><span class="req no">Locked</span> ${esc(typeof CAP_RIGHT_MSG==='string'?CAP_RIGHT_MSG:'Capital ships need a declared faction.')}</p>`;
-  h+=`<div class="tblw"><table class="t cltbl"><thead><tr><th>Class</th><th class="r">Limit</th><th class="r">Afloat</th><th class="r">In a slip</th><th class="r">Queued</th><th>Station level</th><th>Can you lay one down?</th></tr></thead><tbody>`;
+  h+=`<div class="tblw"><table class="t cltbl"><thead><tr><th>Class</th><th class="r">Limit</th><th class="r">Afloat</th><th class="r">In a slip</th><th class="r">Queued</th><th>Station level</th></tr></thead>`;
   for(const[k]of CL_K){const L=clOf(P,k),why=clWhy(P,k,R),room=Math.max(0,L.cap-L.used),lvOk=!R||staLvl(R)>=L.lvl;
-    const slip=L.slip?`1 <span class="mass" style="margin:0">${esc(clSlipAt(L.slip))}${L.slip.until!=null?', '+fmtT(Math.max(0,L.slip.until-S.T)):''}</span>`:'0';
-    h+=`<tr><td><b>${esc(L.name)}</b></td><td class="r num">${L.cap}</td><td class="r num">${L.afloat}</td><td class="r num">${slip}</td><td class="r num">${L.queued}</td><td>${L.lvl}${R?(lvOk?' <span class="req ok">✓</span>':` <span class="mass" style="margin:0">here: ${staLvl(R)}</span>`):''}</td>`+
-      `<td>${why?`<span class="req no">${esc(why)}</span>`:`<span class="req ok">Yes · room for ${room} more</span>`}</td></tr>`}
-  return h+`</tbody></table></div>`}
+    const slip=L.slip?`1 <span class="mass" style="margin:0">${L.slip.until!=null?fmtT(Math.max(0,L.slip.until-S.T)):''}</span>`:'0';
+    // the answer sits on a line of its own under the class: as a last column it ran off the side of the Company screen
+    const st=why?`<span class="req no">${esc(why)}</span>${L.afloat>L.cap?` <span class="mass" style="margin:0">${L.afloat-L.cap} over: strain of ${(L.afloat-L.cap)*CAPX.w[k]} more systems</span>`:''}`:`<span class="req ok">Yes · room for ${room} more</span>`;
+    h+=`<tbody><tr><td style="border-bottom:0"><b>${esc(L.name)}</b></td><td class="r num">${L.cap}</td><td class="r num">${L.afloat}</td><td class="r num">${slip}</td><td class="r num">${L.queued}</td><td>${L.lvl}${R?(lvOk?' <span class="req ok">✓</span>':` <span class="mass" style="margin:0">here: ${staLvl(R)}</span>`):''}</td></tr><tr><td colspan="6" style="padding-top:0">${st}</td></tr></tbody>`}
+  return h+`</table></div>`}
 // the limit checks count only your own capitals, and a ship in your slip
 {const o=capBuild;capBuild=function(P,R,kind){if(!P||!R||!['esc','dst','car'].includes(kind)||(typeof capRight==='function'&&!capRight(P)))return o.apply(this,arguments);
-  const L=clOf(P,kind);if(!L.slip&&L.used>=L.cap)return`Your faction's ${L.cap===1?L.name:L.plural} are at their limit: ${L.used} of ${L.cap}. Lose or scrap one to make room.`;
-  const fm=fMine;fMine=function(t){return cuqMine(t,P)};try{return o.apply(this,arguments)}finally{fMine=fm}}}
+  const L=clOf(P,kind);if(!CAPX_ON&&!L.slip&&L.used>=L.cap)return`Your faction's ${L.cap===1?L.name:L.plural} are at their limit: ${L.used} of ${L.cap}. Build beyond the limit to lay one down anyway, at a cost in strain.`;
+  const fm=fMine;fMine=CAPX_ON?()=>false:function(t){return cuqMine(t,P)};try{return o.apply(this,arguments)}finally{fMine=fm}}}
+// Build beyond the limit: 'sid:kind:over'. A project already queued there for this class is cleared to go over instead of a second one
+{DOCK_ACT.on(['capbld'],o=>function(act,arg){const a=String(arg).split(':');if(act!=='capbld'||a[2]!=='over'||NET.cl)return o.apply(this,arguments);
+  const P=S.player,R=S.stations[a[0]],x=R&&(P.pq||[]).find(y=>y.sid===a[0]&&y.kind===a[1]);
+  if(x&&capRight(P)){x.over=1;delete x.why;dockErr=`✓ The ${pqName(x)} queued at ${R.name} will be laid down beyond the limit once it is funded. Afloat, it adds ${capxTxt(P,a[1])}.`;return}
+  const p=CAPX_ON;CAPX_ON=true;try{return o.call(this,act,a[0]+':'+a[1])}finally{CAPX_ON=p}},'1547_caplimits');}
+{const o=pqAdd;pqAdd=function(P,R,kind){const m=o.apply(this,arguments);if(CAPX_ON&&CAPX.w[kind]&&P&&R){const x=(P.pq||[]).find(y=>y.sid===R.sid&&y.kind===kind);if(x)x.over=1}return m}}
+{const o=pqLay;pqLay=function(P,x){const p=CAPX_ON;CAPX_ON=!!(x&&x.over);try{return o.apply(this,arguments)}finally{CAPX_ON=p}}}
 {const o=cvCapOwned;cvCapOwned=function(kind){try{const P=S.player;if(!P)return o.apply(this,arguments);return clOf(P,kind).used}catch(e){return o.apply(this,arguments)}}}
 // the yard's capital section: the limits first (unless the Capital ships sub-tab already shows them), and why a class is blocked
 {const o=bbCaps;bbCaps=function(P,R){let h=o.apply(this,arguments);if(!h)return h;try{
     for(const[k]of CL_K){const why=clWhy(P,k,null);if(!why||/^Declare/.test(why))continue;
-      h=h.replace(new RegExp(`<button[^>]*data-co="capbld" data-arg="${R.sid}:${k}"[^>]*>[^<]*</button>`),`<span class="req no" title="${esc(why)}">${esc(why)}</span>`)}
+      h=h.replace(new RegExp(`<button[^>]*data-co="capbld" data-arg="${R.sid}:${k}"[^>]*>[^<]*</button>`),`<span class="req no" title="${esc(why)}">${esc(why)}</span>`);
+      // at the limit: one more, and what it costs, under the class's heading
+      if(!/^Limit/.test(why)||!capRight(P)||staLvl(R)<clLvl(k))continue;const q=(P.pq||[]).find(x=>x.sid===R.sid&&x.kind===k),i=h.indexOf(`<b style="flex:1">${CL_K.find(r=>r[0]===k)[1]} `),j=i<0?-1:h.indexOf('<div class="tblw">',i);if(j<0)continue;
+      h=h.slice(0,j)+`<div class="capx" style="display:flex;gap:10px;align-items:center;margin:0 0 6px"><span class="note" style="flex:1;margin:0">${q&&q.over?'Queued beyond the limit. Afloat, it adds':'One more adds'} ${esc(capxTxt(P,k))}.</span>${q&&q.over?'':capxBtn(R.sid,k)}</div>`+h.slice(j)}
     if(!CL_INTAB){const i=h.indexOf('</p>');const p=clPanel(P,R).replace('margin-top:0','margin-top:12px');h=i<0?h+p:h.slice(0,i+4)+p+h.slice(i+4)}}catch(e){console.error(e)}return h}}
 // Build & upgrade → Capital ships: the limits at the top
 {const o=bbBuild;bbBuild=function(P,R,dock){if(!(typeof cuqOpen==='function'&&cuqOpen(P))||coBSub!=='caps')return o.apply(this,arguments);
@@ -51327,6 +51370,8 @@ try{const A4=ACTS.find(a=>a.n===4);if(A4&&!A4.steps.some(x=>x[0]==='iv_pbshelf')
 // 4. Strain: a faction past OVR.from (6) systems pays garrison pay for every base but its capital (it has no home systems) from the base
 //    owner's company treasury (or credits before it opens) to the Compact, its colonies lose loyalty, and a base whose colonies
 //    riot declares for the Freeport Compact (the powers then court it; it never goes back to the faction).
+//    Capital ships beyond the faction's limits (1547_caplimits.js; Matt, 30 Dec 2026) add to it: each strains every base, the
+//    capital included and at any size, as CAPX.w more systems would; colonies feel only CAPX.loy of it, within OVR.cap.
 // Persistent copy only; everything is a wrapper here. On the server only the host decides (NET.cl never sieges or pays).
 const PFL={every:2,focus:3};
 let PFL_FIGHT=null,PFL_SID=null;
@@ -51386,9 +51431,13 @@ function pflPair(a,b){if(a==='player'&&FAC_IDS.includes(b))return b;if(b==='play
 // ---- 4. strain on a faction past OVR.from systems (912_overreach.js's numbers)
 // the faction's capital: its head's first Station, else its head's first base
 function pflCap(k){let st=null,any=null;for(const sid in S.stations){const R=S.stations[sid];if(!R||R.owner!=='player'||ascpPfOf(R.pid)!==k)continue;if(R.pid===String(k).slice(3)){if(R.pst&&!st)st=sid;if(!any)any=sid}}return st||any}
-function pflStrain(k,sid,pc){pc=pc||ascpPfCounts();const over=(pc[k]||0)-OVR.from;if(over<=0)return 0;const cap=pflCap(k);if(sid===cap)return 0;
-  const h=cap&&HOP[cap]?Math.min(6,HOP[cap][sid]||0):0,R=S.stations[sid];let s=OVR.k*over*(1+OVR.far*h/6);
+// the strain one system over puts on this base
+function pflPer(k,sid,cap){const h=cap&&HOP[cap]?Math.min(6,HOP[cap][sid]||0):0,R=S.stations[sid];let s=OVR.k*(1+OVR.far*h/6);
   if(R&&R.built&&S.T-R.built<OVR.freshT)s*=OVR.fresh;if(S.hegemon===k)s*=OVR.heg;return s}
+// the part of a base's strain that comes from capital ships beyond the limits
+function pflShips(k,sid){const n=capxSys(k);return n>0?n*pflPer(k,sid,pflCap(k)):0}
+function pflStrain(k,sid,pc){pc=pc||ascpPfCounts();const cap=pflCap(k),over=sid===cap?0:Math.max(0,(pc[k]||0)-OVR.from),n=over+capxSys(k);
+  return n>0?n*pflPer(k,sid,cap):0}
 // garrison pay from the base owner's company treasury (or their credits before it opens) to the Compact
 function pflPay(P,n){n=Math.floor(n);if(!P||n<=0)return 0;const tr=typeof coFunded==='function'&&coFunded(P);
   const have=tr?(S.econ.treasury[P.co.w]||0):(P.credits||0),m=Math.max(0,Math.min(n,have));if(!m)return 0;
@@ -51405,7 +51454,7 @@ function pflOvrHour(h){const pc=ascpPfCounts();
 {const o=ovrHour;ovrHour=function(h){const r=o.apply(this,arguments);try{if(pflOn())pflOvrHour(h)}catch(e){console.error(e)}return r}}
 // a faction's colonies in a strained system lose loyalty, capped as the powers' are
 {const o=coTick;coTick=function(c){const r=o.apply(this,arguments);try{if(pflOn()&&!NET.cl&&c&&c.owner==='player'&&c.pid){const k=ascpPfOf(c.pid),R=S.stations[c.sid];
-    if(k&&R&&R.owner==='player'&&ascpPfOf(R.pid)===k){const st=pflStrain(k,c.sid);if(st>0)loyAdd(c,-Math.min(st,OVR.cap)*coH())}}}catch(e){console.error(e)}return r}}
+    if(k&&R&&R.owner==='player'&&ascpPfOf(R.pid)===k){const st=pflStrain(k,c.sid),sh=pflShips(k,c.sid);if(st>0)loyAdd(c,-Math.min(st-sh*(1-CAPX.loy),OVR.cap)*coH())}}}catch(e){console.error(e)}return r}}
 
 //@src persist/1559_bayfit.js
 // ============================================================ capital bays fit their hulls (Matt, 14 Dec 2026; persistent galaxy only, looks only)
@@ -52707,28 +52756,31 @@ function sbBook(R,n,why){n=Math.round(n);if(!R||!n)return;const E=R.eco=R.eco||[
 {const o=pflStrain;pflStrain=function(k,sid){if(SB_IN)SB_SID=sid;return o.apply(this,arguments)}}
 {const o=pflPay;pflPay=function(P,n){const m=o.apply(this,arguments);
   try{if(SB_IN&&m>0&&SB_SID){const R=S.stations[SB_SID],k=R&&ascpPfOf(R.pid),pc=k?ascpPfCounts():{},over=k?(pc[k]||0)-OVR.from:0;
-    sbBook(R,-m,`Overreach strain: ${k?ascpName(k):'your faction'} holds ${pc[k]||0} systems, ${Math.max(0,over)} over ${OVR.from}; garrison pay to the Compact`)}}catch(e){console.error(e)}
+    sbBook(R,-m,`Overreach strain: ${k?ascpName(k):'your faction'} holds ${pc[k]||0} systems, ${Math.max(0,over)} over ${OVR.from}${k?sbShipTxt(k):''}; garrison pay to the Compact`)}}catch(e){console.error(e)}
   return m}}
+// capital ships beyond the limits, in words (1547_caplimits.js)
+function sbShipTxt(k){const o=capxOver(k),L=CL_K.filter(r=>o[r[0]]>0).map(r=>`${o[r[0]]} ${o[r[0]]===1?r[1]:r[0]==='car'?'Carriers':r[2]}`);
+  return L.length?`, and ${L.join(', ')} beyond the capital limits (the strain of ${capxSys(k)} more systems)`:''}
 // a pilot's strain now: their own bases' hourly garrison pay (what pflOvrHour will charge), the faction's count and its capital
 function sbInfo(P){try{if(!P||typeof pflOn!=='function'||!pflOn())return null;const pc=ascpPfCounts(),rows=[];let k=null;
     for(const R of myDepots(P)){if(R.rebel)continue;const kk=ascpPfOf(R.pid);if(!kk)continue;k=k||kk;const st=pflStrain(kk,R.sid,pc);rows.push({R,st,h:OVR.pay*st})}
     if(!k)return null;const n=pc[k]||0,over=n-OVR.from,cap=pflCap(k);
     let last=0;for(const R of myDepots(P))last-=(ecoSum(R,S.T-3600,S.T)[SB.kind]||0);
-    return{k,n,over,cap,rows,rate:rows.reduce((a,x)=>a+x.h,0),last,heg:S.hegemon===k}}catch(e){console.error(e);return null}}
+    return{k,n,over,ships:capxSys(k),cap,rows,rate:rows.reduce((a,x)=>a+x.h,0),last,heg:S.hegemon===k}}catch(e){console.error(e);return null}}
 function sbHtml(I){if(!I)return'';const sg=v=>fmt(Math.round(v));
-  if(I.over<=0)return`<div class="lab" style="margin-top:12px">Overreach strain</div><div class="note" style="margin:2px 0 0">${esc(ascpName(I.k))} holds ${I.n} system${I.n===1?'':'s'}. Strain starts past ${OVR.from}: none now.</div>`;
+  if(I.over<=0&&!I.ships)return`<div class="lab" style="margin-top:12px">Overreach strain</div><div class="note" style="margin:2px 0 0">${esc(ascpName(I.k))} holds ${I.n} system${I.n===1?'':'s'}. Strain starts past ${OVR.from}: none now.</div>`;
   const R=I.rows.filter(x=>x.h>0).sort((a,b)=>b.h-a.h);
-  return`<div class="lab" style="margin-top:12px">Overreach strain · −${sg(I.rate)} cr/h</div><div class="note" style="margin:2px 0 6px">${esc(ascpName(I.k))} holds ${I.n} systems, ${I.over} over ${OVR.from}. Every base outside the capital${I.cap?` (${esc(DEF[I.cap].name)}, free)`:''} pays garrison wages to the Compact from your company treasury (your credits before it opens), more the further it lies from the capital${I.heg?', and a quarter more as hegemon':''}. Its colonies also lose loyalty. Paid in the last hour: ${sg(I.last)} cr.</div>`+
+  return`<div class="lab" style="margin-top:12px">Overreach strain · −${sg(I.rate)} cr/h</div><div class="note" style="margin:2px 0 6px">${esc(ascpName(I.k))} holds ${I.n} systems, ${Math.max(0,I.over)} over ${OVR.from}${esc(sbShipTxt(I.k))}. Every base outside the capital${I.cap?` (${esc(DEF[I.cap].name)}, ${I.ships?'which pays for the ships only':'free'})`:''} pays garrison wages to the Compact from your company treasury (your credits before it opens), more the further it lies from the capital${I.heg?', and a quarter more as hegemon':''}. Its colonies also lose loyalty. Paid in the last hour: ${sg(I.last)} cr.</div>`+
     R.map(x=>`<div class="coln"><span style="flex:1">${esc(x.R.name)}</span><span class="mono" style="color:var(--danger)">−${sg(x.h)}/h</span></div>`).join('')}
 // ---- Income (company view): the strain explained under "Where it came from"
 {const o=ctEcHtml;ctEcHtml=function(P){let h=o.apply(this,arguments);try{if(coPk.economy!=='co')return h;const I=sbInfo(P);if(!I)return h;
     const i=h.lastIndexOf('<div class="note" style="margin-top:12px">Colony taxes are new money');if(i<0)return h;
     h=h.slice(0,i)+sbHtml(I)+h.slice(i)}catch(e){console.error(e)}return h}}
 // ---- Summary: the Last hour tile names the strain; "Needs you" carries the rate
-{const o=uxOverview;uxOverview=function(P){let h=o.apply(this,arguments);try{const I=sbInfo(P);if(!I||!(I.last>0||I.over>0&&I.rate>0))return h;
+{const o=uxOverview;uxOverview=function(P){let h=o.apply(this,arguments);try{const I=sbInfo(P);if(!I||!(I.last>0||I.rate>0))return h;
     h=h.replace(/(<span class="lab" style="margin:0">Last hour<\/span><b class="mono"[^>]*>[^<]*<\/b><span class="note" style="margin:0">)([^<]*)(<\/span>)/,(m,a,b,c)=>`${a}${b} · strain −${fmt(Math.round(I.last))}${c}`)}catch(e){console.error(e)}return h}}
-{const o=uxAlerts;uxAlerts=function(P){const A=o.apply(this,arguments);try{const I=sbInfo(P);if(I&&I.over>0&&I.rate>0)
-    A.push(['var(--danger)',`Overreach strain: ${esc(ascpName(I.k))} holds ${I.n} systems, ${I.over} over ${OVR.from}. Garrison pay costs your bases −${fmt(Math.round(I.rate))} cr/h`,'uxgo','overview:income','See income'])}catch(e){console.error(e)}return A}}
+{const o=uxAlerts;uxAlerts=function(P){const A=o.apply(this,arguments);try{const I=sbInfo(P);if(I&&I.rate>0)
+    A.push(['var(--danger)',`Overreach strain: ${esc(ascpName(I.k))} holds ${I.n} systems, ${Math.max(0,I.over)} over ${OVR.from}${esc(sbShipTxt(I.k))}. Garrison pay costs your bases −${fmt(Math.round(I.rate))} cr/h`,'uxgo','overview:income','See income'])}catch(e){console.error(e)}return A}}
 
 // ============================================================ Graphics phase 2, second pass (Matt, 14 Dec 2026)
 // "no there are more steps": phase 2's remaining effects, drawn in the effects pass (1661_gfxfx.js) from the atlas cells that
@@ -63627,7 +63679,7 @@ function sloFill(c){const D=S.stations[c.dest];if(!D||D.owner!=='player')return;
     else{const t=haulSend('neutral',R.sid,c.dest,{[k]:got},SLO.key+c.pqx+':'+S.nextId,`supplies for ${D.name}`);if(!t){inv.add(fs,k,got);return}t.depSid=c.dest;t.pqs=c.pqx}
     transfer('player','neutral',c.unit*got);R.mk[k]=(R.mk[k]||0)-got;c.n-=got;resPrice(c)}}
 // which queued capitals of one pilot have no room under the limit; those already holding or awaiting a Seal count first
-function sloWaits(P){const out=new Set();for(const k of['esc','dst','car']){const L=(P.pq||[]).filter(x=>x.kind===k);if(!L.length)continue;const C=clOf(P,k);let room=C.cap-C.used;
+function sloWaits(P){const out=new Set();for(const k of['esc','dst','car']){const L=(P.pq||[]).filter(x=>x.kind===k&&!x.over);if(!L.length)continue;const C=clOf(P,k);let room=C.cap-C.used;
     const has=x=>(x.fund&&x.fund.seal>0)||sloWay(x,'seal')>0;for(const x of[...L.filter(has),...L.filter(x=>!has(x))])if(room>0)room--;else if(!has(x))out.add(x.id)}return out}
 function sloTick(){if(NET.cl||!S||!S.contracts)return;const Q={},full=new Set();
   for(const L of resPlayerQueues()){if(!L.length)continue;for(const x of L){Q[x.id]=x;delete x.way;delete x.full}
@@ -63638,9 +63690,9 @@ function sloTick(){if(NET.cl||!S||!S.contracts)return;const Q={},full=new Set();
   S.contracts=S.contracts.filter(c=>!(c.pq&&FP_ONLY.has(c.item)&&Q[c.pqx]&&!(c.n>0)))}
 {const o=resPlayerTick;resPlayerTick=function(){const r=o.apply(this,arguments);if(!CTX)try{sloTick()}catch(e){console.error(e)}return r}}
 // the queue, on the Works view and the Company screen: what is on its way
-function sloNote(h,P){for(const x of(P&&P.pq)||[]){if(!x.way&&!x.full)continue;
-  const s=x.way?'On its way by Compact freighter: '+Object.keys(x.way).map(k=>`${x.way[k]} ${ITEMS[k].name}`).join(', '):'No room under the capital limit yet: its Compact Seals are bought when there is.';
-  h=h.replace(`data-arg="${x.id}">Cancel</button>`,m=>`${m}<div class="note">${esc(s)}</div>`)}return h}
+function sloNote(h,P){for(const x of(P&&P.pq)||[]){if(!x.way&&!x.full&&!x.over)continue;
+  const s=x.over&&!x.way?'Will be laid down beyond the capital limit, at a cost in strain.':x.way?'On its way by Compact freighter: '+Object.keys(x.way).map(k=>`${x.way[k]} ${ITEMS[k].name}`).join(', '):'No room under the capital limit yet: its Compact Seals are bought when there is.';
+  h=h.replace(`data-arg="${x.id}">Cancel</button>`,m=>`${m}${x.full&&!x.over?' '+capxBtn(x.sid,x.kind):''}<div class="note">${esc(s)}</div>`)}return h}
 {const o=worksHtml;worksHtml=function(c,P){const h=o.apply(this,arguments);try{return sloNote(h,P)}catch(e){console.error(e);return h}}}
 {const o=coDetail;coDetail=function(P){const h=o.apply(this,arguments);try{return sloNote(h,P)}catch(e){console.error(e);return h}}}
 // the powers' Seal runs and ordinary merchants see the shelf without the pilots' share
@@ -63976,6 +64028,74 @@ function jtwGone(j){if(j.kind==='rig'){const[sid,i]=j.item.split('~'),s=PLANETS[
   const L=pjList(),n=L.indexOf(j);return L.some((x,i)=>x!==j&&x.kind===j.kind&&x.item===j.item&&x.pid===j.pid&&(x.state==='taken'||x.state==='open'&&i<n))?'another of your jobs is for the same place':''}
 {const o=pjTick;pjTick=function(){try{if(!NET.cl&&S&&!S.unb)for(const j of pjList()){if(j.state!=='open'||!JTW.kinds.includes(j.kind))continue;const why=jtwGone(j);if(!why)continue;
     j.state='done';j.msg='withdrawn: '+why;keyFeed(j.pid,`📋 ${pjTitle(j)}: withdrawn, ${why}. No fee.`,'info')}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+
+//@src persist/2168_capbeyond.js
+// ==== Any faction builds capitals beyond its limits, and capitals can be decommissioned (Matt, 30 Dec 2026)
+// "I meant any faction. And yes need to have a decommission option. Easy on the loyalty one… I wanted it to be strain."
+// The cost is in 1547_caplimits.js (CAPX), 912_overreach.js (the powers' strain, the Brood's upkeep) and 1557_pflead.js. Here:
+//  1. A power at war whose fleet is full (every class at its limit, afloat or in the slip) goes on to CAPB.plan: 2 Escorts, a
+//     Destroyer and a Carrier over, in that order, before station works, as long as its treasury holds CAPB.hours hours of all the
+//     garrison pay it would then owe. It is a project like any other: the same yard, slip, kit, funding and supply orders.
+//  2. The Brood does the same from the ore left over after all its other steps, while its biomass covers its runway.
+//  3. Decommission: a capital of your own lying at one of your Stations with an Orbital Shipyard is broken up; every part it holds
+//     (hull, upgrades, craft, stores) goes into that Station's store. Its strain ends at once. Two presses. A power that can no
+//     longer pay CAPB.shed hours of its garrisons breaks up a ship over the limit the same way, at one of its stations.
+// Parts only move, so the ledger stays exact.
+const CAPB={hours:24,shed:2,calm:60,every:60,plan:[['esc',1],['esc',2],['dst',1],['car',1]]};
+const CAPB_EV={esc:'escbuild',dst:'dstbuild',car:'frigbuild'},CAPB_N={esc:'an Escort',dst:'a Destroyer',car:'a Carrier'};
+function capbOn(){return!!(S&&!S.training&&!NET.cl&&S.glen==='persist')}
+function capbSlip(f,k){return(S.events||[]).some(e=>e.type===CAPB_EV[k]&&e.att===f&&e.stage!=='done')}
+// the class faction f would build next beyond its limits: null while any class still has room, or its slip is busy
+function capbNext(f){const cap={esc:ESC_CAP[f]||0,dst:DST.cap,car:1},n={esc:facEsc(f).length,dst:facDst(f).length,car:facCar(f).length},sl={};
+  for(const k in n){sl[k]=capbSlip(f,k);if(sl[k])n[k]++;if(n[k]<cap[k])return null}
+  for(const[k,m]of CAPB.plan)if(n[k]-cap[k]<m)return sl[k]?null:k;return null}
+// a power's garrison pay an hour with x systems' worth of strain more
+function capbPay(f,x){const n=controlCounts();let s=0;for(const sid in S.stations){const R=S.stations[sid];if(R&&R.owner===f&&!R.rebel)s+=ovrStrain(f,sid,n)+(x||0)*ovrPer(f,sid)}return s*OVR.pay}
+function capbWar(f){return!!(S.ai&&S.ai[f]&&S.ai[f].war>S.T)}
+function capbCan(f,k){return(S.econ.treasury[f]||0)>=CAPB.hours*capbPay(f,CAPX.w[k])}
+{const o=resWant;resWant=function(f){const w=o.apply(this,arguments);try{if(w&&w.k!=='dev'||!capbOn()||!S.yards[f]||!capbWar(f))return w;const k=capbNext(f);
+    if(k&&capbCan(f,k))return{k,cost:k==='esc'?escCostF(f):k==='dst'?dstCost(f):carCostF(f),over:1}}catch(e){console.error(e)}return w}}
+// one being funded is kept until it can't be paid for or a class falls below its limit
+{const o=resStillWanted;resStillWanted=function(f,P){if(!P||!P.over)return o.apply(this,arguments);return capbOn()&&!!S.yards[f]&&capbNext(f)===P.k&&capbCan(f,P.k)}}
+{const o=resStart;resStart=function(f,P){const r=o.apply(this,arguments);if(r&&P&&P.over&&!STRAT_SIM())allFeed(`${FACTIONS[f].short} is building ${CAPB_N[P.k]} beyond its capital limit, and its garrisons will pay for it.`,'news');return r}}
+// ---- the Brood: grown at a node from what is left over
+function capbBrood(){const f='brood',T=S.T;if(T<BAL.brLevT||!bloomNodes().length||bioFill()<1)return;const k=capbNext(f);if(!k)return;
+  const M=bloomMass(k==='esc'?escCost(f):k==='dst'?dstCost(f):withSeal(CARRIER_COST,f,CAP_SEAL.carrier));if(bioMass()-M<bioRunway())return;
+  const L=bloomNodes(),fr=L.filter(bloomFront);for(const R of(fr.length?fr:L).slice().sort((a,b)=>invMass(dStore(b))-invMass(dStore(a)))){const kit=bloomPay(R,M,'swarm');if(!kit)continue;
+    S.events.push({id:S.nextId++,type:CAPB_EV[k],t0:T,yard:f,att:f,sector:R.sid,force:kit,until:T+(k==='esc'?ESCORT_TIME:k==='dst'?ESCORT_TIME*DST.timeK:FRIGATE_TIME),stage:'building',bloom:1});
+    sidFeed(R.sid,`⚠ ${R.name} in ${DEF[R.sid].name} is swelling: the Brood is growing one more capital than its Bloom can easily feed.`,'warn');return}}
+// ---- breaking a ship up
+function capbBreak(t,to){const w=WORLDS[t.sector];if(w){const e=w.ents.find(x=>x.alive&&x.tok===t);if(e)inW(w,()=>despawnFrigate(e))}
+  for(const k of['load','store','upMat'])if(t[k]){inv.addAll(to,t[k]);t[k]={}}
+  if(t.fab){inv.addAll(to,t.fab.kit||{});t.fab=null}S.frigates=S.frigates.filter(x=>x!==t)}
+// why your ship can't be decommissioned now ('' when it can)
+function capbWhy(P,t){if(!t||!cuqMine(t,P)||t.cmd)return'That isn\'t one of your capital ships.';const R=S.stations[t.sector],at=DEF[t.sector]?DEF[t.sector].name:'?';
+  if(!R||!pqOwnR(P,R)||!isPSta(R)||!hasB(R,'yard'))return`Bring ${cuqName(t)} to one of your Stations with an Orbital Shipyard to decommission it (it is at ${at}).`;
+  if(t.dest&&t.dest!==t.sector||t.jumpTo)return`${cuqName(t)} is under way: let it arrive first.`;
+  if(t.fightT!=null&&S.T-t.fightT<CAPB.calm)return`${cuqName(t)} is in a fight.`;
+  if(sortiesOf(t).length)return`${cuqName(t)}'s craft are out on a strike: wait for them.`;
+  for(const pid in S.pilots||{}){const Q=S.pilots[pid];if(Q&&Q.docked==='bridge'&&String(Q.bridgeId)===String(t.id))return`A pilot is aboard ${cuqName(t)}.`}
+  return''}
+function capbDecom(P,id){const t=(S.frigates||[]).find(x=>String(x.id)===String(id)),why=capbWhy(P,t);if(why)return why;const R=S.stations[t.sector],n=cuqName(t),b=capxSys(capxFac(P));
+  capbBreak(t,R.stock);if(P.cuq)P.cuq=P.cuq.filter(x=>x.t!==t.id);const a=capxSys(capxFac(P));
+  return`✓ ${n} is decommissioned at ${R.name}. Its parts are in the Station's store${b>a?`, and your faction carries the strain of ${b-a} fewer systems`:''}.`}
+let CAPB_ASK=null;
+{DOCK_ACT.on(['capdecom'],o=>function(act,arg){if(act!=='capdecom')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}dockErr=capbDecom(S.player,arg);try{renderDock()}catch(e){}return},'2168_capbeyond');
+ DOCK_ACT.on(['capdecask'],o=>function(act,arg){if(act!=='capdecask')return o.apply(this,arguments);CAPB_ASK=arg||null;dockErr='';try{renderDock()}catch(e){}return},'2168_capbeyond');}
+try{CO_REMOTE.add('capdecom')}catch(e){}
+{const o=coClick;coClick=function(act,arg){if(act==='capdecask'){CAPB_ASK=arg||null;coErr='';renderCompany();return}
+  if(act==='capdecom'){CAPB_ASK=null;if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}dockErr='';dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
+// each ship's row in Capital ships: Decommission, then a second press to confirm
+{const o=cuqHtml;cuqHtml=function(P,R){let h=o.apply(this,arguments);try{for(const t of cuqShips(P)){const b=(a,x,s)=>`<button class="btn sm" type="button" data-co="${a}" data-act="${a}" data-arg="${x}">${s}</button>`,why=capbWhy(P,t),
+      mk=`<b>${esc(cuqName(t))}</b><br>`,i=h.indexOf(mk);if(i<0)continue;const j=h.indexOf('</td>',i);if(j<0)continue;
+      const x=why?(/^Bring/.test(why)?'':`<br><span class="note" style="margin:0">${esc(why)}</span>`):CAPB_ASK===String(t.id)?`<div class="note" style="margin:4px 0">Break it up for good? Its parts go into ${esc(S.stations[t.sector].name)}'s store.</div>${b('capdecom',t.id,'Yes, break it up')} ${b('capdecask','','Keep it')}`:`<div style="margin:4px 0 0">${b('capdecask',t.id,'Decommission')}</div>`;
+      h=h.slice(0,j)+x+h.slice(j)}}catch(e){console.error(e)}return h}}
+// ---- a power that can't pay its garrisons sheds a ship over the limit
+function capbShed(f){const o=capxOver(f),k=['car','dst','esc'].find(x=>o[x]>0);if(!k||(S.econ.treasury[f]||0)>=CAPB.shed*capbPay(f,0))return;
+  const t=S.frigates.find(x=>x.side===f&&!x.owner&&!x.cmd&&clIs(k,x)&&!x.live&&!(x.dest&&x.dest!==x.sector)&&!(S.T-(x.fightT==null?-1e9:x.fightT)<CAPB.calm)&&!sortiesOf(x).length&&S.stations[x.sector]&&S.stations[x.sector].owner===f);if(!t)return;
+  capbBreak(t,S.econ.stock[f]);if(!STRAT_SIM())allFeed(`${FACTIONS[f].short} has broken up ${capName(t)} ${t.name}: it could not pay for a fleet beyond its limit.`,'news')}
+function capbTick(){if(!capbOn())return;if(S.capbT!=null&&S.T-S.capbT<CAPB.every)return;S.capbT=S.T;for(const f of FAC_IDS)capbShed(f);if(BIO.on)capbBrood()}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{capbTick()}catch(e){console.error(e)}return r},'2168_capbeyond');}
 
 //@src 17_main.js
 // ============================================================ main loop
