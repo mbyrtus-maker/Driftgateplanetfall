@@ -350,3 +350,5 @@
 2162_farmrule.js
 2165_jobtwice.js
 2168_capbeyond.js
+2171_patrolsafe.js
+2174_partship.js

@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'b75229e2fd',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'50734d0c56',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -63656,7 +63656,8 @@ coSub.jobs='posted';
 // Why: a freeport sells into a supply order only what its shelf holds above RES.fpKeep, 27 units (628_reserve.js resFreeports),
 // but its works stop at 4 Seals and 6 Calibration Matrices (FP_MAKE), so it could never sell one. Nobody else makes them.
 // Now, each minute, for the parts only the Compact makes (FP_ONLY):
-//  1. The nearest freeport that has one sells it into the order, at the order's price, from the credits of the pilot who queued it.
+//  1. The nearest freeport that has one sells it into the order, at the order's price, from the credits of the pilot who queued it,
+//     or their company treasury when those run short (31 Dec 2026: Matt had 4,485 cr of his own and 85 million in the treasury).
 //     The order offers at least what that freeport asks, since there is no other seller, up to the most any order pays (RES.pMax).
 //  2. A Compact freighter carries it to the base, in view and out of view, and can be raided on the way. The order comes off the
 //     board while the goods fly and goes back up if they are lost. The queue says what is on its way.
@@ -63673,14 +63674,16 @@ function sloFrom(k,to){let B=null,bh=1e9;for(const F of FREEPORTS){const R=S.sta
 function sloFill(c){const D=S.stations[c.dest];if(!D||D.owner!=='player')return;const k=c.item;
   for(let g=0;g<FREEPORTS.length&&c.n>0;g++){const R=sloFrom(k,c.dest);if(!R)return;const fs=dStore(R);mkOf(R);
     const ask=Math.ceil(stPrice(R,k));if(c.unit<ask){c.unit=Math.min(ask,Math.ceil(baseValue(k)*RES.pMax));resPrice(c)}if(c.unit<ask)return;
-    const m=Math.min(Math.floor(fs[k]),c.n,Math.floor((S.player.credits||0)/c.unit));if(m<1)return;
+    const payer=(S.player.credits||0)>=c.unit?'player':dlPayer(S.player);
+    const m=Math.min(Math.floor(fs[k]),c.n,Math.floor((payer==='player'?S.player.credits||0:S.econ.treasury[payer]||0)/c.unit));if(m<1)return;
     const got=inv.take(fs,k,m);if(!got)return;
     if(R.sid===c.dest)inv.add(D.stock,k,got);
     else{const t=haulSend('neutral',R.sid,c.dest,{[k]:got},SLO.key+c.pqx+':'+S.nextId,`supplies for ${D.name}`);if(!t){inv.add(fs,k,got);return}t.depSid=c.dest;t.pqs=c.pqx}
-    transfer('player','neutral',c.unit*got);R.mk[k]=(R.mk[k]||0)-got;c.n-=got;resPrice(c)}}
-// which queued capitals of one pilot have no room under the limit; those already holding or awaiting a Seal count first
+    transfer(payer,'neutral',c.unit*got);R.mk[k]=(R.mk[k]||0)-got;c.n-=got;resPrice(c)}}
+// which queued capitals of one pilot have no room under the limit: the ones closest to finished get the room. (Until 31 Dec 2026 those
+// holding a Seal came first; in Matt's save three of them lacked a Keel, took all the room, and the finished ones got no Seal.)
 function sloWaits(P){const out=new Set();for(const k of['esc','dst','car']){const L=(P.pq||[]).filter(x=>x.kind===k&&!x.over);if(!L.length)continue;const C=clOf(P,k);let room=C.cap-C.used;
-    const has=x=>(x.fund&&x.fund.seal>0)||sloWay(x,'seal')>0;for(const x of[...L.filter(has),...L.filter(x=>!has(x))])if(room>0)room--;else if(!has(x))out.add(x.id)}return out}
+    const m=x=>{const l=resLeft(x);delete l.seal;return resVal(l)};for(const x of L.map(x=>[m(x),x]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]))if(room>0)room--;else out.add(x.id)}return out}
 function sloTick(){if(NET.cl||!S||!S.contracts)return;const Q={},full=new Set();
   for(const L of resPlayerQueues()){if(!L.length)continue;for(const x of L){Q[x.id]=x;delete x.way;delete x.full}
     const by=L[0].by,run=()=>{for(const id of sloWaits(S.player)){full.add(id);Q[id].full=1}};try{if(pqGuestKey(by))runAs(by,run);else run()}catch(e){console.error(e)}}
@@ -63691,7 +63694,7 @@ function sloTick(){if(NET.cl||!S||!S.contracts)return;const Q={},full=new Set();
 {const o=resPlayerTick;resPlayerTick=function(){const r=o.apply(this,arguments);if(!CTX)try{sloTick()}catch(e){console.error(e)}return r}}
 // the queue, on the Works view and the Company screen: what is on its way
 function sloNote(h,P){for(const x of(P&&P.pq)||[]){if(!x.way&&!x.full&&!x.over)continue;
-  const s=x.over&&!x.way?'Will be laid down beyond the capital limit, at a cost in strain.':x.way?'On its way by Compact freighter: '+Object.keys(x.way).map(k=>`${x.way[k]} ${ITEMS[k].name}`).join(', '):'No room under the capital limit yet: its Compact Seals are bought when there is.';
+  const s=x.over&&!x.way?'Will be laid down beyond the capital limit, at a cost in strain.':x.way?'On its way by Compact freighter: '+Object.keys(x.way).map(k=>`${x.way[k]} ${ITEMS[k].name}`).join(', '):'No room under the capital limit yet: the parts it still lacks are bought and sent when there is.';
   h=h.replace(`data-arg="${x.id}">Cancel</button>`,m=>`${m}${x.full&&!x.over?' '+capxBtn(x.sid,x.kind):''}<div class="note">${esc(s)}</div>`)}return h}
 {const o=worksHtml;worksHtml=function(c,P){const h=o.apply(this,arguments);try{return sloNote(h,P)}catch(e){console.error(e);return h}}}
 {const o=coDetail;coDetail=function(P){const h=o.apply(this,arguments);try{return sloNote(h,P)}catch(e){console.error(e);return h}}}
@@ -64096,6 +64099,62 @@ function capbShed(f){const o=capxOver(f),k=['car','dst','esc'].find(x=>o[x]>0);i
   capbBreak(t,S.econ.stock[f]);if(!STRAT_SIM())allFeed(`${FACTIONS[f].short} has broken up ${capName(t)} ${t.name}: it could not pay for a fleet beyond its limit.`,'news')}
 function capbTick(){if(!capbOn())return;if(S.capbT!=null&&S.T-S.capbT<CAPB.every)return;S.capbT=S.T;for(const f of FAC_IDS)capbShed(f);if(BIO.on)capbBrood()}
 {TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{capbTick()}catch(e){console.error(e)}return r},'2168_capbeyond');}
+
+//@src persist/2171_patrolsafe.js
+// ==== Your capital ships don't patrol into enemy guns (Matt, 31 Dec 2026: "I dont' see any capital ships for my side yet, each
+// station says I'm building beyond the limit"; persistent test copy only)
+// In his save the Escorts were built, one after another, and each was lost within minutes of its launch. The stand-in (rgStrike)
+// and the overseer (ovDefend) give every capital a patrol of a base "and its neighbours", and zmRoute (196_zoom.js) lists every
+// neighbour but home and freeport systems: from Umbral Deep the next stop was The Bloom, the Brood's hive, where they died at once.
+// frigHop also took any shortest way, through a hostile system as readily as round it.
+// Now, for any pilot's capital:
+//  - a patrol skips a neighbour with a hostile station, a hostile capital or the Brood Queen in it, for as long as it is there.
+//    The system the patrol is of is always kept: that is where it was sent (a strike's target, a base under attack).
+//  - on its way anywhere it goes round such systems when there is a way round; where it was sent is never changed.
+function psvBad(sid,t){const R=S.stations[sid];if(R&&R.hull>0&&hostileStationAt(sid,t.side))return true;if(S.dev&&S.dev.sid===sid&&(S.dev.st==='queen'||S.dev.st==='chrysalis'))return true;
+  return(S.frigates||[]).some(o=>o!==t&&o.hull>0&&o.sector===sid&&hostE(t.side,o))}
+// the next system on the shortest way that keeps out of dangerous ones, or null when there is none
+function psvHop(t){const to=t.dest,seen={[t.sector]:1};let Q=[];for(const n of NEIGH[t.sector])if(n===to)return n;else if(!psvBad(n,t)){seen[n]=1;Q.push([n,n])}
+  while(Q.length){const N=[];for(const[at,first]of Q)for(const n of NEIGH[at]){if(n===to)return first;if(seen[n])continue;seen[n]=1;if(!psvBad(n,t))N.push([n,first])}Q=N}return null}
+{const o=frigHop;frigHop=function(t){const n=o.apply(this,arguments);try{if(n&&n!==t.dest&&!t.jumpTo&&S.glen==='persist'&&fOwn(t))return psvHop(t)||n}catch(e){console.error(e)}return n}}
+{const o=zmTick;zmTick=function(){const r=o.apply(this,arguments);if(NET.cl||!S||S.unb||S.glen!=='persist')return r;
+  try{for(const t of S.frigates||[]){const p=t.patrol;if(!p||!fOwn(t)||ccrsMine(t))continue;const N=p.route.length;let k=0;
+    while(k<N&&p.route[p.i%N]!==p.base&&psvBad(p.route[p.i%N],t)){p.i=(p.i+1)%N;k++}if(!k)continue;
+    p.next=0;const to=p.route[p.i%N];if(t.dest!==to){t.dest=to;t.jumpTo=null}}}catch(e){console.error(e)}return r}}
+
+//@src persist/2174_partship.js
+// ==== Your bases send each other the parts a queued project lacks (Matt, 31 Dec 2026; persistent test copy only)
+// In Matt's save eleven of his queued capitals had waited up to 36 hours for one Capital Keel each. A Keel takes 8 Nocxium: four of his
+// bases had it, the others had none, and nobody sells Keels, so the supply orders stayed up. The overseer only made parts at the
+// base that queued the project (1262_ovfab.js).
+// Now, each minute, for a queue whose company has an overseer or stand-in: a part a project lacks, that its own base can't make, is
+// taken from another of the pilot's bases, or made there from its store, nearest first, and goes by the company's own hauler
+// (side 'player', flown in view and out of view, and it can be raided). A sending base keeps PTSH.keep of each ore and of plate for its
+// crews and life support, and whatever its own projects still lack. The supply order drops by what is on its way. A capital with no
+// room under the limit is sent nothing until there is room or it is cleared to go beyond it. Goods only move, so the ledger stays exact.
+const PTSH={key:'ovr:pq:',keep:{plate:20,fe:40,cu:40,ir:40,nu:0},max:12};
+function ptshWay(x,k){let n=0;for(const t of S.traders||[])if(t.psh===x.id&&t.load)n+=t.load[k]||0;return n}
+// how many k base B can spare, up to n, made where need be; takes them out of its store
+function ptshTake(B,k,n,own){const st=B.stock,lo=i=>Math.max(PTSH.keep[i]||0,own[i]||0),c={};let got=0;for(const i in st){const v=Math.floor((st[i]||0)-lo(i));if(v>0)c[i]=v}
+  while(got<n&&((c[k]||0)>=1||ovfTry(c,k,0))){c[k]--;got++;if(!c[k])delete c[k]}if(!got)return 0;
+  // only recipes moved goods, so the store's raw content falls by exactly what is sent
+  for(const i of new Set([...Object.keys(c),...Object.keys(st)])){const dv=(c[i]||0)-Math.max(0,Math.floor((st[i]||0)-lo(i)));if(dv<0)inv.take(st,i,-dv);else if(dv>0)inv.add(st,i,dv)}
+  return got}
+function ptshTick(P){const Q=P.pq||[];if(!Q.length||!ovfAi(P))return;const full=sloWaits(P),bases=myDepots(P).filter(R=>R.stock),own={};
+  for(const x of Q){const L=resLeft(x),o=own[x.sid]=own[x.sid]||{};for(const k in L)o[k]=(o[k]||0)+L[k]}
+  for(const x of Q){const R=S.stations[x.sid];if(!R||R.owner!=='player'||full.has(x.id))continue;const L=resLeft(x);
+    for(const k in L){if(!ovfOk(k))continue;let need=Math.min(PTSH.max,Math.ceil(L[k]-(R.stock[k]||0)-ptshWay(x,k)));if(need<1)continue;
+      for(const B of bases.filter(b=>b!==R&&trPath(b.sid,x.sid)).sort((a,b)=>(HOP[a.sid][x.sid]||0)-(HOP[b.sid][x.sid]||0))){if(need<1)break;
+        const got=ptshTake(B,k,need,own[B.sid]||{});if(!got)continue;
+        const t=haulSend('player',B.sid,x.sid,{[k]:got},PTSH.key+x.id+':'+k+':'+S.nextId,`parts for ${pqName(x)}`);if(!t){inv.add(B.stock,k,got);continue}
+        t.ovk=pkeyOf(P);t.ovTo=x.sid;t.psh=x.id;need-=got;ovfLog(P,`${B.name}: ${ovfWho(P)} sent ${got} ${ITEMS[k].name} to ${R.name} for ${pqName(x)}.`)}}}}
+{const o=resPlayerTick;resPlayerTick=function(){const r=o.apply(this,arguments);if(CTX||NET.cl||!S||S.glen!=='persist')return r;
+  const seen={};for(const Q of resPlayerQueues()){if(!Q.length)continue;const by=Q[0].by,run=()=>ptshTick(S.player);try{if(pqGuestKey(by))runAs(by,run);else run()}catch(e){console.error(e)}
+    for(const x of Q){const w={};for(const k in resLeft(x)){const n=ptshWay(x,k);if(n>0)w[k]=n}if(Object.keys(w).length)x.cow=w;else delete x.cow;seen[x.id]=x}}
+  for(const c of S.contracts||[]){const x=c.pq&&seen[c.pqx],n=x&&x.cow&&x.cow[c.item];if(n){c.n=Math.max(0,c.n-n);resPrice(c)}}
+  S.contracts=(S.contracts||[]).filter(c=>!(c.pq&&seen[c.pqx]&&!(c.n>0)));return r}}
+{const o=sloNote;sloNote=function(h,P){h=o.apply(this,arguments);for(const x of(P&&P.pq)||[]){if(!x.cow)continue;const s='On its way from another of your bases: '+Object.keys(x.cow).map(k=>`${x.cow[k]} ${ITEMS[k].name}`).join(', ');
+  h=h.replace(`data-arg="${x.id}">Cancel</button>`,m=>`${m}<div class="note">${esc(s)}</div>`)}return h}}
 
 //@src 17_main.js
 // ============================================================ main loop
