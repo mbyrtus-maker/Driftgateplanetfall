@@ -20,7 +20,7 @@
 //    owner's company treasury (or credits before it opens) to the Compact, its colonies lose loyalty, and a base whose colonies
 //    riot declares for the Freeport Compact (the powers then court it; it never goes back to the faction).
 //    Capital ships beyond the faction's limits (1547_caplimits.js; Matt, 30 Dec 2026) add to it: each strains every base, the
-//    capital included and at any size, as CAPX.w more systems would; their part of the loyalty loss comes on top of OVR.cap.
+//    capital included and at any size, as CAPX.w more systems would; colonies feel only CAPX.loy of it, within OVR.cap.
 // Persistent copy only; everything is a wrapper here. On the server only the host decides (NET.cl never sieges or pays).
 const PFL={every:2,focus:3};
 let PFL_FIGHT=null,PFL_SID=null;
@@ -103,4 +103,4 @@ function pflOvrHour(h){const pc=ascpPfCounts();
 {const o=ovrHour;ovrHour=function(h){const r=o.apply(this,arguments);try{if(pflOn())pflOvrHour(h)}catch(e){console.error(e)}return r}}
 // a faction's colonies in a strained system lose loyalty, capped as the powers' are
 {const o=coTick;coTick=function(c){const r=o.apply(this,arguments);try{if(pflOn()&&!NET.cl&&c&&c.owner==='player'&&c.pid){const k=ascpPfOf(c.pid),R=S.stations[c.sid];
-    if(k&&R&&R.owner==='player'&&ascpPfOf(R.pid)===k){const st=pflStrain(k,c.sid),sh=pflShips(k,c.sid);if(st>0)loyAdd(c,-(Math.min(st-sh,OVR.cap)+sh)*coH())}}}catch(e){console.error(e)}return r}}
+    if(k&&R&&R.owner==='player'&&ascpPfOf(R.pid)===k){const st=pflStrain(k,c.sid),sh=pflShips(k,c.sid);if(st>0)loyAdd(c,-Math.min(st-sh*(1-CAPX.loy),OVR.cap)*coH())}}}catch(e){console.error(e)}return r}}

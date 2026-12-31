@@ -17,23 +17,30 @@
 // strain per category, escorts being the least and carriers being the most"). At a limit, Build beyond the limit lays down (or
 // queues) one more all the same. While it is afloat it strains the faction as CAPX.w more systems would (1557_pflead.js: garrison
 // pay at every base and loyalty at every colony, the capital's too). It is always a deliberate press (arg 'sid:kind:over'; a
-// queued project carries x.over): an ordinary Queue, the overseer and projects queued before this still wait for room. The powers
-// and the Brood keep to their limits, and so do captures.
+// queued project carries x.over): an ordinary Queue, the overseer and projects queued before this still wait for room, and so
+// do captures. Any faction may do it (Matt, the same day: "I meant any faction"): the powers and the Brood in 2168_capbeyond.js.
+// "Easy on the loyalty… I wanted it to be strain": colonies feel only CAPX.loy of a ship's strain, inside the usual cap (OVR.cap).
 const CL_K=[['esc','Escort','Escorts','escbuild'],['dst','Destroyer','Destroyers','dstbuild'],['car','Carrier','Carrier','frigbuild']];
 let CL_INTAB=false;
 // how many systems' worth of strain each ship beyond its class's limit adds
-const CAPX={w:{esc:2,dst:4,car:8}};
+const CAPX={w:{esc:2,dst:4,car:8},loy:.25};
 let CAPX_ON=false;
-// faction k's ships afloat beyond each limit, and the systems' worth of strain they add (capitals are the head's: only it builds them)
-function capxOver(k){const H=pflHead(k),pid=String(k).slice(3),o={esc:0,dst:0,car:0};if(!H)return o;
-  for(const t of S.frigates||[]){if(!t||t.alive===false||!(t.owner===pid||H===S.player&&cuqMine(t,H)))continue;const c=['esc','dst','car'].find(x=>clIs(x,t));if(c)o[c]++}
-  for(const c in o)o[c]=Math.max(0,o[c]-clCap(c));return o}
+// the faction whose bases pay for P's ships beyond the limits: the one P founded or flies for
+function capxFac(P){const F=P&&facFounder(P);return F?'pf:'+pkeyOf(F):null}
+// faction k's ships afloat beyond each limit (k is 'pf:<founder>', a power or the Brood). A limit is each pilot's own, so a player
+// faction's are summed over its founder and members
+function capxOver(k){if(FACTIONS[k])return{esc:Math.max(0,facEsc(k).length-(ESC_CAP[k]||0)),dst:Math.max(0,facDst(k).length-DST.cap),car:Math.max(0,facCar(k).length-1)};
+  const o={esc:0,dst:0,car:0},by={};
+  for(const t of S.frigates||[]){if(!t||t.alive===false||t.cmd||!(t.owner||t.side==='player'))continue;const c=['esc','dst','car'].find(x=>clIs(x,t));if(!c)continue;
+    const n=by[t.owner||'me']=by[t.owner||'me']||{esc:0,dst:0,car:0};n[c]++}
+  for(const pid in by){const Q=(S.pilots||{})[pid]||(S.player&&pkeyOf(S.player)===pid?S.player:null);if(!Q||capxFac(Q)!==k)continue;for(const c in o)o[c]+=Math.max(0,by[pid][c]-clCap(c))}
+  return o}
 function capxSys(k){const o=capxOver(k);return CAPX.w.esc*o.esc+CAPX.w.dst*o.dst+CAPX.w.car*o.car}
 // what n systems' worth of ship strain costs pilot P's faction: garrison pay an hour, and the most loyalty a colony of it loses an hour
-function capxCost(P,n){const k=ascpPfOf(pkeyOf(P)),r={cr:0,loy:0};if(!k)return r;const cap=pflCap(k);
+function capxCost(P,n){const k=capxFac(P),r={cr:0,loy:0};if(!k)return r;const cap=pflCap(k);
   for(const sid in S.stations){const R=S.stations[sid];if(!R||R.owner!=='player'||R.rebel||ascpPfOf(R.pid)!==k)continue;const s=n*pflPer(k,sid,cap);r.cr+=OVR.pay*s;
-    if((S.cols||[]).some(c=>c.sid===sid&&c.owner==='player'&&ascpPfOf(c.pid)===k))r.loy=Math.max(r.loy,s)}return r}
-function capxTxt(P,kind){const n=CAPX.w[kind],c=capxCost(P,n);return`the strain of ${n} more systems: about −${fmt(Math.round(c.cr))} cr/h in garrison pay${c.loy>0?` and up to −${c.loy.toFixed(1)} loyalty an hour at your colonies`:''}`}
+    if((S.cols||[]).some(c=>c.sid===sid&&c.owner==='player'&&ascpPfOf(c.pid)===k))r.loy=Math.max(r.loy,s*CAPX.loy)}return r}
+function capxTxt(P,kind){const n=CAPX.w[kind],c=capxCost(P,n);return`the strain of ${n} more systems: about −${fmt(Math.round(c.cr))} cr/h in garrison pay${c.loy>=.05?` (and up to −${c.loy.toFixed(1)} loyalty an hour at your colonies)`:''}`}
 function capxBtn(sid,k){return`<button class="btn sm" type="button" data-co="capbld" data-act="capbld" data-arg="${sid}:${k}:over">Build beyond the limit</button>`}
 function clCap(k){return k==='esc'?(ESC_CAP.player||3):k==='dst'?(DST.cap||2):1}
 function clLvl(k){return k==='esc'?3:k==='dst'?DST.lvl:5}
@@ -52,7 +59,7 @@ function clWhy(P,k,R){const L=clOf(P,k);if(typeof capRight==='function'&&!capRig
   if(R&&!hasB(R,'yard'))return'This station has no Orbital Shipyard';
   if(R&&staLvl(R)<L.lvl)return`Needs a level ${L.lvl} station (this one is level ${staLvl(R)})`;return''}
 function clPanel(P,R){const right=typeof capRight!=='function'||capRight(P);
-  let h=`<div class="h3 clh" style="margin-top:0">Capital limits · your faction</div><p class="note" style="margin:0 0 8px">A declared faction may keep ${clCap('esc')} Escorts, ${clCap('dst')} Destroyers and ${clCap('car')} Carrier at once. A ship in your slip counts toward its limit, and each class is laid down one at a time across all your yards. Captured capitals count too; a ship lost frees its place. Queued ships wait for room, unless you build beyond the limit: each Escort over it strains your faction as ${CAPX.w.esc} more systems would, a Destroyer as ${CAPX.w.dst} and a Carrier as ${CAPX.w.car}, for as long as the ship is afloat. That strain falls on every base and colony, your capital included.</p>`;
+  let h=`<div class="h3 clh" style="margin-top:0">Capital limits · your faction</div><p class="note" style="margin:0 0 8px">A declared faction may keep ${clCap('esc')} Escorts, ${clCap('dst')} Destroyers and ${clCap('car')} Carrier at once. A ship in your slip counts toward its limit, and each class is laid down one at a time across all your yards. Captured capitals count too; a ship lost frees its place. Queued ships wait for room, unless you build beyond the limit: each Escort over it strains your faction as ${CAPX.w.esc} more systems would, a Destroyer as ${CAPX.w.dst} and a Carrier as ${CAPX.w.car}, for as long as the ship is afloat. That strain is garrison pay at every base, your capital included; colonies barely feel it. To be rid of one, decommission it at one of your Stations with an Orbital Shipyard.</p>`;
   if(!right)h+=`<p class="note" style="margin:0 0 8px"><span class="req no">Locked</span> ${esc(typeof CAP_RIGHT_MSG==='string'?CAP_RIGHT_MSG:'Capital ships need a declared faction.')}</p>`;
   h+=`<div class="tblw"><table class="t cltbl"><thead><tr><th>Class</th><th class="r">Limit</th><th class="r">Afloat</th><th class="r">In a slip</th><th class="r">Queued</th><th>Station level</th></tr></thead>`;
   for(const[k]of CL_K){const L=clOf(P,k),why=clWhy(P,k,R),room=Math.max(0,L.cap-L.used),lvOk=!R||staLvl(R)>=L.lvl;

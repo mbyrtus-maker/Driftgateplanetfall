@@ -12008,14 +12008,30 @@ Matt: "confusing and conflicting text" ("Bring 1 Station Kit to Bilgewater Depot
 - Found with it: two jobs due at the same moment both counted the same free pilot, so the second went to a power's pilot with no ship behind
   it (against "no one-off contractors", 29 Nov 2026). Each now gets a pilot of its own, or waits (`src/persist/2150_takers.js`).
 
+### Rig jobs find a pilot, and one job for one deposit (Matt, 30 Dec 2026)
+Matt: "seems we're having troubel finding pilots who will build rigs", then "oh someone took the first one". `src/persist/2150_takers.js`,
+`2165_jobtwice.js`; test `tools/tests/persist_takers.js`. Traced on a copy of the live save of that minute.
+- **Not stuck, but slow.** A rig needs a Heavy Hauler (12 Conduit). The freeports had none and only one power did, now and then; a waiting
+  job looked every 2 minutes. Both of his jobs were for the same well, so the second pilot would have found a rig standing there.
+- **Now** hauling independents who fly a Heavy Hauler take rig and Depot jobs too, and a waiting job looks again every tick.
+- **Full galaxy:** all 18 places were taken, 12 by fighters with nothing to do, and no miner was left, so a mining job waited 3 to 55 minutes
+  for someone to die. A fighter idle for an hour now changes trade for a posted job: its parts are sold and its ship is broken up at the
+  freeport for the new one (starter hulls only, the last 4 of a trade stay). The ledger is exact.
+- **One job for one target:** Build a rig, Claim a system, Flip a beacon and Plant a limpet no longer offer or accept a target one of your
+  jobs already has. An open job whose deposit has a rig, or whose twin is under way, is withdrawn with no fee.
+- **Salvage** offers only wrecks that last 15 more minutes; one with a few minutes left was gone before the ship came.
+- On that save every kind of job is taken 3 to 4 minutes after posting (before: mining up to 55, corvette strike 19, salvage 15).
+
 ### Capital ships beyond the limit, at a cost in strain (Matt, 30 Dec 2026; persistent copy)
 Matt: "We need to add the ability for an empire to build capital ships beyond its limit but it adds a lot to strain per category, escorts being the least and carriers being the most." `src/persist/1547_caplimits.js` (`CAPX`), `1557_pflead.js`, `1667_strainbook.js`, `2144_sealorders.js`:
 - The limits (3 Escorts, 2 Destroyers, 1 Carrier) stay, but a declared faction may pass them. At a limit, Build & upgrade → Capital ships offers **Build beyond the limit**, with what one more costs in cr an hour and loyalty. Still one ship of each class in a slip at a time.
 - **Strain:** each ship afloat beyond its class's limit strains the faction as more systems would: **Escort 2, Destroyer 4, Carrier 8** (`CAPX.w`; starting values). It falls on every base, the capital included and even below 6 systems, with the same multipliers as system strain (distance, a new conquest, Hegemon). It ends when the ship is lost. A ship in the slip adds nothing yet.
-- **Loyalty:** strain from systems stays capped at 7 an hour (`OVR.cap`); the ships' part comes on top, uncapped, so stocked and guarded colonies (+8) no longer hold against a big fleet.
-- **On Matt's save of 30 Dec** (18 systems, 13,538 cr an hour of strain): one more Escort costs about 2,331 cr an hour and up to 0.8 loyalty an hour, a Destroyer 4,663 and 1.7, a Carrier 9,325 and 3.3.
+- **Loyalty:** "Easy on the loyalty one… I wanted it to be strain" (Matt, the same day). Colonies feel only a quarter of the ships' strain (`CAPX.loy`), inside the usual cap of 7 an hour (`OVR.cap`); the cost is garrison pay.
+- **On Matt's save of 30 Dec** (18 systems, 13,538 cr an hour of strain): one more Escort costs about 2,331 cr an hour and up to 0.2 loyalty an hour, a Destroyer 4,663 and 0.4, a Carrier 9,325 and 0.8.
 - **Always a deliberate press:** an ordinary Queue, the overseer, and projects queued before this still wait for room. The same press on a queued ship clears it to go over (`x.over`), and only then are its Compact Seals bought.
 - Income, Needs you and each base's booked strain name the ships over the limits.
-- The powers and the Brood keep to their limits (letting them pass needs a war check), and captures still need room. There is no way to scrap a capital; the old refusal said "lose or scrap one" and no longer does.
+- **Any faction (Matt: "I meant any faction"), `src/persist/2168_capbeyond.js`:** a power's ships over its limits strain it by the same weights, its home and core included (`912_overreach.js`). It builds one only at war, with every class full, and with a treasury that covers 24 h of all the garrison pay it would then owe: 2 Escorts, then a Destroyer, then a Carrier (`CAPB.plan`). It is an ordinary project: same yard, slip, kit and supply orders. The Brood has no treasury or colonies, so its extra ships raise its upkeep as 2, 4 or 8 more systems would, and it grows one only from leftover ore with its biomass full. The Unbound have no strain and stay at their limits. Captures still need room.
+- **Decommission (Matt: "need to have a decommission option"):** Build & upgrade → Capital upgrades has **Decommission** on each of your ships lying at one of your Stations with an Orbital Shipyard, with a second press to confirm. Everything aboard (hull parts, upgrades, craft, stores) goes into that Station's store, and its strain ends at once. Refused while it fights, is under way, has craft out on a strike or has a pilot aboard. Only the owner can. A power that can't pay 2 h of its garrisons breaks up its heaviest ship over the limit the same way.
+- A player faction's count is its founder's and members' ships together, each against their own limits.
 - The limits table's last column ran off the Company screen; the answer is now on a line under each class.
-- Test: `tools/tests/persist_caplimits.py` (guest on the real server).
+- Test: `tools/tests/persist_caplimits.py` (guest on the real server; the powers, the Brood and decommissioning too).
