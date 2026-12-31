@@ -12045,3 +12045,12 @@ Matt: "I dont' see any capital ships for my side yet, each station says I'm buil
 - **Replay of his save, 4 game hours:** before, all five Escorts laid down were lost and none was left. After, five Escorts and two Destroyers afloat, none lost. With every queued ship cleared to go beyond the limit: 13 or more afloat, none lost, ledger exact. The replay runs the galaxy out of view, so live fights are not in it.
 - Queued ships still wait at the limit unless Build beyond the limit is pressed.
 - Test: `tools/tests/persist_capqueue.py`.
+
+### No deed where your own colony riots (Matt, 31 Dec 2026; persistent copy)
+Matt said yes to stopping his stand-in from buying Hushfall Depot over and over (63,800 cr each time).
+- **Cause.** Nobody attacked it. Matt's faction owns a small colony in Hushfall, Rime Rest, at loyalty 0. A faction's base rebels when most of the faction's colonies in its system riot (`pflOvrHour`, checked every minute), so the Depot went back to the Freeport Compact within a minute of each purchase. The stand-in then found a rebel deed for sale next door and bought it again ten minutes later. The save's list of the last 60 rebellions is this one Depot 60 times.
+- **Why Rime Rest riots:** a Brood nest on its planet has spread creep to the colony's edge, which costs it 216 loyalty an hour, far more than supplies or guards give back. It recovers once the nest is burned.
+- **Now (`src/persist/2177_riotdeed.js`).** Nobody in a declared faction is sold a deed that would be lost that way: the broker says which colony riots and why. The stand-in also waits while most of its colonies there are only Restless, and buys other systems' deeds meanwhile. A colony sold with the deed isn't counted (it starts afresh).
+- The rebellion rule itself is unchanged, and the credits already spent are not returned.
+- **Replay of his save, 90 game minutes:** no purchase of Hushfall, against one about every ten minutes before; ledger exact.
+- Test: `tools/tests/persist_riotdeed.py`.
