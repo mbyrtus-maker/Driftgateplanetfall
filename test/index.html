@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'6b458debce',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'03c0cd5c82',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -47733,10 +47733,21 @@ DOCK_ACT.on(['mv'],o=>function(act,arg){const m=/^(.+):(in|out):(\d+)$/.exec(Str
 // in view they fight her as any capital. Exceptions: a capital a pilot commands (t.owner), one a pilot has called (t.call), one
 // retreating to repair (t.crt), and an escort out of ammunition going home to refill. When she is dead (or the power is no longer
 // held back) the hunters are released to their normal orders. Every pilot is told once per Devouring when a power turns on her.
+// (Matt, 1 Jan 2027, chose "Hunt the Queen, then guard home") Once she has hatched EVERY power hunts her, not only one held back: in
+// his galaxy his own faction was the one she held back, so no power sent a ship and she lived for a day. The chrysalis is still hunted
+// only by a power held back. Hunters are now picked as whole groups (a carrier or destroyer with its escorts, 655_capgroup.js) that
+// fit in the half, then lone escorts; before, an escort was picked by itself and its group's orders called it back every tick.
 const QHUNT={off:0,share:.5};
 function qhOn(){return!!(ascpOn()&&S.dev&&(S.dev.st==='queen'||S.dev.st==='chrysalis'))}
-// the powers on hold because of her
-function qhHunters(){if(!qhOn())return[];const n=controlCounts();return FAC_IDS.filter(f=>(n[f]||0)>=ASC.need&&!(S.ascArm&&S.ascArm[f]===false))}
+// the powers on hold because of her, and the powers that hunt her: those, and every power once she is out
+function qhHeld(){if(!qhOn())return[];const n=controlCounts();return FAC_IDS.filter(f=>(n[f]||0)>=ASC.need&&!(S.ascArm&&S.ascArm[f]===false))}
+function qhHunters(){if(!qhOn())return[];return S.dev.st==='queen'?FAC_IDS.slice():qhHeld()}
+// which of f's capitals go: groups already hunting first, then the nearest her, while they fit in qhWant (an escort back from repairs
+// rejoins its hunting lead without being counted, so the group isn't sent home for having grown)
+function qhPick(f){const D=S.dev,want=qhWant(f),out=new Set(),L=(S.frigates||[]).filter(t=>t&&t.side===f&&qhFree(t)),at=u=>HOP[D.sid][u[0].sector]||0,on=u=>u.some(t=>t.qh)?0:1,by=(a,b)=>on(a)-on(b)||at(a)-at(b);
+  const lead=e=>isEsc(e)&&e.grp!=null&&L.find(x=>x.id===e.grp)||null,G=L.filter(t=>!lead(t)).map(t=>[t,...L.filter(e=>lead(e)===t&&(!t.qh||e.qh))]).sort(by);
+  for(const u of G)if(out.size+u.length<=want)u.forEach(t=>out.add(t));
+  if(out.size<want)for(const[e]of L.filter(t=>isEsc(t)&&!out.has(t)).map(t=>[t]).sort(by))if(out.size<want)out.add(e);return out}
 function qhFree(t){return!!(t&&!t.owner&&!t.queen&&!t.chrys&&!t.crt&&!(t.call&&t.call.until>S.T)&&!(isEsc(t)&&(t.aload||0)<1&&t.sector!==capBase(t)&&capCanRefill(t)))}
 // how many it sends: QHUNT.share of the capitals it commands (pilots' own left out), rounded down, at least one; the rest keep
 // their own orders and defend its systems (Matt, 12 Dec 2026: "I don't want them to throw their entire navy at it, but they do
@@ -47744,14 +47755,11 @@ function qhFree(t){return!!(t&&!t.owner&&!t.queen&&!t.chrys&&!t.crt&&!(t.call&&t
 function qhWant(f){const N=(S.frigates||[]).filter(t=>t&&t.side===f&&!t.owner&&!t.queen&&!t.chrys).length;return N?Math.max(1,Math.floor(N*QHUNT.share+1e-9)):0}
 function qhTick(){if(NET.cl||QHUNT.off||!ascpOn())return;const H=qhOn()?qhHunters():[],D=S.dev;
   for(const t of S.frigates||[]){if(!t||!t.qh)continue;if(!(H.includes(t.side)&&qhFree(t))){delete t.qh;if(!t.owner&&D&&t.dest===D.sid)t.dest=null}}
-  for(const f of H){const want=qhWant(f),L=(S.frigates||[]).filter(t=>t&&t.side===f&&qhFree(t));let have=L.filter(t=>t.qh).length;
-    const rest=L.filter(t=>!t.qh).sort((a,b)=>(HOP[D.sid][a.sector]||0)-(HOP[D.sid][b.sector]||0));
-    while(have<want&&rest.length){rest.shift().qh=1;have++}
-    while(have>want){const x=L.filter(t=>t.qh).sort((a,b)=>(HOP[D.sid][b.sector]||0)-(HOP[D.sid][a.sector]||0))[0];if(!x)break;delete x.qh;if(x.dest===D.sid)x.dest=null;have--}
-    for(const t of L)if(t.qh&&t.dest!==D.sid){t.dest=D.sid;t.soT=0}}
+  for(const f of H){const go=qhPick(f);for(const t of S.frigates||[]){if(!t||t.side!==f)continue;
+      if(go.has(t)){t.qh=1;if(t.dest!==D.sid){t.dest=D.sid;t.soT=0}}else if(t.qh){delete t.qh;if(t.dest===D.sid)t.dest=null}}}
   if(!H.length||STRAT_SIM())return;S.qhTold=S.qhTold||{};
-  for(const f of H){if(S.qhTold[f]===D.T0)continue;const k=(S.frigates||[]).filter(t=>t.side===f&&t.qh).length,all=(S.frigates||[]).filter(t=>t.side===f&&!t.owner).length;if(!k)continue;S.qhTold[f]=D.T0;const at=DEF[D.sid]?DEF[D.sid].name:'the hive';
-    allFeed(`⚔ ${sideName(f)} turns on the Brood ${D.st==='queen'?'Queen':'chrysalis'}: with its Ascendancy on hold until she is dead, it sends ${k} of its ${all} capital ship${all>1?'s':''} at her (${at} now) and keeps the rest at home.`,'warn')}}
+  for(const f of H){if(S.qhTold[f]===D.T0)continue;const k=(S.frigates||[]).filter(t=>t.side===f&&t.qh).length,all=(S.frigates||[]).filter(t=>t.side===f&&!t.owner).length;if(!k)continue;S.qhTold[f]=D.T0;const held=qhHeld().includes(f),at=DEF[D.sid]?DEF[D.sid].name:'the hive';
+    allFeed(`⚔ ${sideName(f)} turns on the Brood ${D.st==='queen'?'Queen':'chrysalis'}: ${held?'with its Ascendancy on hold until she is dead, it':'it'} sends ${k} of its ${all} capital ship${all>1?'s':''} at her (${at} now)${k<all?' and keeps the rest at home':''}.`,'warn')}}
 TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{qhTick()}catch(e){console.error(e)}return r},'1322_queenhunt');
 // a hunter that reaches her keeps her system as its order (she is the target, not the systems around her)
 {const o=frigOrders;frigOrders=function(t){try{if(!QHUNT.off&&t&&t.side!=='brood'&&t.side!=='pirate'&&t.qh&&qhFree(t)&&qhHunters().includes(t.side))return S.dev.sid}catch(e){}return o.apply(this,arguments)}}
@@ -64243,6 +64251,33 @@ function ovNests(P){const A=P.ov;if(!A||!cswOn())return;const k=pkeyOf(P),mine=(
     const m0=PJB.max_open;PJB.max_open=m0+NSJ.max;let m;try{m=pjPost(P,`${H.sid}:nests:${s}:${n}:${bid}`)}finally{PJB.max_open=m0}cd[s]=S.T+NSJ.again;
     if(String(m).startsWith('✓')){const c=coOf(s);ovLog(P,`${c&&l<=100?`${c.name}: Brood creep on its world${l<NSJ.calm?`, loyalty ${Math.round(l)}`:''}`:`Brood creep on ${PLANETS[s].name}`}. ${m.replace(/^✓\s*/,'')}`,'info')}}}
 {const o=ovColTick;ovColTick=function(P){try{ovNests(P)}catch(e){console.error(e)}return o.apply(this,arguments)}}
+
+//@src persist/2183_capguard.js
+// ==== The powers' idle capitals guard their own systems (Matt, 1 Jan 2027: "wtf is going on here", nine capitals of three powers parked
+// at Rustmere; he chose "Hunt the Queen, then guard home"; persistent test copy only)
+// frigOrders (04_strategy.js) gives a system with no station a bonus and marks down every system somebody else holds. With the truce on
+// and his faction holding most of the map, the only empty systems left were Rustmere and Starless Fold, so 12 of the powers' 14
+// capitals sat there for half a day with nobody to fight. The hunt for the Queen is in 1322_queenhunt.js. Here:
+//  1. a carrier, destroyer or escort with no group whose pick is an empty system with nothing in it to fight guards one of its own side's stations instead:
+//     one under attack first, then one next to an enemy, then the nearest, and one no other lead of its side is guarding.
+//  2. on its way there, or to the Queen, it (and an escort on its way to its lead) goes round systems whose guns would fire on it when there is a way round (psvHop).
+//  3. an escort falling back for repairs, or hunting the Queen, is let go by its group (655_capgroup.js): the group's orders took it back
+//     every tick, so a badly damaged Halcyon escort stood at Rustmere for a day.
+const CPG={on:true,hop:.5,same:4,edge:1,hit:6,stay:1};
+function cpgOn(){return!!(CPG.on&&S&&!S.training&&!NET.cl&&S.glen==='persist')}
+// nothing to do at sid: no station, and no enemy capital
+function cpgIdleAt(t,sid){const R=S.stations[sid];return!(R&&R.hull>0)&&!(S.frigates||[]).some(o=>o!==t&&o.hull>0&&o.sector===sid&&hostE(t.side,o))}
+function cpgPost(t){let best=null,bs=-1e9;for(const sid in S.stations){const R=S.stations[sid];if(!R||R.owner!==t.side||!(R.hull>0)||R.rebel||!HOP[t.sector]||HOP[t.sector][sid]==null)continue;
+    let sc=-CPG.hop*HOP[t.sector][sid]+(sid===t.sector?CPG.stay:0);
+    for(const o of S.frigates||[])if(o!==t&&o.hull>0&&o.side===t.side&&!isEsc(o)&&!o.qh&&(o.dest||o.sector)===sid)sc-=CPG.same;
+    if((NEIGH[sid]||[]).some(n=>{const N=S.stations[n];return N&&N.hull>0&&hostile(t.side,N.owner)}))sc+=CPG.edge;
+    if((S.events||[]).some(e=>e.type==='offensive'&&e.sector===sid&&e.stage!=='done'&&e.att!==t.side))sc+=CPG.hit;
+    if(sc>bs){bs=sc;best=sid}}return best}
+{const o=frigOrders;frigOrders=function(t){const s=o.apply(this,arguments);try{if(s&&cpgOn()&&cgSide(t)&&!(isEsc(t)&&t.grp!=null)&&!t.qh&&!t.crt&&cpgIdleAt(t,s)){const g=cpgPost(t);if(g){t.gd=g;return g}}}catch(e){console.error(e)}return s}}
+{const o=frigHop;frigHop=function(t){const n=o.apply(this,arguments);try{if(n&&n!==t.dest&&!t.jumpTo&&cpgOn()&&cgSide(t)&&(t.qh||t.gd&&t.gd===t.dest||isEsc(t)&&t.grp!=null))return psvHop(t)||n}catch(e){console.error(e)}return n}}
+let CPG_PRE=0;
+{const o=cgSide;cgSide=function(t){if(CPG_PRE&&t&&isEsc(t)&&(t.crt||t.qh))return false;return o.apply(this,arguments)}}
+{const o=cgPre;cgPre=function(){if(!cpgOn())return o.apply(this,arguments);CPG_PRE=1;try{return o.apply(this,arguments)}finally{CPG_PRE=0}}}
 
 //@src 17_main.js
 // ============================================================ main loop
