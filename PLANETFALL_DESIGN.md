@@ -12050,7 +12050,16 @@ Matt: "I dont' see any capital ships for my side yet, each station says I'm buil
 Matt said yes to stopping his stand-in from buying Hushfall Depot over and over (63,800 cr each time).
 - **Cause.** Nobody attacked it. Matt's faction owns a small colony in Hushfall, Rime Rest, at loyalty 0. A faction's base rebels when most of the faction's colonies in its system riot (`pflOvrHour`, checked every minute), so the Depot went back to the Freeport Compact within a minute of each purchase. The stand-in then found a rebel deed for sale next door and bought it again ten minutes later. The save's list of the last 60 rebellions is this one Depot 60 times.
 - **Why Rime Rest riots:** a Brood nest on its planet has spread creep to the colony's edge, which costs it 216 loyalty an hour, far more than supplies or guards give back. It recovers once the nest is burned.
-- **Now (`src/persist/2177_riotdeed.js`).** Nobody in a declared faction is sold a deed that would be lost that way: the broker says which colony riots and why. The stand-in also waits while most of its colonies there are only Restless, and buys other systems' deeds meanwhile. A colony sold with the deed isn't counted (it starts afresh).
-- The rebellion rule itself is unchanged, and the credits already spent are not returned.
+- **Now (`src/persist/2177_riotdeed.js`).** Nobody in a declared faction is sold a deed that would be lost that way: the broker says which colony riots and why. The stand-in waits for more (Matt, 1 Jan 2027: "AI shouldn't buy a system until it returns to a certain contentedness level"): every colony the faction owns there at loyalty 60 or better (`RDQ.buy`, a new colony's own start) and no Brood creep on its world. It buys other systems' deeds meanwhile. A colony sold with the deed isn't counted (it starts afresh).
+- **The refund (Matt, 1 Jan 2027: "Restore $4m credits to Harbingers"):** 4,000,000 cr goes back to the Harbingers' company treasury once, within a minute of the server loading this build. It comes out of the Freeport Compact's treasury, which was paid the deeds, so nothing is made (`rdqBack`).
+- The rebellion rule itself is unchanged.
 - **Replay of his save, 90 game minutes:** no purchase of Hushfall, against one about every ten minutes before; ledger exact.
 - Test: `tools/tests/persist_riotdeed.py`.
+
+### The overseer posts a mission to burn Brood nests (Matt, 1 Jan 2027; persistent copy)
+Matt: "Ai should make a mission to clear the brood nest." Creep at a colony's edge costs it 216 loyalty an hour. A base's hangar fighters clear its owner's worlds (`2129_creepsweep.js`), but only with three in the bays, and 19 of his 21 bases had none.
+- **A new posted job, Burn nests (`src/persist/2180_nestjob.js`):** Post a job, Combat. An independent's fighter flies to the world and burns the nests: in view it is a real ship that goes down to the planet, out of sight it burns one every 3 minutes and may be shot down. The fee (300 cr, 350 a nest, 120 a jump) is paid by the nest.
+- **Any other pilot** who burns a nest there while the job is up gets that nest's share of the fee.
+- **The overseer** posts it by itself for worlds its pilot holds or has a colony on, the least loyal colony first, at the Fast fee when that colony's loyalty is under 40. At most two at once, one a world, and its six other open jobs don't hold it up.
+- **Replay of his save:** posted for Rime within 10 game minutes, the nest burned 7 minutes later, the creep gone within 30. Rime Rest then gains 8 loyalty an hour: Content after about 5 hours, 60 after about 7.5. Umbra's and Ashen Giant's creep was burned back too. Ledger exact.
+- Test: `tools/tests/persist_nestjob.py`.
